@@ -1,0 +1,141 @@
+import com.android.build.api.artifact.SingleArtifact
+
+plugins {
+    id("com.android.application")
+}
+
+val cmakeVersion = "4.1.2"
+
+android {
+    namespace = "dev.roelstevens.musikeys"
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
+    ndkVersion = "30.0.16248370"
+
+    defaultConfig {
+        applicationId = "dev.roelstevens.musikeys"
+        minSdk = 31
+        targetSdk = 37
+        versionCode = 1
+        versionName = "0.1.0"
+
+        // One processor type keeps the file small; every phone with Android 12 that we support has it
+        ndk { abiFilters += "arm64-v8a" }
+        externalNativeBuild {
+            cmake { arguments += "-DANDROID_STL=c++_shared" }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = cmakeVersion
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
+        debug {
+            // A test build installs next to the release instead of replacing it
+            applicationIdSuffix = ".debug"
+            externalNativeBuild {
+                cmake {
+                    // The C++ is optimised here too, or the speed checks on the phone mean nothing
+                    arguments += listOf("-DCMAKE_BUILD_TYPE=RelWithDebInfo", "-DMUSIKEYS_AUTOPLAY=ON")
+                }
+            }
+        }
+    }
+
+    packaging {
+        resources {
+            // The Kotlin compiler's own metadata: the app never reads it at runtime
+            excludes += "kotlin/**"
+        }
+    }
+
+    buildFeatures {
+        prefab = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        warningsAsErrors = true
+        // These would fail the build when a newer version comes out, with no change of ours
+        disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
+        // A phone game that is played upright, built for 64-bit ARM only: no other orientation, no ChromeOS build
+        disable += listOf("LockedOrientationActivity", "DiscouragedApi", "ChromeOsAbiSupport")
+    }
+}
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+}
+
+dependencies {
+    implementation("com.google.oboe:oboe:1.11.2")
+    implementation("androidx.games:games-frame-pacing:2.3.0-beta01")
+    testImplementation("junit:junit:4.13.2")
+}
+
+// The game rules, song clock, mixer and song file also run as a normal program on this computer
+val sdkDirectory = androidComponents.sdkComponents.sdkDirectory
+val hostTestDirectory = layout.buildDirectory.dir("host-test")
+val windows = System.getProperty("os.name").startsWith("Windows")
+
+fun cmakeTool(name: String): String =
+    sdkDirectory.get().file("cmake/$cmakeVersion/bin/$name${if (windows) ".exe" else ""}").asFile.path
+
+val hostTestConfigure = tasks.register<Exec>("hostTestConfigure") {
+    val source = file("src/test/cpp").path
+    val output = hostTestDirectory.get().asFile.path
+    doFirst { commandLine(cmakeTool("cmake"), "-S", source, "-B", output, "-DCMAKE_BUILD_TYPE=Release") }
+    commandLine("cmake")
+}
+val hostTestBuild = tasks.register<Exec>("hostTestBuild") {
+    dependsOn(hostTestConfigure)
+    val output = hostTestDirectory.get().asFile.path
+    doFirst { commandLine(cmakeTool("cmake"), "--build", output, "--config", "Release") }
+    commandLine("cmake")
+}
+val hostTest = tasks.register<Exec>("hostTest") {
+    dependsOn(hostTestBuild)
+    val output = hostTestDirectory.get().asFile.path
+    doFirst { commandLine(cmakeTool("ctest"), "--test-dir", output, "-C", "Release", "--output-on-failure") }
+    commandLine("ctest")
+}
+
+// The app has no internet permission, also not one that a library adds
+abstract class CheckNoInternet : DefaultTask() {
+    @get:InputFile
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val text = manifest.get().asFile.readText()
+        if ("android.permission.INTERNET" in text) {
+            throw GradleException("The merged manifest asks for INTERNET. Remove the library or permission that adds it.")
+        }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val task = tasks.register<CheckNoInternet>("check${variant.name.replaceFirstChar { it.uppercase() }}NoInternet") {
+            manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+        }
+        tasks.named("check") { dependsOn(task) }
+    }
+}
+
+tasks.named("check") { dependsOn(hostTest) }

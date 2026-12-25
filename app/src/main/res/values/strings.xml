@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MusiKeys</string>
+    <string name="song_title" translatable="false">Für Elise</string>
+
+    <string name="ask">Tap when a tile touches the red line.</string>
+    <string name="play">Play</string>
+    <string name="play_again">Play again</string>
+    <string name="stop">Stop the song</string>
+    <string name="broken">The song or the piano could not be loaded. Install the app again.</string>
+    <string name="no_sound">The sound could not be started. Press Play to try again.</string>
+    <string name="sound_in_use">The sound is in use, for example by a phone call.</string>
+
+    <!-- On the tiles, when the song stops -->
+    <string name="missed">Missed</string>
+    <string name="too_early">Too early</string>
+    <string name="too_late">Too late</string>
+    <string name="wrong_column">Wrong column</string>
+    <string name="stopped">Stopped</string>
+
+    <!-- On the end screen -->
+    <string name="end_missed">Missed a tile</string>
+    <string name="end_too_early">Tapped too early</string>
+    <string name="end_too_late">Tapped too late</string>
+    <string name="end_stopped">Song stopped</string>
+    <string name="end_finished">You played it all</string>
+    <string name="line_stopped">Finish the song for 3 stars</string>
+    <string name="line_finished">3 of 3 stars</string>
+    <string name="percent">%1$d%%</string>
+    <string name="new_best">New best</string>
+    <string name="best">Best %1$d%%</string>
+
+    <!-- Read aloud by TalkBack -->
+    <string name="stars_of_three">%1$d of 3 stars</string>
+    <string name="grand_piano">Grand piano filled to %1$d%%. Stars at 25%%, 65%% and 100%%.</string>
+</resources>

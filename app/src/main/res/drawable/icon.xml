@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain stand-in: three piano keys. The real app icon is later work. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="@color/ground"
+        android:pathData="M24,0A24,24 0,1 1,23.9 0Z" />
+    <path
+        android:fillColor="@color/ivory"
+        android:pathData="M10,13h8v22h-8z M20,13h8v22h-8z M30,13h8v22h-8z" />
+    <path
+        android:fillColor="@color/ebony"
+        android:pathData="M16,13h6v13h-6z M26,13h6v13h-6z" />
+</vector>
