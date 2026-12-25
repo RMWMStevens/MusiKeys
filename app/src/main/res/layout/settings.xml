@@ -88,8 +88,10 @@
 
                             <TextView
                                 android:id="@+id/speed_label"
+                                tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_weight="1"
                                 android:text="@string/song_speed"
                                 android:textColor="@color/ink"
                                 android:textSize="20sp" />
@@ -320,8 +322,10 @@
 
                             <TextView
                                 android:id="@+id/bluetooth_label"
+                                tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_weight="1"
                                 android:text="@string/bluetooth_mode"
                                 android:textColor="@color/ink"
                                 android:textSize="20sp" />
@@ -393,8 +397,10 @@
 
                             <TextView
                                 android:id="@+id/less_motion_label"
+                                tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
+                                android:layout_weight="1"
                                 android:text="@string/less_motion"
                                 android:textColor="@color/ink"
                                 android:textSize="20sp" />
