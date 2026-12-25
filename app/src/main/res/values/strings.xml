@@ -8,6 +8,32 @@
     <!-- One song of the list, read aloud by TalkBack: title, composer, stars -->
     <string name="song_row">%1$s, %2$s, %3$d of 3 stars</string>
 
+    <!-- Above the list: the stars towards the next song, and the songs to earn below it -->
+    <plurals name="songs_to_open">
+        <item quantity="one">%d song to open</item>
+        <item quantity="other">%d songs to open</item>
+    </plurals>
+    <string name="all_open">All songs are open</string>
+    <string name="how_stars_work">How stars work</string>
+    <string name="stars_text" formatted="false">1 star from 25% of a song, 2 from 65%, 3 for all of it. Every 3 stars open 1 new song. You choose which.</string>
+    <string name="choose_a_song">Choose a song</string>
+    <string name="to_earn">To earn</string>
+    <!-- A song still to earn, read aloud by TalkBack: title, composer -->
+    <string name="locked_row">%1$s, %2$s, locked</string>
+
+    <!-- The songs to earn -->
+    <string name="songs_to_earn">Songs to earn</string>
+    <string name="open_one_song">Open 1 song</string>
+    <plurals name="more_stars">
+        <item quantity="one">%d more star opens a song</item>
+        <item quantity="other">%d more stars open a song</item>
+    </plurals>
+    <string name="listen">Listen</string>
+    <string name="stop_listening">Stop</string>
+    <string name="open_song">Open song</string>
+    <!-- One song to pick, read aloud by TalkBack: title, composer -->
+    <string name="pick_row">%1$s, %2$s</string>
+
     <string name="tap_every_note">Tap every note</string>
     <string name="about_tap_every_note">About tapping every note</string>
     <string name="tap_every_note_text">Rondo alla Turca and Prelude in C then play slower. Off: some fast notes play by themselves.</string>
@@ -19,7 +45,7 @@
     <string name="play_again">Play again</string>
     <string name="stop">Stop the song</string>
     <string name="broken">The song or the piano could not be loaded. Install the app again.</string>
-    <string name="no_sound">The sound could not be started. Press Play to try again.</string>
+    <string name="no_sound">The sound could not be started. Try again.</string>
     <string name="sound_in_use">The sound is in use, for example by a phone call.</string>
 
     <!-- On the tiles, when the song stops -->
@@ -37,6 +63,7 @@
     <string name="end_finished">You played it all</string>
     <string name="line_stopped">Finish the song for 3 stars</string>
     <string name="line_finished">3 of 3 stars</string>
+    <string name="then_stars">Then %1$d of 3 stars for the next</string>
     <string name="percent">%1$d%%</string>
     <string name="new_best">New best</string>
     <string name="best">Best %1$d%%</string>

@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, which also puts right the notes that differ from a printed score.
+Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, which also puts right the notes that differ from a printed score. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
@@ -17,6 +17,11 @@ Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, 
 | `songs/mountain_king.txt` | In the Hall of the Mountain King, from Peer Gynt | Edvard Grieg; typeset for the Mutopia Project | Public domain | [Mutopia piece 1888](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888) |
 | `songs/rondo_alla_turca.txt` `songs/rondo_alla_turca_every.txt` | Rondo alla Turca (K. 331) | Wolfgang Amadeus Mozart; typeset for the Mutopia Project | Public domain | [Mutopia piece 108](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) |
 | `songs/clair_de_lune.txt` | Clair de lune, from Suite bergamasque | Claude Debussy; typeset for the Mutopia Project | Public domain | [Mutopia piece 1778](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778) |
+| `songs/lullaby.txt` | Lullaby (Wiegenlied, Op. 49 No. 4) | Johannes Brahms; typeset for the Mutopia Project | Public domain | [Mutopia piece 1037](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037) |
+| `songs/canon_in_d.txt` | Canon in D | Johann Pachelbel; typeset by Michael Fischer v. Mollard for the Mutopia Project; changed: cut and set for this game | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Mutopia piece 2047](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2047) |
+| `songs/traumerei.txt` | Träumerei, from Kinderszenen (Op. 15 No. 7) | Robert Schumann; typeset for the Mutopia Project | Public domain | [Mutopia piece 504](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) |
+| `songs/prelude_in_e_minor.txt` | Prelude in E minor (Op. 28 No. 4) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 921](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=921) |
+| `songs/waltz_in_a_flat.txt` | Waltz in A-flat (Op. 39 No. 15) | Johannes Brahms; typeset for the Mutopia Project | Public domain | [Mutopia piece 794](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=794) |
 
 ## Piano sound
 

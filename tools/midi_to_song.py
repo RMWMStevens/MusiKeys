@@ -8,7 +8,8 @@ all. The lines `pedal off` and `gain 0.4` change how the song sounds (default: p
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
 and the left hand play by themselves. Where the right hand has no tile for over 3 s, chords of the left hand
-become tiles too.
+become tiles too. The right hand is the first track of the file and all other tracks count as the left hand,
+unless `left_first` is set.
 """
 import struct
 import sys
@@ -36,6 +37,7 @@ class Song:
     left_first: bool = False   # the file's first track is the left hand
     pedal: bool = True         # each note rings at least a second
     gain: float = 0.6          # keeps the limiter below 0.5% of the samples
+    licence: str = "public domain"  # of the MIDI file, as the song file says it
 
 
 def at_speed(speed, *ranges):
@@ -73,6 +75,19 @@ SONGS = [
          at_speed(60, (0, 76), (136, 140)), left_first=True),
     Song("rondo_alla_turca_every", "Rondo alla Turca, every note, Wolfgang Amadeus Mozart", 108,
          "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False, gain=0.35),
+    # The songs to earn. Lullaby: both verses, without the two bars before the voice starts
+    Song("lullaby", "Lullaby, Johannes Brahms", 1037, "Wiegenlied.mid", 0.5,
+         at_speed(72, (5.5, 53.5), (5.5, 53.5)), gain=0.45),
+    # From the entry of the first violin to the end of the well-known high part, then the last two bars
+    Song("canon_in_d", "Canon in D, Johann Pachelbel", 2047, "canon_per_3_violini_e_basso.mid", 0.5,
+         at_speed(63, (8, 72), (216, 225)), pedal=False, gain=0.4,
+         licence="CC BY 4.0, Michael Fischer v. Mollard, changed"),
+    Song("traumerei", "Träumerei, Robert Schumann", 504, "SchumannOp15No07.mid", 0.5, at_speed(72, (0, 97)),
+         melody_only=True, gain=0.4),
+    Song("prelude_in_e_minor", "Prelude in E minor, Frédéric Chopin", 921, "Chop-28-4a.mid", 0.25,
+         at_speed(72, (0, 103)), gain=0.35),
+    Song("waltz_in_a_flat", "Waltz in A-flat, Johannes Brahms", 794, "waltz-op39-15.mid", 0.5,
+         at_speed(108, (0, 131)), gain=0.3),
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
@@ -88,6 +103,13 @@ FIXES = {
         ("left", 283.5, 39, 39, 3)],
     # Against Breitkopf & Härtel's Sonaten und Phantasien, archive.org/details/sonatenundphanta12moza
     "KV331_3_RondoAllaTurca.mid": [("right", 39, 84, 84, 1)],
+    # Against Breitkopf & Härtel's Robert Schumann's Werke, series VII (1880), digitale-sammlungen.de/view/bsb11461738
+    "SchumannOp15No07.mid": [
+        ("left", 18, 57, 57, 3.9349), ("left", 21.9349, None, 57, 4.5651), ("right", 31, 64, 64, 1.5),
+        ("right", 30.8698, 72, 72, 0.1302), ("right", 31, None, 72, 2), ("right", 41, 67, 67, 1),
+        ("right", 42, None, 67, 0.5), ("right", 57, 74, 74, 1), ("right", 58, None, 74, 0.5),
+        ("left", 63.5, 58, 58, 0.5), ("left", 64, None, 59, 0.5), ("right", 86, 74, 74, 2.5),
+        ("right", 88.5, None, 74, 0.5), ("left", 90, None, 60, 2)],
 }
 
 
@@ -223,6 +245,8 @@ def convert(song):
     hands = read_tracks((MIDI / song.midi).read_bytes())
     if song.left_first:
         hands.reverse()
+    first, *others = hands
+    hands = [first, sorted(note for track in others for note in track)]
     fix(hands, FIXES.get(song.midi, []))
     right, left = (cut(hand, song.parts) for hand in hands)
     tiles = tiles_of(song, right, left)
@@ -237,7 +261,7 @@ def convert(song):
         for note in tiles[start]:
             note.column = str(column + 1)
 
-    text = [f"# {song.title}. From Mutopia {song.mutopia} (public domain) by tools/midi_to_song.py.",
+    text = [f"# {song.title}. From Mutopia {song.mutopia} ({song.licence}) by tools/midi_to_song.py.",
             "# start length pitch column (1-4: a tile; L: plays by itself)"]
     if not song.pedal:
         text.append("pedal off")

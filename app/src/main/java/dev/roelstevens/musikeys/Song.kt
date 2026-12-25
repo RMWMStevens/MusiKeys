@@ -1,14 +1,23 @@
 package dev.roelstevens.musikeys
 
-/** A song of the list. [id] names its file in assets/songs and its best result, which a later version keeps. */
-data class Song(val id: String, val title: String, val composer: String, val hasEveryNote: Boolean = false) {
+/**
+ * A song of the list. [id] names its file in assets/songs, its best result and whether it was opened: a later
+ * version keeps it. A song [toEarn] is locked until the player opens it with stars.
+ */
+data class Song(
+    val id: String,
+    val title: String,
+    val composer: String,
+    val hasEveryNote: Boolean = false,
+    val toEarn: Boolean = false,
+) {
     /** The song file: with "Tap every note" on, the slower one where the song has it. */
     fun file(everyNote: Boolean) = if (everyNote && hasEveryNote) id + EVERY_NOTE else id
 
     companion object {
         private const val EVERY_NOTE = "_every"
 
-        /** The songs open from the start, in the order of the list. */
+        /** Every song in the order of the list: the ones open from the start, then the ones to earn. */
         val all = listOf(
             Song("ode_to_joy", "Ode to Joy", "Beethoven"),
             Song("minuet_in_g", "Minuet in G", "Petzold"),
@@ -19,6 +28,11 @@ data class Song(val id: String, val title: String, val composer: String, val has
             Song("mountain_king", "In the Hall of the Mountain King", "Grieg"),
             Song("rondo_alla_turca", "Rondo alla Turca", "Mozart", hasEveryNote = true),
             Song("clair_de_lune", "Clair de lune", "Debussy"),
+            Song("lullaby", "Lullaby", "Brahms", toEarn = true),
+            Song("canon_in_d", "Canon in D", "Pachelbel", toEarn = true),
+            Song("traumerei", "Träumerei", "Schumann", toEarn = true),
+            Song("prelude_in_e_minor", "Prelude in E minor", "Chopin", toEarn = true),
+            Song("waltz_in_a_flat", "Waltz in A-flat", "Brahms", toEarn = true),
         )
 
         /** Every song file, in the order the C++ part loads them: it is told which one by its place here. */

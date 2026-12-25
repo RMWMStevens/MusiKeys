@@ -7,7 +7,7 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 
-/** The open lid of the piano behind the title of the song list and the settings. */
+/** The open lid of the piano behind the title of the menus. */
 class LidView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val edge = Path().apply {
         moveTo(390f, 104f)
