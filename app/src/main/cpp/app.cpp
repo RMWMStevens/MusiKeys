@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -325,7 +326,8 @@ private:
         }
         const double songNow = clock.at(shown - offsetNs.load(std::memory_order_relaxed));
         timingTiles.clear();
-        const int first = std::max(0, static_cast<int>(songNow) - 2);
+        const int beat = static_cast<int>(std::floor(songNow));
+        const int first = std::max(0, beat - 2);
         for (int k = first; k < first + 6; ++k) {
             timingTiles.push_back(
                 {static_cast<float>(k), 0.25f, 1 + (k & 1), songNow >= k ? static_cast<float>(k) : 1e9f});
@@ -334,7 +336,7 @@ private:
         scene.songTime = songNow;
         scene.waiting = false;
         scene.bare = true;
-        scene.hits = std::clamp(static_cast<int>(songNow) - first + 1, 0, static_cast<int>(timingTiles.size()));
+        scene.hits = std::clamp(beat - first + 1, 0, static_cast<int>(timingTiles.size()));
         scene.moving = true;
         return scene;
     }
