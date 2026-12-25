@@ -18,7 +18,7 @@ class ResultsTest {
     }
 
     @Test
-    fun outcome_notBetter_keepsTheBest() {
+    fun outcome_onlyABetterResult_replacesTheBest() {
         assertFalse(outcome(storedBest = 68, hits = 93, total = 186).isNewBest)
         assertEquals(68, outcome(storedBest = 68, hits = 93, total = 186).best)
         assertFalse(outcome(storedBest = 68, hits = 127, total = 186).isNewBest)

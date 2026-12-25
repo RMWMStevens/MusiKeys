@@ -8,7 +8,7 @@
     <string name="play_again">Play again</string>
     <string name="stop">Stop the song</string>
     <string name="broken">The song or the piano could not be loaded. Install the app again.</string>
-    <string name="no_sound">The sound could not be started. Close the app and open it again.</string>
+    <string name="no_sound">The sound could not be started. Press Play to try again.</string>
     <string name="sound_in_use">The sound is in use, for example by a phone call.</string>
 
     <!-- On the tiles, when the song stops -->

@@ -32,7 +32,7 @@ static Song small() {
     return parseSong("# test\n0 0.5 60 1\n1 0.25 62 3\n1.25 0.25 64 3\n0 0.25 40 L\n");
 }
 
-static void parsing() {
+static void parseSong_songText_givesTilesAndLeftHand() {
     const Song song = small();
     CHECK(song.tiles.size() == 3);
     CHECK(song.left.size() == 1);
@@ -41,7 +41,7 @@ static void parsing() {
     CHECK(parseSong("0 1 sixty 1").tiles.empty());
 }
 
-static void hits() {
+static void tap_inTime_hitsTheTile() {
     const Song song = small();
     Game game;
     CHECK(game.reset(&song));
@@ -68,7 +68,7 @@ static Reason afterTap(int column, double time) {
     return game.state().reason;
 }
 
-static void mistakes() {
+static void tap_mistake_endsTheSong() {
     CHECK(afterTap(2, 0.87) == Reason::TooEarly);
     CHECK(afterTap(2, 0.05) == Reason::TooEarly);  // a second tap on the same column
     CHECK(afterTap(1, 1.0) == Reason::WrongColumn);
@@ -88,7 +88,7 @@ static void mistakes() {
     CHECK(game.state().reason == Reason::Missed);
 }
 
-static void stopping() {
+static void stop_duringASong_keepsTheResult() {
     const Song song = small();
     Game game;
     game.reset(&song);
@@ -110,12 +110,12 @@ static void stopping() {
     CHECK(!game.reset(nullptr));
 }
 
-static void percentages() {
+static void percentFor_almostAll_isRoundedDown() {
     CHECK(percentFor(185, 186) == 99);
     CHECK(percentFor(186, 186) == 100);
 }
 
-static void clockFollowsDrift() {
+static void observe_driftingSoundChip_isFollowed() {
     constexpr int rate = 48000;
     constexpr int64_t second = 1'000'000'000;
     constexpr int64_t frameNs = second / 120;
@@ -163,7 +163,7 @@ static Piano click() {
     return piano;
 }
 
-static void leftHandStartsAtItsFrame() {
+static void render_leftHand_startsAtItsFrame() {
     const Song song = loadSong();
     constexpr int rate = 1000, buffer = 96;
     constexpr int64_t startFrame = 250;
@@ -187,7 +187,7 @@ static void leftHandStartsAtItsFrame() {
     for (const int64_t frame : expected) CHECK(heard.count(frame) == 1);
 }
 
-static void tapsAndStop() {
+static void render_tapThenStop_soundsAndFades() {
     Piano piano;
     Sample sample;
     sample.rate = 1000;
@@ -213,13 +213,13 @@ static void tapsAndStop() {
     for (const float value : block) CHECK(std::fabs(value) < 1);
 }
 
-static void silenceIsCut() {
+static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0, 3, 1000, 5}) == 3);
     CHECK(soundStart({0, 0}) == 2);
 }
 
 // The song never asks for impossible taps
-static void songIsPlayable() {
+static void parseSong_furElise_asksNoImpossibleTap() {
     const Song song = loadSong();
     CHECK(song.tiles.size() == 186);
     CHECK(song.left.size() == 108);
@@ -232,16 +232,16 @@ static void songIsPlayable() {
 }
 
 int main() {
-    parsing();
-    hits();
-    mistakes();
-    stopping();
-    percentages();
-    clockFollowsDrift();
-    leftHandStartsAtItsFrame();
-    tapsAndStop();
-    silenceIsCut();
-    songIsPlayable();
+    parseSong_songText_givesTilesAndLeftHand();
+    tap_inTime_hitsTheTile();
+    tap_mistake_endsTheSong();
+    stop_duringASong_keepsTheResult();
+    percentFor_almostAll_isRoundedDown();
+    observe_driftingSoundChip_isFollowed();
+    render_leftHand_startsAtItsFrame();
+    render_tapThenStop_soundsAndFades();
+    soundStart_leadingSilence_isSkipped();
+    parseSong_furElise_asksNoImpossibleTap();
     std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures);
     return failures ? 1 : 0;
 }
