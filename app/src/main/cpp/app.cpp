@@ -66,8 +66,6 @@ public:
     std::vector<Tile> timingTiles;  // as they are drawn, rebuilt each frame on the draw thread
     std::atomic<int> pendingOffsetMs{0};
     int appliedOffsetMs = 0;
-    int64_t clockStartFrame = 0;  // the frame at which song time is 0, for the clock's measurements
-    int64_t beatFrame = 0;        // the frame of the first beat
     int scheduledBeats = 0;       // the next beat to schedule a note for
 
     JavaVM* vm = nullptr;
@@ -112,29 +110,17 @@ public:
         if (!next || phase == Phase::Timing) return false;
         const double speed = speedPercent / 100.0;
         if (!game.reset(&next->song, speed)) return false;
-        const int64_t now = monotonicNs();
-        const int rate = audio.sampleRate();
-        // The tiles hold still for 1 s, and the first one reaches the line 0.75 s later
-        const double delay = 1.0 - Game::kLead;
-        startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
-        clockStartFrame = startFrame;
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
         outputAtStart = outputBluetooth.load(std::memory_order_relaxed);
         automaticAtStart = automatic;
         songSpeed = speed;
-        Timestamp stamp{};
-        const int64_t origin = (audio.timestamp(stamp)
-                                    ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
-                                    : now + static_cast<int64_t>(delay * 1e9)) +
-                               offsetNs.load(std::memory_order_relaxed);
-        clock.start(origin, now, speed);
+        startClock(speed);
         mixer.startSong(&next->song, startFrame, speed,
                         automatic ? SongMode::Automatic : SongMode::Play);
         Started started{};
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.xruns();
         audio.takeDisconnect();
-        lastStamp = 0;
         frozen = Game::kLead;
         reported = false;
         phase = Phase::Playing;
@@ -159,24 +145,13 @@ public:
     bool startTiming(int offsetMs) {
         if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
         audio.takeDisconnect();
-        const int64_t now = monotonicNs();
-        const int rate = audio.sampleRate();
-        const double delay = 1.0 - Game::kLead;
-        beatFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
-        clockStartFrame = beatFrame;
         offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
         appliedOffsetMs = offsetMs;
         pendingOffsetMs = offsetMs;
-        Timestamp stamp{};
-        const int64_t origin = (audio.timestamp(stamp)
-                                    ? SongClock::originFrom(stamp.frame, stamp.ns, beatFrame, rate)
-                                    : now + static_cast<int64_t>(delay * 1e9)) +
-                               offsetNs.load(std::memory_order_relaxed);
-        clock.start(origin, now);
+        startClock(1.0);
         scheduledBeats = 1;  // beat 0 is scheduled below
         timingTiles.clear();
-        mixer.startSong(&timingSong, beatFrame, 1.0, SongMode::Automatic);
-        lastStamp = 0;
+        mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
         phase = Phase::Timing;
         renderer.redraw();
         return true;
@@ -234,14 +209,7 @@ public:
         scene.waiting = false;
         bool ended = false;
         if (current == Phase::Playing) {
-            if (now - lastStamp > 250'000'000) {
-                Timestamp stamp{};
-                if (audio.timestamp(stamp)) {
-                    clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, clockStartFrame, audio.sampleRate()) +
-                                  offsetNs.load(std::memory_order_relaxed));
-                    lastStamp = now;
-                }
-            }
+            followSound(now);
             clock.advance(now);
             if (audio.takeDisconnect()) game.stop();
             // The sound moved to or from Bluetooth: the song ends as when you leave the app
@@ -323,16 +291,36 @@ public:
     }
 
 private:
+    // Starts the clock and the sound together: song time 0 lies `delay` ahead. The tiles hold still for 1 s,
+    // and the first one reaches the line 0.75 s later
+    void startClock(double speed) {
+        const int64_t now = monotonicNs();
+        const int rate = audio.sampleRate();
+        const double delay = 1.0 - Game::kLead;
+        startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
+        Timestamp stamp{};
+        const int64_t origin = (audio.timestamp(stamp)
+                                    ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
+                                    : now + static_cast<int64_t>(delay * 1e9)) +
+                               offsetNs.load(std::memory_order_relaxed);
+        clock.start(origin, now, speed);
+        lastStamp = 0;
+    }
+
+    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it
+    void followSound(int64_t now) {
+        if (now - lastStamp <= 250'000'000) return;
+        Timestamp stamp{};
+        if (audio.timestamp(stamp)) {
+            clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()) +
+                          offsetNs.load(std::memory_order_relaxed));
+            lastStamp = now;
+        }
+    }
+
     // The Timing screen's frame: the metronome's tiles, one a second, and its notes at exact frames
     Scene timingScene(int64_t now, int64_t shown, Scene scene) {
-        if (now - lastStamp > 250'000'000) {
-            Timestamp stamp{};
-            if (audio.timestamp(stamp)) {
-                clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, clockStartFrame, audio.sampleRate()) +
-                              offsetNs.load(std::memory_order_relaxed));
-                lastStamp = now;
-            }
-        }
+        followSound(now);
         clock.advance(now);
         // A press on − or + eases in with the next measurement, so it shows from the next tile
         const int pending = pendingOffsetMs.load(std::memory_order_relaxed);
@@ -343,8 +331,8 @@ private:
         }
         // Each beat's note is scheduled once the previous one has sounded
         const int rate = audio.sampleRate();
-        while (beatFrame + static_cast<int64_t>(scheduledBeats - 1) * rate < audio.framesWritten()) {
-            mixer.startSong(&timingSong, beatFrame + static_cast<int64_t>(scheduledBeats) * rate, 1.0,
+        while (startFrame + static_cast<int64_t>(scheduledBeats - 1) * rate < audio.framesWritten()) {
+            mixer.startSong(&timingSong, startFrame + static_cast<int64_t>(scheduledBeats) * rate, 1.0,
                             SongMode::Automatic);
             ++scheduledBeats;
         }
