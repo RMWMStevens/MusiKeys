@@ -243,7 +243,8 @@ def columns(pitches):
 def switch_repeats(starts, tops, where):
     """Alternates a run of 4 or more tiles in a row with the same top pitch in one column: the even places
     move to the nearest column that has no tile directly before or after them. One finger then need not tap
-    6 times a second at 150%, and the flashing stays under the limit (see flashes.py in the project notes).
+    6 times a second at 150%, and the flashing stays under the limit (checked by the host test
+    flashes_everySong_atEverySpeed_staysUnderTheLimit in app/src/test/cpp/rules_test.cpp).
     Returns the new columns, 0 to 3."""
     result = list(where)
     n = len(starts)
@@ -266,7 +267,8 @@ def switch_repeats(starts, tops, where):
 
 
 # Tiles that move although the repeat rule leaves them: at 150% that part has too many tiles in one column
-# (seen with flashes.py). (song name, start in seconds): the new column, 1 to 4.
+# (found with the host test flashes_everySong_atEverySpeed_staysUnderTheLimit).
+# (song name, start in seconds): the new column, 1 to 4.
 COLUMN_MOVES = {("rondo_alla_turca", 14.75): 2}
 
 

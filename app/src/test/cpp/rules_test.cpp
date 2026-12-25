@@ -414,7 +414,7 @@ static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0}) == 2);
 }
 
-// R2: at every speed a tap counts within 120 ms of its tile in real time, and not outside it
+// At every speed a tap counts within 120 ms of its tile in real time, and not outside it
 static void tap_atEverySpeed_countsWithin120msReal() {
     const Song song = small();
     for (const double speed : {0.6, 1.0, 1.5}) {
@@ -440,7 +440,7 @@ static void tap_atEverySpeed_countsWithin120msReal() {
     }
 }
 
-// R4: stars and the best result are the same at every speed: the same taps give the same hits
+// Stars and the best result are the same at every speed: the same taps give the same hits
 static void play_atEverySpeed_sameHitsAndStars() {
     const Song song = small();
     for (const double speed : {0.6, 1.0, 1.5}) {
@@ -492,7 +492,7 @@ static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
     CHECK(out[heard - 1] == 0 && out[heard] != 0);
 }
 
-// R8: in Bluetooth mode the mixer plays every note, also the tiles', without a tap, and is not a listen
+// In Bluetooth mode the mixer plays every note, also the tiles', without a tap, and is not a listen
 static void render_automatic_playsEveryNoteWithoutATap() {
     const Piano piano = click();
     const Song song = small();
@@ -510,7 +510,7 @@ static void render_automatic_playsEveryNoteWithoutATap() {
     CHECK(!mixer.listening());
 }
 
-// R12: the flash count of flashes.py (WCAG 2.3.1) over a song at a speed. A flash is two opposite changes
+// The flash count (WCAG 2.3.1) over a song at a speed, as the test below counts it. A flash is two opposite changes
 // of relative luminance of at least 0.1, the darker under 0.8; the limit is 5.4 cm², here in dp of column
 // height. Every tap is exactly in time; with `fades` off a hit tile does not fade (less motion).
 struct FlashResult {
@@ -592,7 +592,7 @@ static FlashResult flashes(const Song& song, double speed, bool fades) {
     return result;
 }
 
-// R12: no song flashes more than 3 times a second over more than 5.4 cm², at any speed, by flashes.py's count
+// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed
 static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
     const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
     for (const Expected& expected : kSongs) {
