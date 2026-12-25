@@ -68,6 +68,7 @@ public:
     JavaVM* vm = nullptr;
     jobject listener = nullptr;
     jmethodID onSongStop = nullptr;
+    jmethodID onRouteChanged = nullptr;
 
     bool load(AAssetManager* assets, const std::vector<std::string>& names) {
         if (ready) return true;
@@ -246,6 +247,14 @@ public:
         env->CallVoidMethod(listener, onSongStop, end & 0xFF, end >> 8, game.total());
     }
 
+    // The sound's route changed: Kotlin checks the output again. Called on an Oboe thread
+    void outputChanged() {
+        if (!vm || !listener || !onRouteChanged) return;
+        JNIEnv* env = nullptr;
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+        env->CallVoidMethod(listener, onRouteChanged);
+    }
+
     // What the speed checks read, one line per song
     void stats(char* out, size_t size) {
         Timestamp stamp{};
@@ -384,6 +393,8 @@ NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     a.listener = env->NewGlobalRef(activity);
     jclass type = env->GetObjectClass(activity);
     a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
+    a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
+    a.audio.onRouteChange = [&a] { a.outputChanged(); };
     // Once a process: Android makes a new Activity after a change such as the font size
     static const bool paced = SwappyGL_init(env, context);
     if (!paced) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");

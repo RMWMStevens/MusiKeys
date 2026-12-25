@@ -24,7 +24,8 @@ bool Audio::openLocked() {
         ->setFormatConversionAllowed(true)
         ->setChannelCount(oboe::ChannelCount::Stereo)
         ->setDataCallback(this)
-        ->setErrorCallback(this);
+        ->setErrorCallback(this)
+        ->setRoutingCallback(routing_);
     std::shared_ptr<oboe::AudioStream> stream;
     const oboe::Result result = builder.openStream(stream);
     if (result != oboe::Result::OK) {

@@ -4,6 +4,7 @@
 #include <oboe/Oboe.h>
 
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -20,6 +21,9 @@ struct Timestamp {
 class Audio : public oboe::AudioStreamDataCallback, public oboe::AudioStreamErrorCallback {
 public:
     Audio(Mixer& mixer, const Piano& piano) : mixer_(mixer), piano_(piano) {}
+
+    // Set by the app: called on an Oboe thread when the stream's route changes
+    std::function<void()> onRouteChange;
 
     bool open();
     void close();
@@ -46,10 +50,23 @@ public:
 private:
     bool openLocked();
 
+    // Oboe holds the routing callback by shared_ptr, so it cannot be this Audio itself
+    class Routing final : public oboe::AudioStreamRoutingCallback {
+    public:
+        explicit Routing(Audio& audio) : audio_(audio) {}
+        void onRoutingChanged(oboe::AudioStream*, const int32_t*, int32_t) override {
+            if (audio_.onRouteChange) audio_.onRouteChange();
+        }
+
+    private:
+        Audio& audio_;
+    };
+
     static constexpr int kBlock = 1024;
 
     Mixer& mixer_;
     const Piano& piano_;
+    std::shared_ptr<Routing> routing_{std::make_shared<Routing>(*this)};
     std::mutex lock_;  // for opening, closing and questions from other threads; the callback never takes it
     std::shared_ptr<oboe::AudioStream> stream_;
     std::unique_ptr<oboe::LatencyTuner> tuner_;

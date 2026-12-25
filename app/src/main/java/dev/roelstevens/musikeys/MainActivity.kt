@@ -711,6 +711,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         runOnUiThread { if (screen == Screen.Playing) finishSong(Reason.entries[reason], hits, total) }
     }
 
+    /** Called on an Oboe thread when the sound stream's route changes. */
+    fun onRouteChanged() {
+        runOnUiThread { pushOutput() }
+    }
+
     /** Handles what [Native.tap] and [Native.stop] return. */
     private fun ended(result: Int) {
         if (result >= 0 && screen == Screen.Playing) {
