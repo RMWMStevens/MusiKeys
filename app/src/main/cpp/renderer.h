@@ -43,7 +43,7 @@ struct Layout {
     float percentRight, percentCenterY;
     float trackLeft, trackRight, trackTop, trackHeight;
     float labelTop;
-    float animations;  // 0 when Android's "Remove animations" is on
+    float animations;  // 0 when less motion is on
     float capTop, capBottom;  // the parts of a tile picture that are never stretched, in whole pixels
     float columnLine;         // width of the lines between the columns
 };

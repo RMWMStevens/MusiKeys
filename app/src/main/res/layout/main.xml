@@ -453,7 +453,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- The settings and timing screens inflate after the first frame (ViewStub),
+    <!-- The settings and timing screens inflate when first opened (ViewStub),
          so the cold start does not pay for their views -->
     <ViewStub
         android:id="@+id/settings_stub"

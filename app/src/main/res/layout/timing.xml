@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Inflated by the timing_stub ViewStub in main.xml after the first frame.
+<!-- Inflated by the timing_stub ViewStub in main.xml when the Timing screen first opens.
      The field shows through between the top bar and the bottom panel -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

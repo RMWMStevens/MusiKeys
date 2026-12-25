@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Inflated by the settings_stub ViewStub in main.xml after the first frame,
+<!-- Inflated by the settings_stub ViewStub in main.xml when Settings first opens,
      so the cold start does not pay for these views (lint TooManyViews too) -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

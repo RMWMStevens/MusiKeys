@@ -113,7 +113,7 @@ public:
         listening_.store(mode == SongMode::Listen ? generation : 0, std::memory_order_release);
     }
 
-    // True from a start with `alone` until the last note has faded, or `stop`.
+    // True from a start in SongMode::Listen until the last note has faded, or `stop`.
     bool listening() const { return listening_.load(std::memory_order_acquire) != 0; }
 
     // Fades the sound out and drops the rest of the song.

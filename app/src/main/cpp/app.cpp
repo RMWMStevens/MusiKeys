@@ -300,7 +300,7 @@ private:
     }
 
     // Starts the clock and the sound together: song time 0 lies `delay` ahead. The tiles hold still for 1 s,
-    // and the first one reaches the line 0.75 s later
+    // and the first one reaches the line 0.75 s later (at 100% speed and timing 0)
     void startClock(double speed) {
         const int64_t now = monotonicNs();
         const int rate = audio.sampleRate();
