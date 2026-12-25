@@ -123,10 +123,11 @@ abstract class CheckNoPermissions : DefaultTask() {
     @TaskAction
     fun check() {
         val text = manifest.get().asFile.readText()
-        val permissions = Regex("android.permission.[A-Z_]+").findAll(text).map { it.value }.toSet()
-        if (permissions.isNotEmpty()) {
-            throw GradleException("The merged manifest asks for $permissions. Remove the library or permission that adds it.")
-        }
+        // Any permission fails the build, also one a library adds, such as AD_ID or BILLING
+        val tags = Regex("<uses-permission\\b[^>]*>").findAll(text).map { it.value }.toList()
+        if (tags.isEmpty()) return
+        val names = tags.mapNotNull { tag -> Regex("android:name=\"([^\"]+)\"").find(tag)?.groupValues?.get(1) }
+        throw GradleException("The merged manifest asks for ${names.toSet()}. Remove the library or permission that adds it.")
     }
 }
 
