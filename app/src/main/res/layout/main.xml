@@ -5,7 +5,8 @@
     <SurfaceView
         android:id="@+id/field"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:contentDescription="@string/song_title" />
 
     <!-- The X is drawn by C++ with the rest of the top bar; this is what takes the press -->
     <View

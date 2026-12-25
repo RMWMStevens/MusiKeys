@@ -44,6 +44,7 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
     private var playing = false
     private var soundOpen = false
     private var artReady = false
+    private var drawnFor: Triple<Int, Int, Boolean>? = null
     private var hudBottom = 0f
     private var autoplayWaits = false
 
@@ -69,8 +70,13 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) OnBackInvokedCallback { stopSong() } else null
     }
 
+    // Android 15 and newer always draw under the system bars; before that it has to be asked
+    @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The whole screen from the first frame: a surface that changes size later means drawing every picture twice
+        window.setDecorFitsSystemWindows(false)
+        window.attributes = window.attributes.apply { fitInsetsTypes = 0 }
         setContentView(R.layout.main)
         field = findViewById(R.id.field)
         ask = findViewById(R.id.ask)
@@ -143,15 +149,21 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         Native.setSurface(holder.surface)
         val animations = ValueAnimator.areAnimatorsEnabled()
+        // The pictures stay right when the surface comes back at the same size, as after leaving the app
+        val wanted = Triple(width, height, animations)
+        if (wanted == drawnFor) return
+        drawnFor = wanted
         val labels = listOf(R.string.missed, R.string.too_early, R.string.too_late, R.string.wrong_column, R.string.stopped)
             .map { getString(it) }
         val title = getString(R.string.song_title)
+        // On the same thread as the loading, so Play turns on only once the song and piano are there too
         worker.execute {
-            // After load on the same thread, so the song is there; its tile lengths decide which tiles to draw
+            if (Native.total() == 0) return@execute
             val art = GameArt(this, width, height, animations, title, labels, serif, bold)
-            val lengths = Native.tileLengths()
-            if (lengths.isEmpty()) return@execute
-            Native.setArt(art.layout(), art.pictures(lengths))
+            val pictures = art.pictures()
+            Native.setArt(art.layout(), pictures)
+            // C++ has its own copy: without this, tens of MB stay until the next garbage collection
+            pictures.forEach { it.recycle() }
             runOnUiThread { artIsReady(art.hudHeight) }
         }
     }

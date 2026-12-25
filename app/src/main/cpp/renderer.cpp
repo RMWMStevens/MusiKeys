@@ -1,6 +1,7 @@
 #include "renderer.h"
 
 #include <android/log.h>
+#include <malloc.h>
 #include <swappy/swappyGL.h>
 #include <swappy/swappyGL_extra.h>
 #include <sys/resource.h>
@@ -27,11 +28,12 @@ constexpr uint32_t kGold = 0xf2c95c;
 constexpr const char* kVertex = R"(#version 300 es
 uniform vec2 screen;
 uniform vec4 rect;
+uniform vec2 source;
 out vec2 uv;
 out vec2 local;
 void main() {
     vec2 corner = vec2(gl_VertexID & 1, gl_VertexID >> 1);
-    uv = corner;
+    uv = vec2(corner.x, source.x + corner.y * source.y);
     local = corner * rect.zw;
     vec2 position = (rect.xy + local) / screen * 2.0 - 1.0;
     gl_Position = vec4(position.x, -position.y, 0.0, 1.0);
@@ -141,6 +143,12 @@ void Renderer::run() {
             if (nextFrameId_(display_, surface_, &id)) queued_[queuedAt_++ % 8] = {id, now};
         }
         if (!SwappyGL_swap(display_, surface_)) eglSwapBuffers(display_, surface_);
+        if (warmUp_) {
+            warmUp_ = false;
+            glFinish();
+            // Unpacking the piano and the pictures leaves tens of MB freed but still held: hand it back now
+            mallopt(M_PURGE, 0);
+        }
         measure();
         moving = scene.moving;
     }
@@ -222,6 +230,7 @@ void Renderer::applyWindow() {
     glLinkProgram(program_);
     screenAt_ = glGetUniformLocation(program_, "screen");
     rectAt_ = glGetUniformLocation(program_, "rect");
+    sourceAt_ = glGetUniformLocation(program_, "source");
     tintAt_ = glGetUniformLocation(program_, "tint");
     radiusAt_ = glGetUniformLocation(program_, "radius");
     const uint32_t white = 0xffffffff;
@@ -239,22 +248,45 @@ void Renderer::upload() {
     }
     nextPictures_.clear();
     nextPictures_.shrink_to_fit();
+    warmUp_ = true;
 }
 
 void Renderer::quad(int picture, float x, float y, float alpha) {
     const auto index = static_cast<size_t>(picture);
-    glBindTexture(GL_TEXTURE_2D, textures_[index]);
+    const auto rows = static_cast<float>(sizes_[index].second);
     // Whole pixels, so letters stay sharp
-    glUniform4f(rectAt_, std::round(x), std::round(y), static_cast<float>(sizes_[index].first),
-                static_cast<float>(sizes_[index].second));
+    part(picture, std::round(x), std::round(y), static_cast<float>(sizes_[index].first), rows, 0, rows, alpha);
+}
+
+void Renderer::part(int picture, float x, float y, float width, float height, float from, float to, float alpha) {
+    const auto index = static_cast<size_t>(picture);
+    const auto rows = static_cast<float>(sizes_[index].second);
+    glBindTexture(GL_TEXTURE_2D, textures_[index]);
+    glUniform4f(rectAt_, x, y, width, height);
+    glUniform2f(sourceAt_, from / rows, (to - from) / rows);
     glUniform4f(tintAt_, alpha, alpha, alpha, alpha);
     glUniform3f(radiusAt_, 0, 0, 0);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
+// One picture serves every length of tile: the top and bottom keep their shape, the middle stretches
+void Renderer::tile(int picture, float x, float y, float height, float alpha) {
+    const auto& size = sizes_[static_cast<size_t>(picture)];
+    const auto width = static_cast<float>(size.first);
+    const auto rows = static_cast<float>(size.second);
+    const float left = std::round(x);
+    const float top = std::round(y);
+    const float whole = std::max(std::round(height), layout_.capTop + layout_.capBottom);
+    part(picture, left, top, width, layout_.capTop, 0, layout_.capTop, alpha);
+    part(picture, left, top + layout_.capTop, width, whole - layout_.capTop - layout_.capBottom, layout_.capTop,
+         rows - layout_.capBottom, alpha);
+    part(picture, left, top + whole - layout_.capBottom, width, layout_.capBottom, rows - layout_.capBottom, rows, alpha);
+}
+
 void Renderer::box(float x, float y, float width, float height, float radius, uint32_t rgb) {
     glBindTexture(GL_TEXTURE_2D, white_);
     glUniform4f(rectAt_, x, y, width, height);
+    glUniform2f(sourceAt_, 0, 1);
     glUniform4f(tintAt_, static_cast<float>(rgb >> 16 & 255) / 255, static_cast<float>(rgb >> 8 & 255) / 255,
                 static_cast<float>(rgb & 255) / 255, 1);
     glUniform3f(radiusAt_, radius, width, height);
@@ -267,10 +299,20 @@ void Renderer::draw(const Scene& scene) {
     glUniform2f(screenAt_, static_cast<float>(width_), static_cast<float>(height_));
     glEnable(GL_BLEND);
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
-    quad(kBackground, 0, 0, 1);
+    // Every picture once, unseen: the driver then takes it in now, not in the frame of a song where it first
+    // shows, and lets go of its own copy
+    if (warmUp_) {
+        for (size_t i = 0; i < textures_.size(); ++i) quad(static_cast<int>(i), 0, 0, 0);
+    }
+    const float columnWidth = static_cast<float>(width_) / 4;
+    // The background is half the screen's size, to save memory: stretched over the whole screen
+    part(kBackground, 0, 0, static_cast<float>(width_), static_cast<float>(height_), 0,
+         static_cast<float>(sizes_[kBackground].second), 1);
+    for (int column = 1; column < 4; ++column) {
+        box(columnWidth * static_cast<float>(column), 0, layout_.columnLine, static_cast<float>(height_), 0, 0x3D4A45);
+    }
 
     const auto& tiles = scenes_.tiles();
-    const float columnWidth = static_cast<float>(width_) / 4;
     const bool animations = layout_.animations > 0;
     for (size_t i = 0; i < tiles.size(); ++i) {
         const Tile& tile = tiles[i];
@@ -292,8 +334,8 @@ void Renderer::draw(const Scene& scene) {
             alpha = 0.4f;
         }
         if (alpha <= 0) continue;
-        quad(kTiles + tile.size * 3 + state, static_cast<float>(tile.column) * columnWidth + layout_.tilePad - layout_.tileMargin,
-             top - layout_.tileMargin, alpha);
+        this->tile(kTiles + state, static_cast<float>(tile.column) * columnWidth + layout_.tilePad - layout_.tileMargin,
+                   top - layout_.tileMargin, bottom - top + 2 * layout_.tileMargin, alpha);
     }
 
     quad(kLine, 0, layout_.lineY, 1);

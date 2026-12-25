@@ -21,7 +21,6 @@ object Native {
 
     external fun attach(activity: Activity, listener: SongListener)
     external fun load(assets: AssetManager): Boolean
-    external fun tileLengths(): FloatArray
     external fun setArt(layout: FloatArray, pictures: Array<Bitmap>)
     external fun setSurface(surface: Surface?)
     external fun openSound(): Boolean

@@ -34,7 +34,7 @@ enum PictureId {
     kDigit0,                  // then 1 to 9
     kPercent = kDigit0 + 10,
     kLabel,                   // one per reason a song stops: missed, early, late, column, stopped
-    kTiles = kLabel + 5,      // per tile length: plain, hit, wrong
+    kTiles = kLabel + 5,      // plain, hit, wrong
 };
 
 // The places of the pictures in pixels, the same order as in Art.kt
@@ -44,13 +44,14 @@ struct Layout {
     float trackLeft, trackRight, trackTop, trackHeight;
     float labelTop;
     float animations;  // 0 when Android's "Remove animations" is on
+    float capTop, capBottom;  // the parts of a tile picture that are never stretched, in whole pixels
+    float columnLine;         // width of the lines between the columns
 };
 
 struct Tile {
     float start;   // seconds
     float length;  // seconds
     int column;
-    int size;      // which of the tile pictures
     float hitTime;
 };
 
@@ -91,6 +92,9 @@ private:
     void upload();
     void draw(const Scene& scene);
     void quad(int picture, float x, float y, float alpha);
+    // The rows `from` to `to` of a picture, stretched over `width` by `height`
+    void part(int picture, float x, float y, float width, float height, float from, float to, float alpha);
+    void tile(int picture, float x, float y, float height, float alpha);
     void box(float x, float y, float width, float height, float radius, uint32_t rgb);
     int64_t predictShown(int64_t now);
     void measure();
@@ -113,12 +117,13 @@ private:
     EGLContext context_ = EGL_NO_CONTEXT;
     EGLSurface surface_ = EGL_NO_SURFACE;
     GLuint program_ = 0;
-    GLint screenAt_ = -1, rectAt_ = -1, tintAt_ = -1, radiusAt_ = -1;
+    GLint screenAt_ = -1, rectAt_ = -1, sourceAt_ = -1, tintAt_ = -1, radiusAt_ = -1;
     GLuint white_ = 0;
     Layout layout_{};
     std::vector<GLuint> textures_;
     std::vector<std::pair<int, int>> sizes_;
     int width_ = 0, height_ = 0;
+    bool warmUp_ = false;  // the pictures are new and not yet drawn once
 
     // When frames reach the screen
     struct Queued {

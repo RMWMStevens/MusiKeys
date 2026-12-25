@@ -32,7 +32,6 @@ public:
     SongClock clock;
     Renderer renderer{*this};
     std::vector<Tile> tileList;
-    std::vector<float> lengths;  // each tile length once: one set of pictures per length
 
     std::atomic<bool> ready{false};
     std::atomic<Phase> phase{Phase::Waiting};
@@ -46,16 +45,9 @@ public:
     bool load(AAssetManager* assets) {
         if (ready) return true;
         if (!loadAssets(assets, "fur_elise", piano, song)) return false;
-        lengths.clear();
-        for (const Note& note : song.tiles) {
-            const auto length = static_cast<float>(note.length);
-            if (std::find(lengths.begin(), lengths.end(), length) == lengths.end()) lengths.push_back(length);
-        }
         tileList.clear();
         for (const Note& note : song.tiles) {
-            const auto size = std::find(lengths.begin(), lengths.end(), static_cast<float>(note.length)) - lengths.begin();
-            tileList.push_back({static_cast<float>(note.start), static_cast<float>(note.length), note.column,
-                                static_cast<int>(size), 1e9f});
+            tileList.push_back({static_cast<float>(note.start), static_cast<float>(note.length), note.column, 1e9f});
         }
         ready = true;
         return true;
@@ -249,17 +241,10 @@ NATIVE(jboolean, load)(JNIEnv* env, jobject, jobject assets) {
     return app().load(AAssetManager_fromJava(env, assets));
 }
 
-NATIVE(jfloatArray, tileLengths)(JNIEnv* env, jobject) {
-    const auto& lengths = app().lengths;
-    jfloatArray out = env->NewFloatArray(static_cast<jsize>(lengths.size()));
-    env->SetFloatArrayRegion(out, 0, static_cast<jsize>(lengths.size()), lengths.data());
-    return out;
-}
-
 NATIVE(void, setArt)(JNIEnv* env, jobject, jfloatArray layoutValues, jobjectArray bitmaps) {
     musikeys::Layout layout{};
-    static_assert(sizeof(layout) == 13 * sizeof(float), "Art.kt sends 13 numbers");
-    env->GetFloatArrayRegion(layoutValues, 0, 13, reinterpret_cast<float*>(&layout));
+    static_assert(sizeof(layout) == 16 * sizeof(float), "GameArt.kt sends 16 numbers");
+    env->GetFloatArrayRegion(layoutValues, 0, 16, reinterpret_cast<float*>(&layout));
     std::vector<musikeys::Picture> pictures(static_cast<size_t>(env->GetArrayLength(bitmaps)));
     for (size_t i = 0; i < pictures.size(); ++i) {
         jobject bitmap = env->GetObjectArrayElement(bitmaps, static_cast<jsize>(i));

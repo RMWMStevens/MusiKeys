@@ -44,19 +44,20 @@ class GameArt(
         dp(20f), width - dp(28f), trackTop, dp(8f),
         lineY + dp(84f),
         if (animations) 1f else 0f,
+        // The corners, the lower edge and their glow
+        ceil(margin + dp(16f)), ceil(margin + dp(24f)),
+        max(1f, dp(1f)),
     )
 
     /** The same order as `PictureId` in renderer.h. */
-    fun pictures(tileLengths: FloatArray): Array<Bitmap> {
+    fun pictures(): Array<Bitmap> {
         val digitPaint = text(bold, sp(24f), Look.INK).apply { fontFeatureSettings = "tnum, lnum" }
         val pictures = mutableListOf(background(), line(), hud(digitPaint, false), hud(digitPaint, true))
         pictures += star(false)
         pictures += star(true)
         for (glyph in listOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "%")) pictures += glyph(glyph, digitPaint)
         for (label in labels) pictures += pill(label)
-        for (length in tileLengths) {
-            for (state in 0..2) pictures += tile(length, state)
-        }
+        for (state in 0..2) pictures += tile(state)
         return pictures.toTypedArray()
     }
 
@@ -70,15 +71,13 @@ class GameArt(
         Bitmap.createBitmap(max(1, ceil(width).toInt()), max(1, ceil(height).toInt()), Bitmap.Config.ARGB_8888)
             .also { Canvas(it).draw() }
 
-    private fun background() = picture(width.toFloat(), height.toFloat()) {
-        val w = width.toFloat()
-        val h = height.toFloat()
+    // Half the screen's size: it has no sharp edges, and a full one costs 10 MB more. C++ stretches it
+    private fun background() = picture(width / 2f, height / 2f) {
+        val w = this.width.toFloat()  // the picture's, not the screen's
+        val h = this.height.toFloat()
         val paint = Paint()
         paint.shader = LinearGradient(0f, 0f, 0f, h, 0xFF131917.toInt(), 0xFF090C0B.toInt(), Shader.TileMode.CLAMP)
         drawRect(0f, 0f, w, h, paint)
-        paint.shader = null
-        paint.color = 0xFF3D4A45.toInt()
-        for (column in 1..3) drawRect(w * column / 4, 0f, w * column / 4 + max(1f, dp(1f)), h, paint)
         drawRect(0f, 0f, w, h, Look.gloss(w, h, floatArrayOf(.30f, .31f, .47f, .48f, .56f, .57f, .62f, .63f), 0x12, 0x0B))
     }
 
@@ -158,10 +157,13 @@ class GameArt(
             addRoundRect(rect, radii, Path.Direction.CW)
         }
 
-    /** A white tile: [state] 0 plain, 1 hit (gold edge), 2 the one that went wrong (red edge). */
-    private fun tile(length: Float, state: Int): Bitmap {
+    /**
+     * A white tile: [state] 0 plain, 1 hit (gold edge), 2 the one that went wrong (red edge). Drawn at the
+     * height of the shortest note; C++ stretches its middle for the longer ones.
+     */
+    private fun tile(state: Int): Bitmap {
         val tileWidth = width / 4f - dp(12f)
-        val tileHeight = length * dp(464f) - dp(12f)
+        val tileHeight = dp(104f)
         return picture(tileWidth + 2 * margin, tileHeight + 2 * margin) {
             val body = RectF(margin, margin, margin + tileWidth, margin + tileHeight)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
