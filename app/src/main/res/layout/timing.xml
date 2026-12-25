@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inflated by the timing_stub ViewStub in main.xml after the first frame.
+     The field shows through between the top bar and the bottom panel -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/timing"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="12dp">
+
+        <ImageButton
+            android:id="@+id/timing_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/press"
+            android:contentDescription="@string/back_to_settings"
+            android:src="@drawable/icon_back" />
+
+        <TextView
+            android:id="@+id/timing_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/timing"
+            android:textColor="@color/ink"
+            android:textSize="24sp" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ground"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/timing_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/timing_help"
+            android:textColor="@color/ink"
+            android:textSize="20sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/timing_minus"
+                style="@style/Circle"
+                android:contentDescription="@string/timing_earlier"
+                android:text="@string/minus" />
+
+            <TextView
+                android:id="@+id/timing_screen_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:gravity="center"
+                android:minWidth="90dp"
+                android:textColor="@color/ink"
+                android:textSize="26sp"
+                tools:text="0 ms" />
+
+            <Button
+                android:id="@+id/timing_plus"
+                style="@style/Circle"
+                android:contentDescription="@string/timing_later"
+                android:text="@string/plus" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

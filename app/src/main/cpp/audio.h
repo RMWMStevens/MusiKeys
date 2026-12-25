@@ -34,6 +34,9 @@ public:
     int bufferFrames();
     bool exclusive();
 
+    // The output device the stream plays to, as AudioManager knows it; 0 when no stream is open
+    int deviceId();
+
     // True once after the sound device went away, such as a headset being unplugged
     bool takeDisconnect() { return disconnected_.exchange(false); }
 

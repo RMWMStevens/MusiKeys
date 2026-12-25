@@ -87,6 +87,11 @@ bool Audio::exclusive() {
     return stream_ && stream_->getSharingMode() == oboe::SharingMode::Exclusive;
 }
 
+int Audio::deviceId() {
+    std::lock_guard<std::mutex> guard(lock_);
+    return stream_ ? stream_->getDeviceId() : 0;
+}
+
 oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream* stream, void* data, int32_t count) {
     auto* out = static_cast<float*>(data);
     const int channels = stream->getChannelCount();

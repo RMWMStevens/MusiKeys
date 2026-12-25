@@ -8,7 +8,9 @@ import android.view.Surface
 /**
  * The C++ part: the sound, the drawing and the rules. [tap] and [stop] return -1 when the song goes on,
  * else the reason it stopped plus the tiles hit times 256. [listen] plays a whole song by itself, and
- * [listening] turns false when it has ended.
+ * [listening] turns false when it has ended. [play] takes the song speed in percent, the timing offset in
+ * ms and whether Bluetooth mode is on for this song. [startTiming] runs the metronome of the Timing screen
+ * with the offset it is given; [setTimingOffset] moves it from the next beat.
  */
 object Native {
     init {
@@ -23,13 +25,23 @@ object Native {
     external fun setSurface(surface: Surface?)
     external fun openSound(): Boolean
     external fun closeSound()
-    external fun play(): Boolean
+    external fun play(speedPercent: Int, timingMs: Int, automatic: Boolean): Boolean
     external fun reset()
     external fun tap(column: Int, timeNs: Long): Int
     external fun stop(): Int
     external fun total(): Int
     external fun stats(): String
-    external fun listen(song: Int): Boolean
+    external fun listen(song: Int, speedPercent: Int): Boolean
     external fun listening(): Boolean
     external fun stopListening()
+
+    /** The output device the sound stream plays to, as AudioManager knows it; 0 when no stream is open. */
+    external fun soundDeviceId(): Int
+
+    /** Tells the C++ part whether the sound goes to Bluetooth now, so a change ends a song. */
+    external fun setOutputBluetooth(active: Boolean)
+
+    external fun startTiming(offsetMs: Int): Boolean
+    external fun setTimingOffset(offsetMs: Int)
+    external fun stopTiming()
 }

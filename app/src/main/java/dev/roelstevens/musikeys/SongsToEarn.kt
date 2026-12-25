@@ -21,6 +21,7 @@ class SongsToEarn(
     private val takeSound: () -> Boolean,
     private val giveSoundBack: () -> Unit,
     private val onOpen: (Song) -> Unit,
+    private val speedPercent: () -> Int,
 ) {
     private val screen: View = activity.findViewById(R.id.earn)
     private val title: TextView = activity.findViewById(R.id.earn_title)
@@ -98,7 +99,7 @@ class SongsToEarn(
 
     private fun listen() {
         if (!takeSound()) return
-        if (!Native.listen(Song.files.indexOf(picked.id))) return giveSoundBack()
+        if (!Native.listen(Song.files.indexOf(picked.id), speedPercent())) return giveSoundBack()
         listening = true
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         showListen()

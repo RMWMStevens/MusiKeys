@@ -1,16 +1,81 @@
 package dev.roelstevens.musikeys
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SettingsTest {
+    private fun store() = mutableMapOf<String, Any>()
+
+    private fun settings(store: MutableMap<String, Any>) = Settings(
+        { key, default -> store[key] as? Boolean ?: default },
+        { key, value -> store[key] = value },
+        { key, default -> store[key] as? Int ?: default },
+        { key, value -> store[key] = value },
+    )
+
     @Test
     fun tapEveryNote_freshInstall_isOff() {
-        val stored = mutableMapOf<String, Boolean>()
-        val settings = Settings({ key, default -> stored[key] ?: default }, stored::set)
-        assertFalse(settings.tapEveryNote)
+        val store = store()
+        assertFalse(settings(store).tapEveryNote)
+        settings(store).tapEveryNote = true
+        assertTrue(settings(store).tapEveryNote)
+    }
+
+    @Test
+    fun freshInstall_defaults() {
+        val settings = settings(store())
+        assertEquals(100, settings.speedPercent)
+        assertEquals(0, settings.timingMs)
+        assertEquals(0, settings.timingBluetoothMs)
+        assertTrue(settings.bluetoothMode)
+        assertFalse(settings.lessMotionChosen)
+    }
+
+    @Test
+    fun allSettings_surviveARestart() {
+        val store = store()
+        val settings = settings(store)
         settings.tapEveryNote = true
-        assertTrue(Settings({ key, default -> stored[key] ?: default }, stored::set).tapEveryNote)
+        settings.speedPercent = 80
+        settings.timingMs = -30
+        settings.timingBluetoothMs = 250
+        settings.bluetoothMode = false
+        settings.lessMotion = true
+        settings.lessMotionChosen = true
+        // A new Settings over the same store, as after a restart or an update
+        val again = settings(store)
+        assertTrue(again.tapEveryNote)
+        assertEquals(80, again.speedPercent)
+        assertEquals(-30, again.timingMs)
+        assertEquals(250, again.timingBluetoothMs)
+        assertFalse(again.bluetoothMode)
+        assertTrue(again.lessMotion)
+        assertTrue(again.lessMotionChosen)
+    }
+
+    @Test
+    fun speedAndTiming_areKeptInStepsAndInRange() {
+        val settings = settings(store())
+        settings.speedPercent = 137
+        assertEquals(130, settings.speedPercent)
+        settings.speedPercent = 200
+        assertEquals(150, settings.speedPercent)
+        settings.speedPercent = 10
+        assertEquals(60, settings.speedPercent)
+        settings.timingMs = 7
+        assertEquals(0, settings.timingMs)
+        settings.timingBluetoothMs = -503
+        assertEquals(-500, settings.timingBluetoothMs)
+    }
+
+    @Test
+    fun timing_keepsTwoValuesApart() {
+        val settings = settings(store())
+        settings.timingMs = 20
+        settings.timingBluetoothMs = 300
+        assertEquals(20, settings.timingMs)
+        assertEquals(300, settings.timingBluetoothMs)
     }
 }

@@ -17,10 +17,10 @@ inline int percentFor(int hits, int total) { return total <= 0 ? 0 : hits * 100 
 
 class Game {
 public:
-    static constexpr double kWindow = 0.120;    // a tap counts this long before and after its tile
-    static constexpr double kGrace = 0.050;     // a tap made in time may arrive this much later
+    static constexpr double kWindow = 0.120;    // a tap counts this long before and after its tile, in real seconds
+    static constexpr double kGrace = 0.050;     // a tap made in time may arrive this much later, in real seconds
     static constexpr double kLead = -0.75;      // the song time at which the tiles start to move
-    static constexpr double kTail = 1.5;        // the last note rings before the song ends
+    static constexpr double kTail = 1.5;        // the last note rings this long before the song ends, in real seconds
     static constexpr int kMaxTiles = 4096;
 
     struct State {
@@ -30,10 +30,11 @@ public:
     };
 
     // Returns false when the song has no tiles or more than the game can hold.
-    bool reset(const Song* song) {
+    bool reset(const Song* song, double speed = 1.0) {
         const auto count = song ? song->tiles.size() : 0;
         if (count == 0 || count > kMaxTiles) return false;
         song_ = song;
+        speed_ = speed;
         for (auto& at : hitAt_) at.store(1e9f, std::memory_order_relaxed);
         state_.store(pack({0, Reason::None, -1}), std::memory_order_release);
         return true;
@@ -56,12 +57,12 @@ public:
             const SongTile& tile = song_->tiles[static_cast<size_t>(now.next)];
             const double late = time - tile.start;
             State then = now;
-            if (late > kWindow) {
+            if (late > kWindow * speed_) {
                 // "Too late" is only seen within kGrace of the window: after that `update` has said "Missed"
                 then.reason = column == tile.column ? Reason::TooLate : Reason::Missed;
             } else if (column != tile.column) {
                 then.reason = Reason::WrongColumn;
-            } else if (late < -kWindow) {
+            } else if (late < -kWindow * speed_) {
                 then.reason = Reason::TooEarly;
             } else {
                 then.next = now.next + 1;
@@ -84,11 +85,11 @@ public:
             if (now.reason != Reason::None) return;
             State then = now;
             if (now.next < total()) {
-                if (time <= song_->tiles[static_cast<size_t>(now.next)].start + kWindow + kGrace) return;
+                if (time <= song_->tiles[static_cast<size_t>(now.next)].start + (kWindow + kGrace) * speed_) return;
                 then.reason = Reason::Missed;
                 then.wrong = now.next;
             } else {
-                if (time <= song_->tiles.back().start + kTail) return;
+                if (time <= song_->tiles.back().start + kTail * speed_) return;
                 then.reason = Reason::Finished;
             }
             if (state_.compare_exchange_weak(packed, pack(then), std::memory_order_acq_rel)) return;
@@ -118,6 +119,7 @@ private:
     }
 
     const Song* song_ = nullptr;
+    double speed_ = 1.0;  // set in `reset`, read on the threads that call `tap` and `update` after it
     std::atomic<uint64_t> state_{0};
     std::array<std::atomic<float>, kMaxTiles> hitAt_{};
 };

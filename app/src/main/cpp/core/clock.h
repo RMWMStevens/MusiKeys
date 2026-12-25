@@ -1,5 +1,6 @@
 // Song time on the computer's clock. The sound hardware leads: its timestamps say when a sound frame is
-// heard, and the song time follows them in small steps, never backwards.
+// heard, and the song time follows them in small steps, never backwards. At a speed above 1 the song
+// seconds run faster than the real ones; the pitch of the sound does not change.
 #pragma once
 
 #include <algorithm>
@@ -17,7 +18,8 @@ public:
             std::llround(static_cast<double>(framePosition - startFrame) * 1e9 / sampleRate));
     }
 
-    void start(int64_t originNs, int64_t nowNs) {
+    void start(int64_t originNs, int64_t nowNs, double speed = 1.0) {
+        speed_ = speed;
         target_ = originNs;
         lastNowNs_ = nowNs;
         origin_.store(originNs, std::memory_order_release);
@@ -36,10 +38,13 @@ public:
     }
 
     // Song time at a moment on the computer's clock. Safe from any thread.
-    double at(int64_t ns) const { return static_cast<double>(ns - origin_.load(std::memory_order_acquire)) / 1e9; }
+    double at(int64_t ns) const {
+        return static_cast<double>(ns - origin_.load(std::memory_order_acquire)) / 1e9 * speed_;
+    }
 
 private:
     std::atomic<int64_t> origin_{0};
+    double speed_ = 1.0;  // set in `start` before the origin is published
     int64_t target_ = 0;
     int64_t lastNowNs_ = 0;
 };

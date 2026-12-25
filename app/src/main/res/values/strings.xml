@@ -40,6 +40,35 @@
     <string name="shown">Shown</string>
     <string name="hidden">Hidden</string>
 
+    <!-- The settings -->
+    <string name="song_speed">Song speed</string>
+    <string name="about_song_speed">About song speed</string>
+    <string name="song_speed_text">Stars count at any speed.</string>
+    <!-- Read aloud by TalkBack: the slider's name and value -->
+    <string name="song_speed_value">Song speed, %1$d%%</string>
+    <!-- On the screen before a song, when the speed is not 100% -->
+    <string name="song_speed_percent">Song speed %1$d%%</string>
+    <string name="speed_min">60%</string>
+    <string name="speed_max">150%</string>
+    <string name="timing">Timing</string>
+    <!-- Read aloud by TalkBack: the row's name and value, and the value on the Timing screen -->
+    <string name="timing_row">Timing, %1$d ms</string>
+    <string name="timing_value">%1$d ms</string>
+    <string name="back_to_settings">Back to the settings</string>
+    <string name="timing_help">Press − or + until you hear each note as its tile touches the red line.</string>
+    <string name="timing_earlier">10 milliseconds earlier</string>
+    <string name="timing_later">10 milliseconds later</string>
+    <string name="minus">−</string>
+    <string name="plus">+</string>
+    <string name="bluetooth_mode">Bluetooth mode</string>
+    <string name="about_bluetooth_mode">About Bluetooth mode</string>
+    <string name="bluetooth_mode_text">Only used while your sound goes to Bluetooth, which comes late. The song then plays by itself, and the game checks your taps.</string>
+    <string name="less_motion">Less motion</string>
+    <string name="about_less_motion">About less motion</string>
+    <string name="less_motion_text">No glow, and tiles do not fade after a tap.</string>
+    <string name="music_licences">Music and licences</string>
+    <string name="licences_text">Music: free to use, typed for the Mutopia Project: Beethoven, Petzold, Bach, Satie, Joplin, Grieg, Mozart, Debussy, Brahms, Pachelbel, Schumann, Chopin. Canon in D: score by Michael Fischer v. Mollard, CC BY 4.0. Piano: Upright Piano KW by the FreePats project, CC0. Letters: Marcellus by Brian J. Bonislawsky (Astigmatic), Alegreya Sans by the Alegreya Sans Project Authors, OFL 1.1. Code: Oboe and Frame Pacing by Google, Kotlin by JetBrains, Apache 2.0; libc++ by the LLVM Project, Apache 2.0 with LLVM exception; dr_flac by David Reid, public domain.</string>
+
     <string name="ask">Tap when a tile touches the red line.</string>
     <string name="play">Play</string>
     <string name="play_again">Play again</string>

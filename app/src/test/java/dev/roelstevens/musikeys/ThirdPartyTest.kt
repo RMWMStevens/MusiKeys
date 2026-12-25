@@ -26,7 +26,27 @@ class ThirdPartyTest {
         assertTrue(header, "(CC BY 4.0, Michael Fischer v. Mollard, changed)" in header)
     }
 
+    @Test
+    fun licencesText_namesEveryMakerAndLicenceThatShips() {
+        val strings = File("src/main/res/values/strings.xml").readText()
+        val text = strings.lines().single { it.contains("name=\"licences_text\"") }
+        for (name in MAKERS_AND_LICENCES) {
+            assertTrue("The licences text does not name $name", name in text)
+        }
+    }
+
     private companion object {
         const val CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/"
+
+        // Every maker and licence in THIRD-PARTY.md whose work ships in the app
+        val MAKERS_AND_LICENCES = listOf(
+            "Mutopia Project",
+            "Beethoven", "Petzold", "Bach", "Satie", "Joplin", "Grieg", "Mozart", "Debussy", "Brahms",
+            "Pachelbel", "Schumann", "Chopin",
+            "Michael Fischer v. Mollard", "CC BY 4.0",
+            "FreePats", "CC0",
+            "Brian J. Bonislawsky", "Alegreya Sans Project Authors", "OFL 1.1",
+            "Google", "JetBrains", "Apache 2.0", "LLVM Project", "David Reid",
+        )
     }
 }

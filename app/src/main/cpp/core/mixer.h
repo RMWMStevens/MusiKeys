@@ -82,6 +82,11 @@ struct Started {
     int64_t tapNs;
 };
 
+// How the mixer treats the tiles' notes:
+// Play: the player taps them. Listen: every note plays by itself and `listening` follows it.
+// Automatic: every note plays by itself (Bluetooth mode, the Timing screen), and nothing follows it.
+enum class SongMode { Play, Listen, Automatic };
+
 class Mixer {
 public:
     static constexpr int kVoices = 32;
@@ -96,15 +101,16 @@ public:
         listening_.store(0, std::memory_order_release);
     }
 
-    // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. With
-    // `alone` the tiles' notes play by themselves too, to listen to a song. The song must stay as long as the
-    // mixer lives.
-    void startSong(const Song* song, int64_t startFrame, bool alone = false) {
+    // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. At a
+    // speed above 1 every note comes sooner and rings shorter, at the same pitch. The song must stay as
+    // long as the mixer lives.
+    void startSong(const Song* song, int64_t startFrame, double speed = 1.0, SongMode mode = SongMode::Play) {
         startFrame_.store(startFrame, std::memory_order_relaxed);
-        alone_.store(alone, std::memory_order_relaxed);
+        speed_.store(speed, std::memory_order_relaxed);
+        mode_.store(mode, std::memory_order_relaxed);
         song_.store(song, std::memory_order_release);
         const uint32_t generation = generation_.fetch_add(1, std::memory_order_acq_rel) + 1;
-        listening_.store(alone ? generation : 0, std::memory_order_release);
+        listening_.store(mode == SongMode::Listen ? generation : 0, std::memory_order_release);
     }
 
     // True from a start with `alone` until the last note has faded, or `stop`.
@@ -144,9 +150,10 @@ public:
             seenGeneration_ = generation;
             left_ = song_.load(std::memory_order_acquire);
             leftStart_ = startFrame_.load(std::memory_order_relaxed);
+            speedNow_ = speed_.load(std::memory_order_relaxed);
             nextLeft_ = 0;
             nextTile_ = 0;
-            playsTiles_ = alone_.load(std::memory_order_relaxed);
+            playsTiles_ = mode_.load(std::memory_order_relaxed) != SongMode::Play;
             if (left_) {
                 gain_ = left_->gain;
                 pedal_ = left_->pedal;
@@ -160,7 +167,7 @@ public:
         while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
         // The frame within this block at which a note of the song starts, or -1 when it comes later
         const auto delayOf = [this, firstFrame, frames](double start) {
-            const int64_t frame = leftStart_ + std::llround(start * rate_);
+            const int64_t frame = leftStart_ + std::llround(start * rate_ / speedNow_);
             if (frame >= firstFrame + frames) return -1;
             return static_cast<int>(std::max<int64_t>(0, frame - firstFrame));
         };
@@ -222,10 +229,15 @@ private:
         }
         if (free->sample) ++cutOff_;
         const double step = std::pow(2.0, (pitch - sample->pitch) / 12.0) * sample->rate / rate_;
-        // With the pedal of the score a note rings for at least a second; without it, notes must not blur
-        const int64_t held = std::llround(std::max(pedal_ ? 1.0 : 0.3, length) * rate_);
+        // With the pedal of the score a note rings for at least a second; without it, notes must not blur.
+        // At a higher speed the note rings shorter, so the mix stays as clean as at 100%.
+        const int64_t held = std::llround(std::max(pedal_ ? 1.0 : 0.3, length) * rate_ / speedNow_);
         const double fade = pedal_ ? 0.5 : 0.2;
-        *free = {sample, 0, step, delay, held, gain_, static_cast<float>(gain_ / (fade * rate_)), ++ages_};
+        // Above 100% more notes sound at once, and a short sample still rings its full natural length:
+        // lower the gain, so the limiter stays as clean as at 100%
+        const float gain = gain_ * static_cast<float>(std::min(1.0, 1.0 / speedNow_));
+        *free = {sample, 0, step, delay, held, gain,
+                 static_cast<float>(gain * speedNow_ / (fade * rate_)), ++ages_};
     }
 
     void mix(Voice& voice, float* out, int frames) {
@@ -274,13 +286,15 @@ private:
     Queue<Started, 512> started_;
     std::atomic<const Song*> song_{nullptr};
     std::atomic<int64_t> startFrame_{0};
+    std::atomic<double> speed_{1.0};
+    std::atomic<SongMode> mode_{SongMode::Play};
     std::atomic<uint32_t> generation_{0};
     std::atomic<uint32_t> stops_{0};
-    std::atomic<bool> alone_{false};
     std::atomic<uint32_t> listening_{0};  // the generation listened to, 0 for none
     // Only the sound callback touches these
     const Song* left_ = nullptr;
     int64_t leftStart_ = 0;
+    double speedNow_ = 1.0;
     size_t nextLeft_ = 0;
     size_t nextTile_ = 0;
     bool playsTiles_ = false;

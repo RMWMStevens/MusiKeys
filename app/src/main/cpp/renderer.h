@@ -59,6 +59,7 @@ struct Tile {
 struct Scene {
     double songTime = 0;
     bool waiting = true;  // before the song: tiles dimmed, an arrow instead of the X
+    bool bare = false;    // the Timing screen: no top bar, progress track or percentage
     int reason = 0;       // why the song stopped, 0 while it runs
     int wrong = -1;       // the tile that went wrong
     int hits = 0;
