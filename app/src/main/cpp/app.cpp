@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <string>
 
 #include "assets.h"
 #include "audio.h"
@@ -25,13 +26,19 @@ enum class Phase : int { Waiting, Playing, Ended };
 class App : public Scenes {
 public:
     Piano piano;
-    Song song;
+    struct Loaded {
+        Song song;
+        std::vector<Tile> tiles;  // as they are drawn
+    };
+    // All songs are loaded once, and the song itself never changes: the sound and draw threads can always read
+    // the old one
+    std::vector<Loaded> songs;
+    std::atomic<int> chosen{0};
     Mixer mixer;
     Audio audio{mixer, piano};
     Game game;
     SongClock clock;
     Renderer renderer{*this};
-    std::vector<Tile> tileList;
 
     std::atomic<bool> ready{false};
     std::atomic<Phase> phase{Phase::Waiting};
@@ -42,16 +49,32 @@ public:
     jobject listener = nullptr;
     jmethodID onSongStop = nullptr;
 
-    bool load(AAssetManager* assets) {
+    bool load(AAssetManager* assets, const std::vector<std::string>& names) {
         if (ready) return true;
-        if (!loadAssets(assets, "fur_elise", piano, song)) return false;
-        tileList.clear();
-        for (const Note& note : song.tiles) {
-            tileList.push_back({static_cast<float>(note.start), static_cast<float>(note.length), note.column, 1e9f});
+        std::vector<Song> parsed;
+        if (!loadAssets(assets, names, piano, parsed)) return false;
+        for (Song& song : parsed) {
+            Loaded& next = songs.emplace_back();
+            for (const SongTile& tile : song.tiles) {
+                next.tiles.push_back(
+                    {static_cast<float>(tile.start), static_cast<float>(tile.length), tile.column, 1e9f});
+            }
+            next.song = std::move(song);
         }
         ready = true;
         return true;
     }
+
+    // Shows the screen before a song. Not while one plays
+    void choose(int index) {
+        if (phase == Phase::Playing) return;
+        phase = Phase::Waiting;
+        chosen = index;
+        renderer.redraw();
+    }
+
+    // The song chosen, or null while the songs load. Kotlin only chooses a file it gave to `load`
+    Loaded* chosenSong() { return ready ? &songs.at(static_cast<size_t>(chosen.load())) : nullptr; }
 
     // Shows the screen before the song again
     void reset() {
@@ -60,7 +83,8 @@ public:
     }
 
     bool play() {
-        if (!ready || !game.reset(&song)) return false;
+        const Loaded* next = chosenSong();
+        if (!next || !game.reset(&next->song)) return false;
         const int64_t now = monotonicNs();
         const int rate = audio.sampleRate();
         // The tiles hold still for 1 s, and the first one reaches the line 0.75 s later
@@ -71,7 +95,7 @@ public:
             ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
             : now + static_cast<int64_t>(delay * 1e9);
         clock.start(origin, now);
-        mixer.startSong(&song, startFrame);
+        mixer.startSong(&next->song, startFrame);
         Started started{};
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.xruns();
@@ -93,11 +117,11 @@ public:
     }
 
     jint tap(int column, int64_t ns) {
-        if (phase != Phase::Playing) return -1;
+        const Loaded* playing = chosenSong();
+        if (phase != Phase::Playing || !playing) return -1;
         const int tile = game.tap(column, clock.at(ns));
         if (tile >= 0) {
-            const Note& note = song.tiles[static_cast<size_t>(tile)];
-            mixer.tap({note.pitch, static_cast<float>(note.length), ns});
+            mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
             return -1;
         }
         const jint end = claimEnd();
@@ -112,11 +136,14 @@ public:
         return end;
     }
 
-    const std::vector<Tile>& tiles() override { return tileList; }
-
     Scene scene(int64_t now, int64_t shown) override {
         Scene scene;
         const Phase current = phase;
+        Loaded* loaded = chosenSong();
+        if (!loaded) return scene;
+        const Song& playing = loaded->song;
+        std::vector<Tile>& list = loaded->tiles;
+        scene.tiles = &list;
         if (current == Phase::Waiting) {
             scene.songTime = Game::kLead;
             return scene;
@@ -137,12 +164,9 @@ public:
             if (autoplay) {
                 const Game::State state = game.state();
                 if (state.reason == Reason::None && state.next < game.total() &&
-                    songNow >= song.tiles[static_cast<size_t>(state.next)].start) {
-                    const int tile = game.tap(song.tiles[static_cast<size_t>(state.next)].column, songNow);
-                    if (tile >= 0) {
-                        const Note& note = song.tiles[static_cast<size_t>(tile)];
-                        mixer.autoTap({note.pitch, static_cast<float>(note.length), 0});
-                    }
+                    songNow >= playing.tiles[static_cast<size_t>(state.next)].start) {
+                    const int tile = game.tap(playing.tiles[static_cast<size_t>(state.next)].column, songNow);
+                    if (tile >= 0) mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
                 }
             }
             game.update(songNow);
@@ -156,8 +180,8 @@ public:
         scene.reason = static_cast<int>(state.reason);
         scene.wrong = state.wrong;
         scene.moving = current == Phase::Playing && !ended;
-        for (size_t i = 0; i < static_cast<size_t>(state.next); ++i) {
-            tileList[i].hitTime = static_cast<float>(game.hitTime(static_cast<int>(i)));
+        for (size_t i = 0; i < std::min(static_cast<size_t>(state.next), list.size()); ++i) {
+            list[i].hitTime = static_cast<float>(game.hitTime(static_cast<int>(i)));
         }
         if (ended) {
             phase = Phase::Ended;
@@ -199,12 +223,12 @@ public:
             difference = (clock.at(now) - static_cast<double>(now - origin) / 1e9) * 1000;
         }
         std::snprintf(out, size,
-                      "song end: tiles %d/%d, dropouts %d, buffer %d frames, exclusive %s, rate %d, taps %zu, "
+                      "song end: song %d, tiles %d/%d, dropouts %d, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
                       "frame lead %.1f ms",
-                      game.state().next, game.total(), audio.xruns() - xrunsAtStart, audio.bufferFrames(),
-                      audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5), at(0.95), at(1.0), difference,
-                      renderer.leadMillis());
+                      chosen.load(), game.state().next, game.total(), audio.xruns() - xrunsAtStart,
+                      audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
+                      at(0.95), at(1.0), difference, renderer.leadMillis());
     }
 
 private:
@@ -218,6 +242,27 @@ private:
 App& app() {
     static App* instance = new App;
     return *instance;
+}
+
+// Copies a bitmap of GameArt; an empty picture, after logging why, when it cannot be read
+Picture picture(JNIEnv* env, jobject bitmap) {
+    Picture picture;
+    AndroidBitmapInfo info{};
+    void* pixels = nullptr;
+    if (AndroidBitmap_getInfo(env, bitmap, &info) != 0 || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+        AndroidBitmap_lockPixels(env, bitmap, &pixels) != 0) {
+        __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "A picture cannot be read");
+        return picture;
+    }
+    picture.width = static_cast<int>(info.width);
+    picture.height = static_cast<int>(info.height);
+    picture.pixels.resize(static_cast<size_t>(info.width) * info.height);
+    for (uint32_t row = 0; row < info.height; ++row) {
+        std::memcpy(&picture.pixels[static_cast<size_t>(row) * info.width],
+                    static_cast<const char*>(pixels) + static_cast<size_t>(row) * info.stride, info.width * 4);
+    }
+    AndroidBitmap_unlockPixels(env, bitmap);
+    return picture;
 }
 
 }  // namespace
@@ -239,9 +284,19 @@ NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     if (!paced) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
 }
 
-NATIVE(jboolean, load)(JNIEnv* env, jobject, jobject assets) {
-    return app().load(AAssetManager_fromJava(env, assets));
+NATIVE(jboolean, load)(JNIEnv* env, jobject, jobject assets, jobjectArray files) {
+    std::vector<std::string> names;
+    for (jsize i = 0; i < env->GetArrayLength(files); ++i) {
+        auto file = static_cast<jstring>(env->GetObjectArrayElement(files, i));
+        const char* name = env->GetStringUTFChars(file, nullptr);
+        names.emplace_back(name);
+        env->ReleaseStringUTFChars(file, name);
+        env->DeleteLocalRef(file);
+    }
+    return app().load(AAssetManager_fromJava(env, assets), names);
 }
+
+NATIVE(void, choose)(JNIEnv*, jobject, jint index) { app().choose(index); }
 
 NATIVE(void, setArt)(JNIEnv* env, jobject, jfloatArray layoutValues, jobjectArray bitmaps) {
     musikeys::Layout layout{};
@@ -250,25 +305,19 @@ NATIVE(void, setArt)(JNIEnv* env, jobject, jfloatArray layoutValues, jobjectArra
     std::vector<musikeys::Picture> pictures(static_cast<size_t>(env->GetArrayLength(bitmaps)));
     for (size_t i = 0; i < pictures.size(); ++i) {
         jobject bitmap = env->GetObjectArrayElement(bitmaps, static_cast<jsize>(i));
-        AndroidBitmapInfo info{};
-        void* pixels = nullptr;
-        if (AndroidBitmap_getInfo(env, bitmap, &info) != 0 || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
-            AndroidBitmap_lockPixels(env, bitmap, &pixels) != 0) {
-            __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "Picture %zu cannot be read", i);
-            return;
-        }
-        auto& picture = pictures[i];
-        picture.width = static_cast<int>(info.width);
-        picture.height = static_cast<int>(info.height);
-        picture.pixels.resize(static_cast<size_t>(info.width) * info.height);
-        for (uint32_t row = 0; row < info.height; ++row) {
-            std::memcpy(&picture.pixels[static_cast<size_t>(row) * info.width],
-                        static_cast<const char*>(pixels) + static_cast<size_t>(row) * info.stride, info.width * 4);
-        }
-        AndroidBitmap_unlockPixels(env, bitmap);
+        pictures[i] = musikeys::picture(env, bitmap);
         env->DeleteLocalRef(bitmap);
+        if (pictures[i].pixels.empty()) return;
     }
     app().renderer.setArt(layout, std::move(pictures));
+}
+
+// The two top bars, which hold the song's title
+NATIVE(void, setTopBars)(JNIEnv* env, jobject, jobject waiting, jobject playing) {
+    musikeys::Picture first = musikeys::picture(env, waiting);
+    musikeys::Picture second = musikeys::picture(env, playing);
+    if (first.pixels.empty() || second.pixels.empty()) return;
+    app().renderer.setTopBars(std::move(first), std::move(second));
 }
 
 NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
@@ -283,7 +332,7 @@ NATIVE(jboolean, play)(JNIEnv*, jobject) { return app().play(); }
 NATIVE(void, reset)(JNIEnv*, jobject) { app().reset(); }
 NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jlong ns) { return app().tap(column, ns); }
 NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
-NATIVE(jint, total)(JNIEnv*, jobject) { return static_cast<jint>(app().song.tiles.size()); }
+NATIVE(jint, total)(JNIEnv*, jobject) { return app().game.total(); }
 
 NATIVE(jstring, stats)(JNIEnv* env, jobject) {
     char line[512];

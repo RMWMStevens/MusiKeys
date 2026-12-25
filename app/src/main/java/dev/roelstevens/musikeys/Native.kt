@@ -15,8 +15,10 @@ object Native {
     }
 
     external fun attach(activity: MainActivity, app: Context)
-    external fun load(assets: AssetManager): Boolean
+    external fun load(assets: AssetManager, files: Array<String>): Boolean
+    external fun choose(song: Int)
     external fun setArt(layout: FloatArray, pictures: Array<Bitmap>)
+    external fun setTopBars(waiting: Bitmap, playing: Bitmap)
     external fun setSurface(surface: Surface?)
     external fun openSound(): Boolean
     external fun closeSound()

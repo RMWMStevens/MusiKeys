@@ -88,7 +88,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
 }
 
-// The game rules, song clock, mixer and song file also run as a normal program on this computer
+// The game rules, song clock, mixer and song files also run as a normal program on this computer
 val sdkDirectory = androidComponents.sdkComponents.sdkDirectory
 val hostTestDirectory = layout.buildDirectory.dir("host-test")
 val windows = System.getProperty("os.name").startsWith("Windows")

@@ -101,7 +101,17 @@ void Renderer::setArt(Layout layout, std::vector<Picture> pictures) {
     std::lock_guard<std::mutex> guard(lock_);
     nextLayout_ = layout;
     nextPictures_ = std::move(pictures);
+    nextTopBars_.clear();
     artChanged_ = true;
+    pending_ = true;
+    changed_.notify_all();
+}
+
+void Renderer::setTopBars(Picture waiting, Picture playing) {
+    std::lock_guard<std::mutex> guard(lock_);
+    nextTopBars_.clear();
+    nextTopBars_.push_back(std::move(waiting));
+    nextTopBars_.push_back(std::move(playing));
     pending_ = true;
     changed_.notify_all();
 }
@@ -131,6 +141,7 @@ void Renderer::run() {
                 upload();
                 artChanged_ = false;
             }
+            if (!nextTopBars_.empty() && !textures_.empty() && surface_ != EGL_NO_SURFACE) uploadTopBars();
         }
         if (surface_ == EGL_NO_SURFACE || textures_.empty()) {
             moving = false;
@@ -147,6 +158,8 @@ void Renderer::run() {
         if (warmUp_) {
             warmUp_ = false;
             glFinish();
+            // For the checks on a phone: when a song's title is on the screen. New pictures never come mid-song
+            __android_log_print(ANDROID_LOG_INFO, "MusiKeys", "pictures drawn");
             // Unpacking the piano and the pictures leaves tens of MB freed but still held: hand it back now
             mallopt(M_PURGE, 0);
         }
@@ -252,6 +265,20 @@ void Renderer::upload() {
     warmUp_ = true;
 }
 
+void Renderer::uploadTopBars() {
+    for (const int id : {kHudWaiting, kHudPlaying}) {
+        const Picture& picture = nextTopBars_[static_cast<size_t>(id - kHudWaiting)];
+        const auto index = static_cast<size_t>(id);
+        glDeleteTextures(1, &textures_[index]);
+        textures_[index] = texture(picture.width, picture.height, picture.pixels.data());
+        sizes_[index] = {picture.width, picture.height};
+    }
+    nextTopBars_.clear();
+    nextTopBars_.shrink_to_fit();
+    // Drawn once unseen before the song, like the others
+    warmUp_ = true;
+}
+
 void Renderer::quad(int picture, float x, float y, float alpha) {
     const auto index = static_cast<size_t>(picture);
     const auto rows = static_cast<float>(sizes_[index].second);
@@ -313,7 +340,8 @@ void Renderer::draw(const Scene& scene) {
         box(columnWidth * static_cast<float>(column), 0, layout_.columnLine, static_cast<float>(height_), 0, 0x3D4A45);
     }
 
-    const auto& tiles = scenes_.tiles();
+    static const std::vector<Tile> none;
+    const auto& tiles = scene.tiles ? *scene.tiles : none;
     const bool animations = layout_.animations > 0;
     for (size_t i = 0; i < tiles.size(); ++i) {
         const Tile& tile = tiles[i];

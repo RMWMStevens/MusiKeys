@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The best result stays out of Google's cloud backup, and moves along when a new phone is set up from the old one -->
+<!-- The best results and the settings stay out of Google's cloud backup, and move along when a new phone is set up from the old one -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="." />

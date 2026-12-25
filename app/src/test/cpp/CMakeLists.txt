@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(rules_test rules_test.cpp)
 target_include_directories(rules_test PRIVATE ../../main/cpp)
-target_compile_definitions(rules_test PRIVATE SONG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/../../main/assets/songs/fur_elise.txt")
+target_compile_definitions(rules_test PRIVATE ASSETS="${CMAKE_CURRENT_SOURCE_DIR}/../../main/assets")
 if(MSVC)
     target_compile_options(rules_test PRIVATE /W4 /WX /utf-8)
 else()

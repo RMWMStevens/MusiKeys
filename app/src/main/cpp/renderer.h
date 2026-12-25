@@ -1,6 +1,6 @@
-// The playing screen, drawn by its own thread with OpenGL ES and paced by Swappy. Kotlin draws each
-// picture once; a frame is only those pictures and a few rectangles, at their place for the moment the
-// frame will be shown.
+// The playing screen, drawn by its own thread with OpenGL ES and paced by Swappy. Kotlin draws the
+// pictures before a song starts; a frame is only those pictures and a few rectangles, at their place for the
+// moment the frame will be shown.
 #pragma once
 
 #include <EGL/egl.h>
@@ -58,11 +58,12 @@ struct Tile {
 // What a frame shows
 struct Scene {
     double songTime = 0;
-    bool waiting = true;  // before the song: tiles dimmed, no X button
+    bool waiting = true;  // before the song: tiles dimmed, an arrow instead of the X
     int reason = 0;       // why the song stopped, 0 while it runs
     int wrong = -1;       // the tile that went wrong
     int hits = 0;
     bool moving = false;  // draw the next frame at once
+    const std::vector<Tile>* tiles = nullptr;  // of the chosen song, null until the songs are loaded
 };
 
 class Scenes {
@@ -70,7 +71,6 @@ public:
     virtual ~Scenes() = default;
     // Called on the draw thread before each frame. `shownNs` is when the frame is expected on screen.
     virtual Scene scene(int64_t nowNs, int64_t shownNs) = 0;
-    virtual const std::vector<Tile>& tiles() = 0;
 };
 
 class Renderer {
@@ -80,6 +80,8 @@ public:
     // All from the main thread. A null window waits until the draw thread has let go of the old one.
     void setWindow(ANativeWindow* window);
     void setArt(Layout layout, std::vector<Picture> pictures);
+    // Replaces only the two top bars, after `setArt`
+    void setTopBars(Picture waiting, Picture playing);
     void redraw();
 
     // The time from the start of a frame until it was on screen, as last measured
@@ -90,6 +92,7 @@ private:
     bool setUpContext();
     void applyWindow();
     void upload();
+    void uploadTopBars();
     void draw(const Scene& scene);
     void quad(int picture, float x, float y, float alpha);
     // The rows `from` to `to` of a picture, stretched over `width` by `height`
@@ -109,6 +112,7 @@ private:
     ANativeWindow* nextWindow_ = nullptr;
     Layout nextLayout_{};
     std::vector<Picture> nextPictures_;
+    std::vector<Picture> nextTopBars_;  // waiting and playing, empty when unchanged
 
     // Only the draw thread
     ANativeWindow* window_ = nullptr;

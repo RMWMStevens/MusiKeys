@@ -53,7 +53,7 @@ public:
         while (true) {
             const State now = unpack(packed);
             if (now.reason != Reason::None || now.next >= total()) return -1;
-            const Note& tile = song_->tiles[static_cast<size_t>(now.next)];
+            const SongTile& tile = song_->tiles[static_cast<size_t>(now.next)];
             const double late = time - tile.start;
             State then = now;
             if (late > kWindow) {

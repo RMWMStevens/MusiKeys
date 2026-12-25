@@ -1,7 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MusiKeys</string>
-    <string name="song_title" translatable="false">Für Elise</string>
+
+    <string name="songs">Songs</string>
+    <string name="settings">Settings</string>
+    <string name="back_to_songs">Back to the songs</string>
+    <!-- One song of the list, read aloud by TalkBack: title, composer, stars -->
+    <string name="song_row">%1$s, %2$s, %3$d of 3 stars</string>
+
+    <string name="tap_every_note">Tap every note</string>
+    <string name="about_tap_every_note">About tapping every note</string>
+    <string name="tap_every_note_text">Rondo alla Turca and Prelude in C then play slower. Off: some fast notes play by themselves.</string>
+    <string name="shown">Shown</string>
+    <string name="hidden">Hidden</string>
 
     <string name="ask">Tap when a tile touches the red line.</string>
     <string name="play">Play</string>

@@ -1,5 +1,6 @@
-// The piano: plays recorded notes at other pitches, starts the left hand at its exact frame, and plays a
-// tapped note at once. `render` runs in the sound callback: no allocation, locks, files or logs in it.
+// The piano: plays recorded notes at other pitches, starts the notes that play by themselves at their exact
+// frame, and plays a tapped tile at once. `render` runs in the sound callback: no allocation, locks, files or
+// logs in it.
 #pragma once
 
 #include <algorithm>
@@ -8,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <utility>
 #include <vector>
 
 #include "queue.h"
@@ -33,13 +35,48 @@ struct Piano {
     }
 };
 
-struct TapNote {
-    int pitch;
-    float length;    // seconds
-    int64_t tapNs;   // when the finger went down, 0 for a tap the app made itself
+// The first frame of a recording that can be heard: the silence before a note adds straight to the delay.
+inline size_t soundStart(const std::vector<int16_t>& data) {
+    int peak = 0;
+    for (const int16_t value : data) peak = std::max(peak, std::abs(static_cast<int>(value)));
+    const int threshold = std::max(1, peak / 100);
+    size_t i = 0;
+    while (i < data.size() && std::abs(static_cast<int>(data[i])) < threshold) ++i;
+    return i;
+}
+
+// Adds a recorded note to the piano, without the silence before it.
+inline void addSample(Piano& piano, int pitch, int rate, const int16_t* data, size_t frames) {
+    Sample sample;
+    sample.data.assign(data, data + frames);
+    sample.data.erase(sample.data.begin(), sample.data.begin() + static_cast<std::ptrdiff_t>(soundStart(sample.data)));
+    sample.data.shrink_to_fit();
+    sample.rate = rate;
+    sample.pitch = pitch;
+    piano.samples.push_back(std::move(sample));
+}
+
+// Returns the MIDI note of a file name such as "D#4vH.flac", or -1.
+inline int pitchOf(const char* name) {
+    static constexpr int semitones[] = {9, 11, 0, 2, 4, 5, 7};  // A to G
+    if (name[0] < 'A' || name[0] > 'G') return -1;
+    int semitone = semitones[name[0] - 'A'];
+    int i = 1;
+    if (name[i] == '#') {
+        ++semitone;
+        ++i;
+    }
+    if (name[i] < '0' || name[i] > '9') return -1;
+    return 12 * (name[i] - '0' + 1) + semitone;
+}
+
+// One tap: all notes of its tile start at the same frame
+struct Tap {
+    const SongTile* tile;
+    int64_t tapNs;  // when the finger went down, 0 for a tap the app made itself
 };
 
-// When a tapped note started: its sound frame and the tap's own time
+// When a tapped tile started: its sound frame and the tap's own time
 struct Started {
     int64_t frame;
     int64_t tapNs;
@@ -58,7 +95,8 @@ public:
         song_.store(nullptr, std::memory_order_release);
     }
 
-    // The left hand of `song` plays from `startFrame`, the frame at which song time is 0.
+    // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. The song
+    // must stay as long as the mixer lives.
     void startSong(const Song* song, int64_t startFrame) {
         startFrame_.store(startFrame, std::memory_order_relaxed);
         song_.store(song, std::memory_order_release);
@@ -68,11 +106,19 @@ public:
     // Fades the sound out and drops the rest of the song.
     void stop() { stops_.fetch_add(1, std::memory_order_acq_rel); }
 
-    // From the touch thread, and from the draw thread for the taps the app makes itself
-    void tap(const TapNote& note) { taps_.push(note); }
-    void autoTap(const TapNote& note) { autoTaps_.push(note); }
+    // From the touch thread, and from the draw thread for the taps the app makes itself. The tile must stay
+    // as long as the mixer lives.
+    void tap(const SongTile& tile, int64_t tapNs) { taps_.push({&tile, tapNs}); }
+    void autoTap(const SongTile& tile) { autoTaps_.push({&tile, 0}); }
 
     bool popStarted(Started& started) { return started_.pop(started); }
+
+    // For the tests, on the thread that renders: notes sounding now, and notes cut off to make room
+    int sounding() const {
+        return static_cast<int>(std::count_if(voices_.begin(), voices_.end(),
+                                              [](const Voice& voice) { return voice.sample != nullptr; }));
+    }
+    int cutOff() const { return cutOff_; }
 
     // Fills `out` with `frames` mono frames; `firstFrame` is the stream position of the first one.
     void render(float* out, int frames, int64_t firstFrame) {
@@ -89,13 +135,17 @@ public:
             left_ = song_.load(std::memory_order_acquire);
             leftStart_ = startFrame_.load(std::memory_order_relaxed);
             nextLeft_ = 0;
+            if (left_) {
+                gain_ = left_->gain;
+                pedal_ = left_->pedal;
+            }
         }
-        TapNote note{};
-        while (taps_.pop(note)) {
-            play(note.pitch, note.length, 0);
-            if (note.tapNs != 0) started_.push({firstFrame, note.tapNs});
+        Tap tapped{};
+        while (taps_.pop(tapped)) {
+            play(*tapped.tile);
+            if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
         }
-        while (autoTaps_.pop(note)) play(note.pitch, note.length, 0);
+        while (autoTaps_.pop(tapped)) play(*tapped.tile);
         while (left_ && nextLeft_ < left_->left.size()) {
             const Note& next = left_->left[nextLeft_];
             const int64_t frame = leftStart_ + std::llround(next.start * rate_);
@@ -122,7 +172,11 @@ private:
     void release(Voice& voice) {
         if (!voice.sample) return;
         voice.held = 0;
-        voice.fade = std::max(voice.fade, static_cast<float>(kGain / (kStopFade * rate_)));
+        voice.fade = std::max(voice.fade, static_cast<float>(voice.gain / (kStopFade * rate_)));
+    }
+
+    void play(const SongTile& tile) {
+        for (const Note& note : tile.notes) play(note.pitch, note.length, 0);
     }
 
     void play(int pitch, double length, int delay) {
@@ -136,10 +190,12 @@ private:
             }
             if (voice.age < free->age) free = &voice;
         }
+        if (free->sample) ++cutOff_;
         const double step = std::pow(2.0, (pitch - sample->pitch) / 12.0) * sample->rate / rate_;
-        // The score holds the pedal, so a note rings for at least a second
-        const int64_t held = std::llround(std::max(1.0, length) * rate_);
-        *free = {sample, 0, step, delay, held, kGain, static_cast<float>(kGain / (0.5 * rate_)), ++ages_};
+        // With the pedal of the score a note rings for at least a second; without it, notes must not blur
+        const int64_t held = std::llround(std::max(pedal_ ? 1.0 : 0.3, length) * rate_);
+        const double fade = pedal_ ? 0.5 : 0.2;
+        *free = {sample, 0, step, delay, held, gain_, static_cast<float>(gain_ / (fade * rate_)), ++ages_};
     }
 
     void mix(Voice& voice, float* out, int frames) {
@@ -176,15 +232,15 @@ private:
         return std::copysign(knee + (1 - knee) * over / (1 + over), x);
     }
 
-    static constexpr float kGain = 0.6f;
     static constexpr double kStopFade = 0.1;  // seconds to silence when the song stops
 
     const Piano* piano_ = nullptr;
     int rate_ = 48000;
     std::array<Voice, kVoices> voices_{};
     uint64_t ages_ = 0;
-    Queue<TapNote, 16> taps_;
-    Queue<TapNote, 16> autoTaps_;
+    int cutOff_ = 0;
+    Queue<Tap, 16> taps_;
+    Queue<Tap, 16> autoTaps_;
     Queue<Started, 512> started_;
     std::atomic<const Song*> song_{nullptr};
     std::atomic<int64_t> startFrame_{0};
@@ -196,16 +252,8 @@ private:
     size_t nextLeft_ = 0;
     uint32_t seenGeneration_ = 0;
     uint32_t seenStops_ = 0;
+    float gain_ = 0.6f;
+    bool pedal_ = true;
 };
-
-// The first frame of a recording that can be heard: the silence before a note adds straight to the delay.
-inline size_t soundStart(const std::vector<int16_t>& data) {
-    int peak = 0;
-    for (const int16_t value : data) peak = std::max(peak, std::abs(static_cast<int>(value)));
-    const int threshold = std::max(1, peak / 100);
-    size_t i = 0;
-    while (i < data.size() && std::abs(static_cast<int>(data[i])) < threshold) ++i;
-    return i;
-}
 
 }  // namespace musikeys
