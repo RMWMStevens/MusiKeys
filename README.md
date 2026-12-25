@@ -13,10 +13,10 @@ Best results and opened songs go into Google's backup, only from a phone that ca
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call or leaving the app.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
 - "Tap every note" in the settings (off at first): Prelude in C and Rondo alla Turca play slower, with each note of the melody tapped. Both versions share one best result.
-- The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so fast notes do not ring into each other.
-- The timing in the settings shifts when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
+- The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
+- The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves and your taps only judge.
-- Less motion stills the pictures that move outside a song.
+- Less motion takes away the glow and the fading of the tiles during a song.
 
 ## Build
 
