@@ -22,6 +22,7 @@ object DebugHooks {
             val results = activity.getSharedPreferences("results", Context.MODE_PRIVATE).edit()
             for (entry in list.split(',')) {
                 val (id, best) = entry.split('=')
+                require(Song.all.any { it.id == id }) { "No song '$id'" }
                 results.putInt(id, best.toInt())
             }
             results.apply()

@@ -72,8 +72,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var end: ScrollView
     private lateinit var earnScreen: View
     private lateinit var earn: SongsToEarn
-    private lateinit var rows: List<View>
-    private lateinit var lockedRows: List<View>
+    private var rows = listOf<View>()
+    private var lockedRows = listOf<View>()
     private lateinit var toEarnTitle: View
 
     private var screen = Screen.Songs
@@ -158,7 +158,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // The piano and the songs are read off the main thread; Play waits for them
         worker.execute {
             loaded = Native.load(assets, Song.files.toTypedArray())
-            if (!loaded) runOnUiThread { askText.setText(R.string.broken) }
+            // Said at once too: Listen on the songs to earn stays off, and that screen has no text for it
+            if (!loaded) runOnUiThread { askText.setText(R.string.broken); say(R.string.broken) }
         }
     }
 
@@ -199,15 +200,23 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun setUpSongs() {
         val list = findViewById<ViewGroup>(R.id.list)
-        rows = Song.all.map { entry -> addRow(list, entry).apply { setOnClickListener { choose(entry) } } }
-        val earnList = findViewById<ViewGroup>(R.id.to_earn_list)
-        lockedRows = Song.all.filter { it.toEarn }.map { entry ->
-            addRow(earnList, entry).apply {
-                findViewById<View>(R.id.row_stars).visibility = View.GONE
-                findViewById<View>(R.id.row_lock).visibility = View.VISIBLE
-                contentDescription = getString(R.string.locked_row, entry.title, entry.composer)
-                setOnClickListener { showSongsToEarn(entry) }
+        fun songRow(entry: Song) = addRow(list, entry).apply { setOnClickListener { choose(entry) } }
+        val (toEarn, first) = Song.all.partition { it.toEarn }
+        rows = first.map(::songRow)
+        // The songs to earn stand below the first screen: their rows are made after the first frame, so the app
+        // starts no slower for them
+        list.post {
+            rows += toEarn.map(::songRow)
+            val earnList = findViewById<ViewGroup>(R.id.to_earn_list)
+            lockedRows = toEarn.map { entry ->
+                addRow(earnList, entry).apply {
+                    findViewById<View>(R.id.row_stars).visibility = View.GONE
+                    findViewById<View>(R.id.row_lock).visibility = View.VISIBLE
+                    contentDescription = getString(R.string.locked_row, entry.title, entry.composer)
+                    setOnClickListener { showSongsToEarn(entry) }
+                }
             }
+            fillSongs()
         }
         findViewById<View>(R.id.choose_a_song).setOnClickListener { showSongsToEarn(progress.locked.first()) }
         findViewById<View>(R.id.open_choose).setOnClickListener { showSongsToEarn(progress.locked.first()) }
@@ -280,6 +289,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun showSongs() {
+        fillSongs()
+        show(Screen.Songs)
+    }
+
+    private fun fillSongs() {
         // An opened song stands below the first ones; the others stand under "To earn"
         for ((entry, row) in Song.all.zip(rows)) {
             row.visibility = visibleIf(progress.isOpen(entry))
@@ -292,7 +306,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         toEarnTitle.visibility = visibleIf(progress.locked.isNotEmpty())
         showCount(progress.count())
-        show(Screen.Songs)
     }
 
     /** What stands above the list: the stars towards the next song, or what they can open. */
@@ -396,7 +409,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // A song may have been chosen while the pictures were drawn
         if (song.title != drawnTitle) drawTopBars()
         playButton.isEnabled = true
-        earn.ready = true
+        earn.allowListening()
         if (autoplayWaits) {
             autoplayWaits = false
             // The sound stream needs a moment for its first timestamp

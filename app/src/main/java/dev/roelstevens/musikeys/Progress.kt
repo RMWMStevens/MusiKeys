@@ -46,7 +46,7 @@ class Progress(
         else -> Count.Stars(towardsNext)
     }
 
-    /** What the end screen says about a play, after which there were [before] openings. */
+    /** What the end screen says about a play. [before] is how many openings there were before it. */
     fun after(before: Int): After = when {
         openings > before -> After.NewOpening(openings, towardsNext.takeIf { openings < locked.size })
         openings < locked.size -> After.MoreStars(needed)

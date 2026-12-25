@@ -2,7 +2,6 @@ package dev.roelstevens.musikeys
 
 import android.app.Activity
 import android.graphics.Typeface
-import android.media.AudioManager
 import android.text.SpannableString
 import android.text.style.ImageSpan
 import android.view.View
@@ -45,12 +44,10 @@ class SongsToEarn(
         }
     }
 
-    /** Set once the songs and the piano are loaded. */
-    var ready = false
-        set(value) {
-            field = value
-            listenButton.isEnabled = value
-        }
+    /** Call once the songs and the piano are loaded. */
+    fun allowListening() {
+        listenButton.isEnabled = true
+    }
 
     init {
         listenButton.setOnClickListener { if (listening) stopListening() else listen() }
@@ -100,7 +97,7 @@ class SongsToEarn(
     }
 
     private fun listen() {
-        if (!ready || !takeSound()) return
+        if (!takeSound()) return
         if (!Native.listen(Song.files.indexOf(picked.id))) return giveSoundBack()
         listening = true
         activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

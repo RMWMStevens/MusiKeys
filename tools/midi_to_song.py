@@ -8,7 +8,8 @@ all. The lines `pedal off` and `gain 0.4` change how the song sounds (default: p
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
 and the left hand play by themselves. Where the right hand has no tile for over 3 s, chords of the left hand
-become tiles too. The right hand is the first track of the file; all other tracks count as the left hand.
+become tiles too. The right hand is the first track of the file and all other tracks count as the left hand,
+unless `left_first` is set.
 """
 import struct
 import sys
