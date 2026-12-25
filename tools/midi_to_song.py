@@ -1,24 +1,98 @@
-"""Writes a song file from a MIDI file whose first note track is the right hand and second the left.
+"""Writes the song files of the app from the Mutopia MIDI files in tools/midi/.
 
     python tools/midi_to_song.py
 
-One line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its tile,
-or L for a note that the left hand plays by itself. The right hand's notes are the tiles.
+A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
+tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
+all. The lines `pedal off` and `gain 0.4` change how the song sounds (default: pedal on, gain 0.6).
+
+A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
+and the left hand play by themselves. Where the right hand has no tile for over 3 s, chords of the left hand
+become tiles too.
 """
 import struct
+import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MIDI = ROOT / "tools/midi/fur_Elise_WoO59.mid"
-SONG = ROOT / "app/src/main/assets/songs/fur_elise.txt"
-# The opening theme with its written repeats (A A B B, ending on A), as ranges in quarter notes of the file
-CUT = [(0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25)]
-SECONDS_PER_QUARTER = 1.0  # quarter = 60, slower than the score's 72
-JUMP = 3  # semitones from which a tile moves two columns
+MIDI = ROOT / "tools/midi"
+SONGS_FOLDER = ROOT / "app/src/main/assets/songs"
+
+GAP = 0.25     # seconds: the shortest time between two tiles
+QUIET = 3.0    # seconds without a tile after which the left hand's chords become tiles
+JUMP = 3       # semitones from which a tile moves two columns
+
+
+@dataclass
+class Song:
+    name: str          # the song file
+    title: str
+    mutopia: int       # the piece number on mutopiaproject.org
+    midi: str
+    grid: float        # a tile starts on a multiple of this many quarter notes
+    parts: list        # what is played: (from, to, quarter notes a minute), places in quarter notes of the file
+    melody_only: bool = False  # no tile below a longer note that still sounds
+    left_first: bool = False   # the file's first track is the left hand
+    pedal: bool = True         # each note rings at least a second
+    gain: float = 0.6          # keeps the limiter below 0.5% of the samples
+
+
+def at_speed(speed, *ranges):
+    return [(first, last, speed) for first, last in ranges]
+
+
+SONGS = [
+    # The second half is repeated
+    Song("ode_to_joy", "Ode to Joy, Ludwig van Beethoven", 528, "ode.mid", 0.5, at_speed(88, (0, 64), (32, 64)),
+         melody_only=True, pedal=False, gain=0.4),
+    Song("minuet_in_g", "Minuet in G, Christian Petzold", 75, "anna-magdalena-04.mid", 0.5, at_speed(96, (0, 96)),
+         pedal=False, gain=0.55),
+    Song("prelude_in_c", "Prelude in C, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.5,
+         at_speed(66, (0, 76), (136, 140)), left_first=True),
+    # The opening theme with its written repeats (A A B B, ending on A), slower than the score's 72
+    Song("fur_elise", "Für Elise, Ludwig van Beethoven", 931, "fur_Elise_WoO59.mid", 0.25,
+         at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25))),
+    Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117)),
+         melody_only=True, gain=0.5),
+    Song("the_entertainer", "The Entertainer, Scott Joplin", 263, "entertainer.mid", 0.25, at_speed(60, (0, 71.25)),
+         pedal=False, gain=0.35),
+    # Faster per part, as the piece does
+    Song("mountain_king", "In the Hall of the Mountain King, Edvard Grieg", 1888,
+         "Dans_l_antre_du_roi_de_la_montagne.mid", 0.5,
+         [(20, 36, 88), (52, 68, 92), (100, 116, 96), (116, 132, 100), (132, 148, 104), (148, 164, 108),
+          (164, 180, 112), (180, 196, 116), (276, 292, 120), (300, 308, 120)],
+         melody_only=True, pedal=False, gain=0.45),
+    Song("rondo_alla_turca", "Rondo alla Turca, Wolfgang Amadeus Mozart", 108, "KV331_3_RondoAllaTurca.mid", 0.5,
+         at_speed(120, (0, 128)), pedal=False, gain=0.35),
+    # The opening, then the end of the piece: the two join on the same bar
+    Song("clair_de_lune", "Clair de lune, Claude Debussy", 1778, "debussy_Ste_Bergamesq_Clair.mid", 0.25,
+         at_speed(75, (0, 36), (261, 322.5)), gain=0.5),
+    # With "Tap every note" on: slower, so each note of the melody can be a tile
+    Song("prelude_in_c_every", "Prelude in C, every note, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.25,
+         at_speed(60, (0, 76), (136, 140)), left_first=True),
+    Song("rondo_alla_turca_every", "Rondo alla Turca, every note, Wolfgang Amadeus Mozart", 108,
+         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False, gain=0.35),
+]
+
+# Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
+# pitch), and a length in quarter notes where that differs too. A pitch of None adds the note or removes it.
+FIXES = {
+    # Against G. Schirmer's Library vol. 205 (1899), archive.org/details/31761045200615
+    "Dans_l_antre_du_roi_de_la_montagne.mid": [
+        ("right", 105, 53, 54), ("right", 107, 52, 54), ("left", 123, 50, 48), ("right", 171, 65, 64),
+        ("right", 177, 64, 62), ("right", 179, 64, 62), ("left", 185, 50, 49), ("left", 187, 50, 48)],
+    # Against E. Fromont's first edition (1905), archive.org/details/suitebergamasque00debu
+    "debussy_Ste_Bergamesq_Clair.mid": [
+        ("left", 261, 37, 37, 2), ("left", 261, 44, 44, 2), ("left", 266, None, 49, 4),
+        ("left", 283.5, 39, 39, 3)],
+    # Against Breitkopf & Härtel's Sonaten und Phantasien, archive.org/details/sonatenundphanta12moza
+    "KV331_3_RondoAllaTurca.mid": [("right", 39, 84, 84, 1)],
+}
 
 
 def read_tracks(data):
-    """Returns the ticks per quarter and, per track, its notes as (start tick, length in ticks, pitch)."""
+    """Returns the notes of each track that has some, as (place, length, pitch) in quarter notes."""
     _, track_count, division = struct.unpack(">HHH", data[8:14])
     tracks, position = [], 14
     for _ in range(track_count):
@@ -42,12 +116,8 @@ def read_tracks(data):
             if data[i] >= 128:
                 status = data[i]
                 i += 1
-            if status == 0xFF:  # meta event
-                i += 1
-                length = number()
-                i += length
-                continue
-            if status in (0xF0, 0xF7):
+            if status in (0xFF, 0xF0, 0xF7):  # a meta event has its type first
+                i += status == 0xFF
                 length = number()
                 i += length
                 continue
@@ -57,28 +127,89 @@ def read_tracks(data):
                 continue
             velocity = data[i]
             i += 1
+            if status >> 4 not in (8, 9):
+                continue
+            # A key can start again before it is let go, when two voices share it
+            if pitch in sounding:
+                start = sounding.pop(pitch)
+                if tick > start:
+                    notes.append((start / division, (tick - start) / division, pitch))
             if status >> 4 == 9 and velocity:
                 sounding[pitch] = tick
-            elif status >> 4 in (8, 9) and pitch in sounding:
-                start = sounding.pop(pitch)
-                notes.append((start, tick - start, pitch))
         tracks.append(sorted(notes))
-    return division, [notes for notes in tracks if notes]
+    return [notes for notes in tracks if notes]
 
 
-def cut(notes, division):
+def fix(hands, fixes):
+    """Puts wrong notes right. Fails when a note to change is not there."""
+    for hand, place, wrong, right, *length in fixes:
+        notes = hands[hand == "left"]
+        if wrong is None:
+            notes.append((place, length[0], right))
+        else:
+            found = [note for note in notes if abs(note[0] - place) < 1e-3 and note[2] == wrong]
+            if not found:
+                sys.exit(f"No {hand}-hand note {wrong} at {place}: the fix does not match the file")
+            for note in found:
+                notes.remove(note)
+                if right is not None:
+                    notes.append((note[0], length[0] if length else note[1], right))
+        notes.sort()
+
+
+@dataclass
+class Note:
+    start: float   # seconds
+    length: float  # seconds
+    place: float   # quarter notes in the score
+    pitch: int
+    column: str = "L"
+
+
+def cut(notes, parts):
+    """Returns the notes of the parts, one after the other."""
     out, base = [], 0.0
-    for first, last in CUT:
-        out += [(base + start / division - first, length / division, pitch)
-                for start, length, pitch in notes if first * division <= start < last * division]
-        base += last - first
+    for first, last, speed in parts:
+        second = 60 / speed
+        out += [Note(base + (place - first) * second, length * second, place, pitch)
+                for place, length, pitch in notes if first - 1e-6 <= place < last - 1e-6]
+        base += (last - first) * second
     return out
 
 
-def columns(tiles):
+def moments(notes):
+    """Returns the notes grouped by the moment they start."""
+    groups = {}
+    for note in notes:
+        groups.setdefault(round(note.start, 4), []).append(note)
+    return sorted(groups.items())
+
+
+def tiles_of(song, right, left):
+    def wanted(start, group):
+        place, top = group[0].place, max(note.pitch for note in group)
+        if abs(place / song.grid - round(place / song.grid)) > 1e-3:
+            return False
+        return not (song.melody_only and any(
+            other.start < start - 1e-3 and other.start + other.length > start + 1e-3 and other.pitch > top
+            for other in right))
+
+    tiles, last = {}, -9.0
+    for start, group in moments(right):
+        if start - last >= GAP - 1e-3 and wanted(start, group):
+            tiles[start] = group
+            last = start
+    for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
+        if after - before > QUIET:
+            tiles |= {start: group for start, group in moments(left)
+                      if before + GAP < start < after - GAP and len(group) > 1}
+    return tiles
+
+
+def columns(pitches):
     """A higher note goes right, a lower one left, a jump two columns; at the edge it comes back."""
     result, column, previous = [], 3, None
-    for _, _, pitch in tiles:
+    for pitch in pitches:
         if previous is not None and pitch != previous:
             step = (2 if abs(pitch - previous) >= JUMP else 1) * (1 if pitch > previous else -1)
             target = min(3, max(0, column + step))
@@ -88,18 +219,46 @@ def columns(tiles):
     return result
 
 
-def main():
-    division, (right, left) = read_tracks(MIDI.read_bytes())
-    tiles = cut(right, division)
-    lines = [(start, length, pitch, str(column + 1)) for (start, length, pitch), column in zip(tiles, columns(tiles))]
-    lines += [(start, length, pitch, "L") for start, length, pitch in cut(left, division)]
-    text = ["# Für Elise, Ludwig van Beethoven. From Mutopia 931 (public domain) by tools/midi_to_song.py.",
+def convert(song):
+    """Returns the text of a song file, and the number of tiles."""
+    hands = read_tracks((MIDI / song.midi).read_bytes())
+    if song.left_first:
+        hands.reverse()
+    fix(hands, FIXES.get(song.midi, []))
+    right, left = (cut(hand, song.parts) for hand in hands)
+    tiles = tiles_of(song, right, left)
+    starts = sorted(tiles)
+    tops = [max(note.pitch for note in tiles[start]) for start in starts]
+    where = columns(tops)
+    if any(b - a < GAP - 1e-3 for a, b in zip(starts, starts[1:])):
+        sys.exit(f"{song.name}: two tiles less than {GAP} s apart")
+    if any(a != b and c == d for a, b, c, d in zip(tops, tops[1:], where, where[1:])):
+        sys.exit(f"{song.name}: two different notes in a row in one column")
+    for start, column in zip(starts, where):
+        for note in tiles[start]:
+            note.column = str(column + 1)
+
+    text = [f"# {song.title}. From Mutopia {song.mutopia} (public domain) by tools/midi_to_song.py.",
             "# start length pitch column (1-4: a tile; L: the left hand)"]
-    text += [f"{start * SECONDS_PER_QUARTER:.4f} {length * SECONDS_PER_QUARTER:.4f} {pitch} {column}"
-             for start, length, pitch, column in sorted(lines, key=lambda line: (line[0], line[3] == "L"))]
-    SONG.parent.mkdir(parents=True, exist_ok=True)
-    SONG.write_text("\n".join(text) + "\n", encoding="utf-8", newline="\n")
-    print(f"{len(tiles)} tiles, {len(lines) - len(tiles)} left-hand notes")
+    if not song.pedal:
+        text.append("pedal off")
+    if song.gain != 0.6:
+        text.append(f"gain {song.gain}")
+    # Notes of one tile must have the same start in the file too
+    for note in sorted(right + left, key=lambda note: (round(note.start, 4), note.column == "L")):
+        start = round(note.start, 4)
+        if note.column != "L":
+            start = min(starts, key=lambda tile: abs(tile - start))
+        text.append(f"{start:.4f} {note.length:.4f} {note.pitch} {note.column}")
+    return "\n".join(text) + "\n", len(starts)
+
+
+def main():
+    SONGS_FOLDER.mkdir(parents=True, exist_ok=True)
+    for song in SONGS:
+        text, tiles = convert(song)
+        (SONGS_FOLDER / f"{song.name}.txt").write_text(text, encoding="utf-8", newline="\n")
+        print(f"{song.name}: {tiles} tiles")
 
 
 if __name__ == "__main__":

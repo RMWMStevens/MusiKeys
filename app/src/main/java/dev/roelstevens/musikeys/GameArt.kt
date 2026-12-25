@@ -20,7 +20,6 @@ class GameArt(
     private val width: Int,
     private val height: Int,
     private val animations: Boolean,
-    private val title: String,
     private val labels: List<String>,
     private val serif: Typeface,
     private val bold: Typeface,
@@ -50,9 +49,10 @@ class GameArt(
     )
 
     /** The same order as `PictureId` in renderer.h. */
-    fun pictures(): Array<Bitmap> {
-        val digitPaint = text(bold, sp(24f), Look.INK).apply { fontFeatureSettings = "tnum, lnum" }
-        val pictures = mutableListOf(background(), line(), hud(digitPaint, false), hud(digitPaint, true))
+    fun pictures(title: String): Array<Bitmap> {
+        val digitPaint = digits()
+        val pictures = mutableListOf(background(), line())
+        pictures += topBars(title)
         pictures += star(false)
         pictures += star(true)
         for (glyph in listOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "%")) pictures += glyph(glyph, digitPaint)
@@ -61,7 +61,12 @@ class GameArt(
         return pictures.toTypedArray()
     }
 
-    private fun text(face: Typeface, size: Float, color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    /** The top bar before and during a song, the only pictures with its title. */
+    fun topBars(title: String) = arrayOf(hud(title, false), hud(title, true))
+
+    private fun digits() = text(bold, sp(24f), Look.INK).apply { fontFeatureSettings = "tnum, lnum" }
+
+    private fun text(face: Typeface, size: Float, color: Int) =Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = face
         textSize = size
         this.color = color
@@ -95,27 +100,34 @@ class GameArt(
         drawRect(0f, dp(13f), w, dp(16f), paint)
     }
 
-    private fun hud(digitPaint: Paint, playing: Boolean) = picture(width.toFloat(), hudHeight) {
+    private fun hud(title: String, playing: Boolean) = picture(width.toFloat(), hudHeight) {
         drawColor(Look.GROUND)
         val middle = top + line1 / 2
-        var left = dp(20f)
-        if (playing) {
-            // The X of the Stop button
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                style = Paint.Style.STROKE
-                strokeWidth = dp(26f * 2.2f / 24)
-                strokeCap = Paint.Cap.ROUND
-                color = Look.INK
-            }
-            val x = dp(14f + 24f)
-            val half = dp(26f * 6 / 24)
-            drawLine(x - half, middle - half, x + half, middle + half, paint)
-            drawLine(x + half, middle - half, x - half, middle + half, paint)
-            left = dp(14f + 48f + 6f)
+        // The button on top of it: the arrow back to the songs, or the X that stops the song
+        val button = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = dp(26f * 2.2f / 24)
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            color = Look.INK
         }
+        val x = dp(14f + 24f)
+        val unit = dp(26f / 24)  // the icons are drawn in a box of 24
+        if (playing) {
+            drawLine(x - 6 * unit, middle - 6 * unit, x + 6 * unit, middle + 6 * unit, button)
+            drawLine(x + 6 * unit, middle - 6 * unit, x - 6 * unit, middle + 6 * unit, button)
+        } else {
+            val arrow = Path().apply {
+                moveTo(x + 3 * unit, middle - 7 * unit)
+                lineTo(x - 4 * unit, middle)
+                lineTo(x + 3 * unit, middle + 7 * unit)
+            }
+            drawPath(arrow, button)
+        }
+        val left = dp(14f + 48f + 6f)
         val paint = text(serif, sp(24f), Look.INK)
-        // The title gives way to the percentage when both no longer fit, at large text
-        val room = width - left - digitPaint.measureText("100%") - dp(28f)
+        // The title gives way to the percentage when both no longer fit: a long one, or large text
+        val room = width - left - digits().measureText("100%") - dp(28f)
         if (paint.measureText(title) > room) paint.textSize *= room / paint.measureText(title)
         drawText(title, left, middle - (paint.ascent() + paint.descent()) / 2, paint)
     }

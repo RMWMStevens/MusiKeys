@@ -2,11 +2,21 @@
 
 Every song, sound, font and library in MusiKeys, with its maker, licence and source. The licence texts ship in the app, in `app/src/main/assets/licences/`.
 
-## Song
+## Songs
+
+Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, which also puts right the notes that differ from a printed score.
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
-| `songs/fur_elise.txt` | Für Elise (WoO 59), made from the MIDI file in `tools/midi/` by `tools/midi_to_song.py` | Ludwig van Beethoven; typeset for the Mutopia Project | Public domain | [Mutopia piece 931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) |
+| `songs/ode_to_joy.txt` | Ode to Joy, from the 9th symphony | Ludwig van Beethoven; typeset for the Mutopia Project | Public domain | [Mutopia piece 528](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=528) |
+| `songs/minuet_in_g.txt` | Minuet in G (BWV Anh. 114) | Christian Petzold; typeset for the Mutopia Project | Public domain | [Mutopia piece 75](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75) |
+| `songs/prelude_in_c.txt` `songs/prelude_in_c_every.txt` | Prelude in C (BWV 846) | Johann Sebastian Bach; typeset for the Mutopia Project | Public domain | [Mutopia piece 5](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=5) |
+| `songs/fur_elise.txt` | Für Elise (WoO 59) | Ludwig van Beethoven; typeset for the Mutopia Project | Public domain | [Mutopia piece 931](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=931) |
+| `songs/gymnopedie_1.txt` | Gymnopédie No. 1 | Erik Satie; typeset for the Mutopia Project | Public domain | [Mutopia piece 37](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=37) |
+| `songs/the_entertainer.txt` | The Entertainer | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 263](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=263) |
+| `songs/mountain_king.txt` | In the Hall of the Mountain King, from Peer Gynt | Edvard Grieg; typeset for the Mutopia Project | Public domain | [Mutopia piece 1888](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1888) |
+| `songs/rondo_alla_turca.txt` `songs/rondo_alla_turca_every.txt` | Rondo alla Turca (K. 331) | Wolfgang Amadeus Mozart; typeset for the Mutopia Project | Public domain | [Mutopia piece 108](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108) |
+| `songs/clair_de_lune.txt` | Clair de lune, from Suite bergamasque | Claude Debussy; typeset for the Mutopia Project | Public domain | [Mutopia piece 1778](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1778) |
 
 ## Piano sound
 

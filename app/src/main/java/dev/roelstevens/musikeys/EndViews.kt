@@ -47,7 +47,12 @@ class StarsView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
             invalidate()
         }
 
-    private val size = 40 * resources.displayMetrics.density
+    /** The width and height of one star: large on the end screen, smaller in the song list. */
+    var size = 40 * resources.displayMetrics.density
+        set(value) {
+            field = value
+            requestLayout()
+        }
     private val gap = 3 * resources.displayMetrics.density
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

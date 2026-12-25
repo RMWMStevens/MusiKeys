@@ -24,3 +24,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261225-first-version.md](20261225-first-version.md) | What the first version holds, where it is played first, what you see after a mistake |
 | [20261225-game-rules.md](20261225-game-rules.md) | What counts as a mistake, how you get new songs |
 | [20261225-look.md](20261225-look.md) | What the game looks like |
+| [20261225-songs.md](20261225-songs.md) | Which songs come first, how the song screens look, what you tap when a melody is too fast, the setting for it |

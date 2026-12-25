@@ -1,6 +1,7 @@
-// The game rules, song clock, mixer and song file, run as a normal program
+// The game rules, song clock, mixer and song files, run as a normal program
 #include <cmath>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <set>
 #include <sstream>
@@ -8,6 +9,7 @@
 #include "core/clock.h"
 #include "core/game.h"
 #include "core/mixer.h"
+#include "piano_files.h"
 
 using namespace musikeys;
 
@@ -19,13 +21,44 @@ static int failures = 0;
             ++failures;                                                    \
         }                                                                  \
     } while (false)
+// The same, for the checks that run over every song
+#define CHECK_SONG(condition, name)                                                          \
+    do {                                                                                     \
+        if (!(condition)) {                                                                  \
+            std::printf("FAIL %s:%d  %s  (%s)\n", __FILE__, __LINE__, #condition, name); \
+            ++failures;                                                                      \
+        }                                                                                    \
+    } while (false)
 
-static Song loadSong() {
-    std::ifstream file(SONG_FILE, std::ios::binary);
+static Song loadSong(const std::string& name) {
+    std::ifstream file(std::filesystem::path(ASSETS) / "songs" / (name + ".txt"), std::ios::binary);
     std::stringstream text;
     text << file.rdbuf();
     return parseSong(text.str());
 }
+
+// What every song file must hold: length in seconds, tiles, and whether the pedal is on
+struct Expected {
+    const char* name;
+    double length;
+    size_t tiles;
+    bool pedal;
+    float gain;
+};
+
+static constexpr Expected kSongs[] = {
+    {"ode_to_joy", 65.5, 94, false, 0.4f},
+    {"minuet_in_g", 60.0, 126, false, 0.55f},
+    {"prelude_in_c", 72.7, 115, true, 0.6f},
+    {"fur_elise", 65.0, 186, true, 0.6f},
+    {"gymnopedie_1", 82.9, 70, true, 0.5f},
+    {"the_entertainer", 71.2, 170, false, 0.35f},
+    {"mountain_king", 87.9, 241, false, 0.45f},
+    {"rondo_alla_turca", 64.0, 235, false, 0.35f},
+    {"clair_de_lune", 78.0, 86, true, 0.5f},
+    {"prelude_in_c_every", 80.0, 229, true, 0.6f},
+    {"rondo_alla_turca_every", 64.0, 142, false, 0.35f},
+};
 
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
 static Song small() {
@@ -37,8 +70,28 @@ static void parseSong_songText_givesTilesAndLeftHand() {
     CHECK(song.tiles.size() == 3);
     CHECK(song.left.size() == 1);
     CHECK(song.tiles[1].column == 2);
+    CHECK(song.pedal && song.gain == 0.6f);
     CHECK(parseSong("0 1 60 5").tiles.empty());
     CHECK(parseSong("0 1 sixty 1").tiles.empty());
+    CHECK(parseSong("pedal maybe\n0 1 60 1").tiles.empty());
+    CHECK(parseSong("gain 2\n0 1 60 1").tiles.empty());
+
+    const Song quiet = parseSong("pedal off\ngain 0.4\n0 1 60 1");
+    CHECK(!quiet.pedal && quiet.gain == 0.4f);
+}
+
+static void parseSong_notesAtOnce_areOneTile() {
+    const Song song = parseSong("0 0.3 60 2\n0 2 72 2\n0 0.3 64 2\n0.5 3 65 3\n2 3 67 4\n");
+    CHECK(song.tiles.size() == 3);
+    CHECK(song.tiles[0].notes.size() == 3);
+    CHECK(song.tiles[0].pitch == 72);
+    CHECK(song.tiles[0].length == 0.5);             // up to the next tile
+    CHECK(song.tiles[1].length == kMaxTileLength);  // and never longer
+    CHECK(song.tiles[2].length == kMaxTileLength);
+    CHECK(parseSong("0 1 60 1\n0 1 64 2\n").tiles.empty());  // two tiles at once
+    std::string nine;
+    for (int i = 0; i < 9; ++i) nine += "0 1 " + std::to_string(60 + i) + " 1\n";
+    CHECK(parseSong(nine).tiles.empty());
 }
 
 static void tap_inTime_hitsTheTile() {
@@ -164,7 +217,7 @@ static Piano click() {
 }
 
 static void render_leftHand_startsAtItsFrame() {
-    const Song song = loadSong();
+    const Song song = loadSong("fur_elise");
     constexpr int rate = 1000, buffer = 96;
     constexpr int64_t startFrame = 250;
     const Piano piano = click();
@@ -187,6 +240,12 @@ static void render_leftHand_startsAtItsFrame() {
     for (const int64_t frame : expected) CHECK(heard.count(frame) == 1);
 }
 
+static SongTile tileOf(std::vector<int> pitches) {
+    SongTile tile{0, 0.25, 0, 0, {}};
+    for (const int pitch : pitches) tile.notes.push_back({0, 0.25, pitch});
+    return tile;
+}
+
 static void render_tapThenStop_soundsAndFades() {
     Piano piano;
     Sample sample;
@@ -197,7 +256,7 @@ static void render_tapThenStop_soundsAndFades() {
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     std::vector<float> block(100);
-    mixer.tap({60, 0.25f, 42});
+    mixer.tap(tileOf({60}), 42);
     mixer.render(block.data(), 100, 500);
     CHECK(block[0] != 0);
     Started started{};
@@ -208,9 +267,92 @@ static void render_tapThenStop_soundsAndFades() {
     CHECK(block[0] > block[50] && block[50] > 0);  // it fades
     mixer.render(block.data(), 100, 700);
     CHECK(block[99] == 0);
-    for (int i = 0; i < 100; ++i) mixer.tap({60, 0.25f, 0});
+    for (int i = 0; i < 100; ++i) mixer.tap(tileOf({60}), 0);
     mixer.render(block.data(), 100, 800);
     for (const float value : block) CHECK(std::fabs(value) < 1);
+}
+
+static void render_tapOnAChord_playsEveryNote() {
+    const Piano piano = click();
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    std::vector<float> block(96);
+    mixer.tap(tileOf({60, 64, 67}), 7);
+    mixer.render(block.data(), 96, 0);
+    CHECK(mixer.sounding() <= 3);
+    CHECK(block[0] > 2 * 0.6f * 16000 / 32768);  // three notes at once, not one
+    Started started{};
+    CHECK(mixer.popStarted(started));
+    CHECK(!mixer.popStarted(started));  // one tap, one delay measured
+}
+
+static void render_mistake_playsNoneOfTheTile() {
+    const Song song = small();
+    Game game;
+    game.reset(&song);
+    CHECK(game.tap(3, 0) == -1);  // the app only sends a tile's notes when the tap hits it
+}
+
+// Every song file is what the design says, and never asks for impossible taps
+static void parseSong_everySong_asksNoImpossibleTap() {
+    for (const Expected& expected : kSongs) {
+        const char* name = expected.name;
+        const Song song = loadSong(name);
+        CHECK_SONG(song.tiles.size() == expected.tiles, name);
+        CHECK_SONG(song.pedal == expected.pedal, name);
+        CHECK_SONG(song.gain == expected.gain, name);
+        if (song.tiles.empty()) continue;
+        double last = 0;
+        for (const Note& note : song.left) last = std::max(last, note.start);
+        // The song ends kTail after the last tile: nothing starts later
+        CHECK_SONG(last <= song.tiles.back().start + Game::kTail, name);
+        for (const SongTile& tile : song.tiles) {
+            CHECK_SONG(tile.length > 0 && tile.length <= kMaxTileLength, name);
+        }
+        for (size_t i = 1; i < song.tiles.size(); ++i) {
+            const SongTile& before = song.tiles[i - 1];
+            const SongTile& tile = song.tiles[i];
+            CHECK_SONG(tile.start - before.start >= 0.25 - 1e-9, name);
+            CHECK_SONG(tile.start - before.start <= 4, name);
+            CHECK_SONG(tile.pitch == before.pitch || tile.column != before.column, name);
+            CHECK_SONG(before.start + before.length <= tile.start + 1e-9, name);
+        }
+    }
+}
+
+// The whole song through the mixer, every tile tapped on time: the limiter rarely bends the sound, and no
+// note is cut off to make room
+static void render_everySong_staysClean() {
+    const Piano piano = loadPiano(std::filesystem::path(ASSETS) / "piano");
+    CHECK(piano.samples.size() == 26);
+    if (piano.samples.empty()) return;
+    constexpr int rate = 48000, block = 96;
+    for (const Expected& expected : kSongs) {
+        const Song song = loadSong(expected.name);
+        if (song.tiles.empty()) continue;
+        Mixer mixer;
+        mixer.prepare(&piano, rate);
+        mixer.startSong(&song, 0);
+        std::vector<float> part(block);
+        size_t bent = 0, total = 0, tile = 0;
+        int most = 0;
+        double last = song.tiles.back().start;
+        for (const Note& note : song.left) last = std::max(last, note.start);
+        for (int64_t frame = 0; frame < static_cast<int64_t>((last + 4) * rate); frame += block) {
+            while (tile < song.tiles.size() && std::llround(song.tiles[tile].start * rate) < frame + block) {
+                mixer.autoTap(song.tiles[tile++]);
+            }
+            mixer.render(part.data(), block, frame);
+            most = std::max(most, mixer.sounding());
+            for (const float value : part) bent += std::fabs(value) > 0.7f;
+            total += block;
+        }
+        const double share = 100.0 * static_cast<double>(bent) / static_cast<double>(total);
+        std::printf("%-24s %.2f%% of the samples bent, at most %d notes\n", expected.name, share, most);
+        CHECK_SONG(share <= 0.5, expected.name);
+        CHECK_SONG(mixer.cutOff() == 0, expected.name);
+        CHECK_SONG(std::fabs(last + 1.5 - expected.length) < 6, expected.name);
+    }
 }
 
 static void soundStart_leadingSilence_isSkipped() {
@@ -218,21 +360,9 @@ static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0}) == 2);
 }
 
-// The song never asks for impossible taps
-static void parseSong_furElise_asksNoImpossibleTap() {
-    const Song song = loadSong();
-    CHECK(song.tiles.size() == 186);
-    CHECK(song.left.size() == 108);
-    for (size_t i = 1; i < song.tiles.size(); ++i) {
-        const Note& before = song.tiles[i - 1];
-        const Note& note = song.tiles[i];
-        CHECK(note.start - before.start >= 0.25 - 1e-9);
-        CHECK(note.pitch == before.pitch || note.column != before.column);
-    }
-}
-
 int main() {
     parseSong_songText_givesTilesAndLeftHand();
+    parseSong_notesAtOnce_areOneTile();
     tap_inTime_hitsTheTile();
     tap_mistake_endsTheSong();
     stop_duringASong_keepsTheResult();
@@ -240,8 +370,11 @@ int main() {
     observe_driftingSoundChip_isFollowed();
     render_leftHand_startsAtItsFrame();
     render_tapThenStop_soundsAndFades();
+    render_tapOnAChord_playsEveryNote();
+    render_mistake_playsNoneOfTheTile();
+    parseSong_everySong_asksNoImpossibleTap();
+    render_everySong_staysClean();
     soundStart_leadingSilence_isSkipped();
-    parseSong_furElise_asksNoImpossibleTap();
     std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures);
     return failures ? 1 : 0;
 }

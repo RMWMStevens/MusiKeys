@@ -1,14 +1,16 @@
 # MusiKeys
 
-A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the left hand plays by itself. MusiKeys is the working name.
+A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the rest plays by itself. MusiKeys is the working name.
 
-The first version holds one song, Für Elise, and keeps your best result. No internet permission, no ads, no payments.
+Nine songs are open from the start, and the app keeps your best result of each. No internet permission, no ads, no payments.
 
 ## How a song goes
 
 - Tap when a tile touches the red line, anywhere in its column. A tap counts when a tile there is due within 120 ms.
+- A tile with a chord plays all its notes with one tap.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call or leaving the app.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
+- "Tap every note" in the settings (off at first): Prelude in C and Rondo alla Turca play slower, with each note of the melody tapped. Both versions share one best result.
 
 ## Build
 
@@ -32,12 +34,12 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 
 The sound callback takes no locks, allocates nothing and logs nothing. The same holds for the drawing loop while a song plays.
 
-The song file is made from a MIDI file by `python tools/midi_to_song.py`.
+The song files are made from the MIDI files in `tools/midi/` by `python tools/midi_to_song.py`.
 
-The debug build can play a whole song by itself, for speed checks on a phone:
+The debug build can play a whole song by itself, for speed checks on a phone (`--es song` picks one by its file name, without `_every`):
 
 ```
-adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true
+adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true --es song mountain_king
 ```
 
 It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`).
