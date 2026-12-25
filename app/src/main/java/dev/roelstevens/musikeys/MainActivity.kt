@@ -121,9 +121,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (outputBluetooth) settings.timingBluetoothMs = value else settings.timingMs = value
     }
 
-    /** Less motion: the player's choice once made, until then the phone's "Remove animations". */
-    private fun lessMotionNow() =
-        if (settings.lessMotionChosen) settings.lessMotion else !ValueAnimator.areAnimatorsEnabled()
+    /** Less motion: the player's choice once stored, until then the phone's "Remove animations". */
+    private fun lessMotionNow() = settings.lessMotion(!ValueAnimator.areAnimatorsEnabled())
 
     private lateinit var field: SurfaceView
     private lateinit var songs: View
@@ -391,8 +390,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val lessMotion = findViewById<Switch>(R.id.less_motion)
         lessMotion.isChecked = lessMotionNow()
         lessMotion.setOnCheckedChangeListener { _, checked ->
-            settings.lessMotionChosen = true
-            settings.lessMotion = checked
+            settings.setLessMotion(checked)
             artMayHaveChanged()
         }
         setUpAbout(R.id.less_motion_about, R.id.less_motion_about_text)

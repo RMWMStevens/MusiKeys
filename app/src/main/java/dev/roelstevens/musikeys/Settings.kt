@@ -32,15 +32,10 @@ class Settings(
         get() = read(BLUETOOTH_MODE, true)
         set(value) = write(BLUETOOTH_MODE, value)
 
-    /** The player's choice for less motion; counts only once [lessMotionChosen] is true. */
-    var lessMotion: Boolean
-        get() = read(LESS_MOTION, false)
-        set(value) = write(LESS_MOTION, value)
+    /** Less motion: the player's choice once stored, until then the phone's "Remove animations". */
+    fun lessMotion(phoneRemovesAnimations: Boolean) = read(LESS_MOTION, phoneRemovesAnimations)
 
-    /** False until the player touches the less motion switch: until then the phone's setting counts. */
-    var lessMotionChosen: Boolean
-        get() = read(LESS_MOTION_CHOSEN, false)
-        set(value) = write(LESS_MOTION_CHOSEN, value)
+    fun setLessMotion(value: Boolean) = write(LESS_MOTION, value)
 
     private companion object {
         const val TAP_EVERY_NOTE = "tap_every_note"
@@ -49,6 +44,5 @@ class Settings(
         const val TIMING_BLUETOOTH = "timing_bluetooth"
         const val BLUETOOTH_MODE = "bluetooth_mode"
         const val LESS_MOTION = "less_motion"
-        const val LESS_MOTION_CHOSEN = "less_motion_chosen"
     }
 }

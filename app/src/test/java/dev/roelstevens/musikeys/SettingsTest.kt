@@ -30,7 +30,22 @@ class SettingsTest {
         assertEquals(0, settings.timingMs)
         assertEquals(0, settings.timingBluetoothMs)
         assertTrue(settings.bluetoothMode)
-        assertFalse(settings.lessMotionChosen)
+    }
+
+    @Test
+    fun lessMotion_freshInstall_followsThePhone() {
+        val settings = settings(store())
+        assertTrue(settings.lessMotion(true))
+        assertFalse(settings.lessMotion(false))
+    }
+
+    @Test
+    fun lessMotion_afterAChoice_keepsTheChoice() {
+        val settings = settings(store())
+        settings.setLessMotion(false)
+        assertFalse(settings.lessMotion(true))
+        settings.setLessMotion(true)
+        assertTrue(settings.lessMotion(false))
     }
 
     @Test
@@ -42,8 +57,7 @@ class SettingsTest {
         settings.timingMs = -30
         settings.timingBluetoothMs = 250
         settings.bluetoothMode = false
-        settings.lessMotion = true
-        settings.lessMotionChosen = true
+        settings.setLessMotion(true)
         // A new Settings over the same store, as after a restart or an update
         val again = settings(store)
         assertTrue(again.tapEveryNote)
@@ -51,8 +65,7 @@ class SettingsTest {
         assertEquals(-30, again.timingMs)
         assertEquals(250, again.timingBluetoothMs)
         assertFalse(again.bluetoothMode)
-        assertTrue(again.lessMotion)
-        assertTrue(again.lessMotionChosen)
+        assertTrue(again.lessMotion(false))
     }
 
     @Test
