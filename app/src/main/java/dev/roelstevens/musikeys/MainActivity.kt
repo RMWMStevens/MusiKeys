@@ -363,7 +363,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         slider.setOnSeekBarChangeListener(
             object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                    val percent = 60 + progress * 10
+                    val percent = Settings.MIN_SPEED + progress * Settings.SPEED_STEP
                     settings.speedPercent = percent
                     speedValue.text = getString(R.string.percent, percent)
                     bar.contentDescription = getString(R.string.song_speed_value, percent)
@@ -424,7 +424,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun refreshSettings() {
         val percent = settings.speedPercent
         val slider = findViewById<SeekBar>(R.id.speed_slider)
-        slider.progress = (percent - 60) / 10
+        slider.progress = (percent - Settings.MIN_SPEED) / Settings.SPEED_STEP
         findViewById<TextView>(R.id.speed_value).text = getString(R.string.percent, percent)
         slider.contentDescription = getString(R.string.song_speed_value, percent)
         findViewById<Switch>(R.id.every_note).isChecked = settings.tapEveryNote

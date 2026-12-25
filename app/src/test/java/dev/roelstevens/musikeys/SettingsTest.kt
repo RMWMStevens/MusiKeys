@@ -69,16 +69,18 @@ class SettingsTest {
     }
 
     @Test
-    fun speedAndTiming_areKeptInStepsAndInRange() {
+    fun speedAndTiming_areLimitedInTheSetter() {
         val settings = settings(store())
         settings.speedPercent = 137
-        assertEquals(130, settings.speedPercent)
+        assertEquals(130, settings.speedPercent)  // the speed keeps its steps of 10
         settings.speedPercent = 200
         assertEquals(150, settings.speedPercent)
         settings.speedPercent = 10
         assertEquals(60, settings.speedPercent)
         settings.timingMs = 7
-        assertEquals(0, settings.timingMs)
+        assertEquals(7, settings.timingMs)  // the timings are not rounded to steps
+        settings.timingMs = 503
+        assertEquals(500, settings.timingMs)
         settings.timingBluetoothMs = -503
         assertEquals(-500, settings.timingBluetoothMs)
     }
