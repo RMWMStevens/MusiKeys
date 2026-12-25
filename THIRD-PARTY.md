@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, which also puts right the notes that differ from a printed score.
+Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, which also puts right the notes that differ from a printed score. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
