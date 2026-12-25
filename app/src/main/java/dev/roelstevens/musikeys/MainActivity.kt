@@ -105,6 +105,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Starts the Timing screen's notes again with the timing in use now. */
     private fun restartTiming() {
+        // The stream may be gone for good: leave with a message, or the tiles fall without a sound
+        if (!Native.openSound()) {
+            say(R.string.no_sound)
+            show(Screen.Settings)
+            return
+        }
         Native.stopTiming()
         if (Native.startTiming(timingNow())) timingScreen?.refresh()
     }
