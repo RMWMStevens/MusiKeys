@@ -115,11 +115,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     /** The timing in use now: the Bluetooth value while the sound goes to Bluetooth, else the other. */
-    private fun timingNow() = if (outputBluetooth) settings.timingBluetoothMs else settings.timingMs
+    private fun timingNow() = settings.timingNow(outputBluetooth)
 
-    private fun setTimingNow(value: Int) {
-        if (outputBluetooth) settings.timingBluetoothMs = value else settings.timingMs = value
-    }
+    private fun setTimingNow(value: Int) = settings.setTimingNow(outputBluetooth, value)
 
     /** Less motion: the player's choice once stored, until then the phone's "Remove animations". */
     private fun lessMotionNow() = settings.lessMotion(!ValueAnimator.areAnimatorsEnabled())
@@ -678,7 +676,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun play() {
         if (art == null || !takeSound()) return
         val bluetooth = outputBluetooth
-        if (!Native.play(settings.speedPercent, timingNow(), settings.bluetoothMode && bluetooth)) {
+        if (!Native.play(settings.speedPercent, timingNow(), settings.automatic(bluetooth))) {
             giveSoundBack()
             return
         }

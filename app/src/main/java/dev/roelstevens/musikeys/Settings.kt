@@ -35,6 +35,17 @@ class Settings(
         get() = read(BLUETOOTH_MODE, true)
         set(value) = write(BLUETOOTH_MODE, value)
 
+    /** The timing in use now: the Bluetooth value while the sound goes to Bluetooth, else the other. */
+    fun timingNow(bluetooth: Boolean) = if (bluetooth) timingBluetoothMs else timingMs
+
+    /** Keeps the timing for the output in use now. */
+    fun setTimingNow(bluetooth: Boolean, value: Int) {
+        if (bluetooth) timingBluetoothMs = value else timingMs = value
+    }
+
+    /** Bluetooth mode is on while the switch is on and the sound goes to Bluetooth. */
+    fun automatic(bluetooth: Boolean) = bluetoothMode && bluetooth
+
     /** Less motion: the player's choice once stored, until then the phone's "Remove animations". */
     fun lessMotion(phoneRemovesAnimations: Boolean) = read(LESS_MOTION, phoneRemovesAnimations)
 

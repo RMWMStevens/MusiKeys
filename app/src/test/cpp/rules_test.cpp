@@ -454,26 +454,42 @@ static void play_atEverySpeed_sameHitsAndStars() {
     }
 }
 
-// R5: the timing offset is added to the clock's origin: the tiles and the check of the taps move together,
-// and a tap when the tile touches the line is on time whatever the offset
-static void clock_withAnOffset_movesTilesAndTapsTogether() {
+// The timing offset moves the tiles and the check of the taps together, and never reaches the mixer:
+// a note that plays by itself keeps its sound frame
+static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
     constexpr int64_t second = 1'000'000'000;
     const double speed = 1.5;
     const int64_t offset = 250'000'000;  // 250 ms: the sound comes later than the app thinks
     const Song song = parseSong("1 0.25 60 1\n");
     SongClock clock;
-    clock.start(5 * second + offset, 5 * second, speed);
-    // The tile touches the line when the clock says its start: offset later in real time
+    clock.start(5 * second, 5 * second, speed);
+    // The app reads the clock at (now - offset): the tile touches the line offset later in real time
     const int64_t touchNs = 5 * second + offset + static_cast<int64_t>(1.0 / speed * second);
-    CHECK(std::fabs(clock.at(touchNs) - 1.0) < 1e-9);
+    CHECK(std::fabs(clock.at(touchNs - offset) - 1.0) < 1e-9);
     Game game;
     CHECK(game.reset(&song, speed));
-    CHECK(game.tap(0, clock.at(touchNs)) == 0);
+    CHECK(game.tap(0, clock.at(touchNs - offset)) == 0);
     // At the moment the tile would touch without the offset, the tap is too early by the offset
     Game early;
     CHECK(early.reset(&song, speed));
-    CHECK(early.tap(0, clock.at(touchNs - offset)) == -1);
+    CHECK(early.tap(0, clock.at(touchNs - 2 * offset)) == -1);
     CHECK(early.state().reason == Reason::TooEarly);
+
+    // The mixer never sees the offset: the tile's note starts at its own frame
+    const Piano piano = click();
+    constexpr int rate = 1000;
+    const int64_t startFrame = 250;
+    Mixer mixer;
+    mixer.prepare(&piano, rate);
+    mixer.startSong(&song, startFrame, speed, SongMode::Automatic);
+    std::vector<float> out;
+    std::vector<float> block(96);
+    for (int64_t frame = 0; frame < startFrame + static_cast<int64_t>(2.0 / speed * rate); frame += 96) {
+        mixer.render(block.data(), 96, frame);
+        out.insert(out.end(), block.begin(), block.end());
+    }
+    const int64_t heard = startFrame + std::llround(1.0 * rate / speed);
+    CHECK(out[heard - 1] == 0 && out[heard] != 0);
 }
 
 // R8: in Bluetooth mode the mixer plays every note, also the tiles', without a tap, and is not a listen
@@ -612,7 +628,7 @@ int main() {
     soundStart_leadingSilence_isSkipped();
     tap_atEverySpeed_countsWithin120msReal();
     play_atEverySpeed_sameHitsAndStars();
-    clock_withAnOffset_movesTilesAndTapsTogether();
+    clock_withAnOffset_movesTilesAndTapsButNotTheSound();
     render_automatic_playsEveryNoteWithoutATap();
     flashes_everySong_atEverySpeed_staysUnderTheLimit();
     std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures);

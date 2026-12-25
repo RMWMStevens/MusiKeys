@@ -93,4 +93,28 @@ class SettingsTest {
         assertEquals(20, settings.timingMs)
         assertEquals(300, settings.timingBluetoothMs)
     }
+
+    @Test
+    fun timingNow_usesTheValueForTheOutput() {
+        val settings = settings(store())
+        settings.timingMs = 20
+        settings.timingBluetoothMs = 300
+        assertEquals(20, settings.timingNow(false))
+        assertEquals(300, settings.timingNow(true))
+        settings.setTimingNow(true, 250)
+        assertEquals(250, settings.timingBluetoothMs)
+        assertEquals(20, settings.timingMs)
+        settings.setTimingNow(false, -30)
+        assertEquals(-30, settings.timingMs)
+        assertEquals(250, settings.timingBluetoothMs)
+    }
+
+    @Test
+    fun automatic_onlyWithBluetoothOutputAndTheSwitchOn() {
+        val settings = settings(store())
+        assertTrue(settings.automatic(true))  // the switch is on at first
+        assertFalse(settings.automatic(false))
+        settings.bluetoothMode = false
+        assertFalse(settings.automatic(true))
+    }
 }
