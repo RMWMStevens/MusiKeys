@@ -131,7 +131,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         earnScreen = findViewById(R.id.earn)
         toEarnTitle = findViewById(R.id.to_earn_title)
         earn = SongsToEarn(this, progress, ::addRow, ::takeSound, ::giveSoundBack, ::choose)
-        setUpSongs()
+        setUpSongs(rebuilt = savedInstanceState != null)
         dress()
         setUpSettings()
 
@@ -198,14 +198,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         return row
     }
 
-    private fun setUpSongs() {
+    private fun setUpSongs(rebuilt: Boolean) {
         val list = findViewById<ViewGroup>(R.id.list)
         fun songRow(entry: Song) = addRow(list, entry).apply { setOnClickListener { choose(entry) } }
         val (toEarn, first) = Song.all.partition { it.toEarn }
         rows = first.map(::songRow)
-        // The songs to earn stand below the first screen: their rows are made after the first frame, so the app
-        // starts no slower for them
-        list.post {
+        fun addEarnRows() {
             rows += toEarn.map(::songRow)
             val earnList = findViewById<ViewGroup>(R.id.to_earn_list)
             lockedRows = toEarn.map { entry ->
@@ -216,7 +214,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     setOnClickListener { showSongsToEarn(entry) }
                 }
             }
-            fillSongs()
+        }
+        // The songs to earn stand below the first screen: on a fresh start their rows are made after the first
+        // frame, so the app starts no slower for them. A screen built again must be whole at once, or it comes
+        // back scrolled less far
+        if (rebuilt) {
+            addEarnRows()
+        } else {
+            list.post {
+                addEarnRows()
+                fillSongs()
+            }
         }
         findViewById<View>(R.id.choose_a_song).setOnClickListener { showSongsToEarn(progress.locked.first()) }
         findViewById<View>(R.id.open_choose).setOnClickListener { showSongsToEarn(progress.locked.first()) }
