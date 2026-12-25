@@ -75,7 +75,6 @@ static void mistakes() {
     CHECK(afterTap(0, 0.05) == Reason::WrongColumn);
     CHECK(afterTap(2, 1.13) == Reason::TooLate);
     CHECK(afterTap(1, 1.13) == Reason::Missed);  // the tile was missed, whatever was tapped after it
-    CHECK(afterTap(2, 1.6) == Reason::Missed);
 
     const Song song = small();
     Game game;
@@ -111,14 +110,7 @@ static void stopping() {
     CHECK(!game.reset(nullptr));
 }
 
-static void stars() {
-    CHECK(starsFor(0, 186) == 0);
-    CHECK(starsFor(46, 186) == 0);
-    CHECK(starsFor(47, 186) == 1);
-    CHECK(starsFor(120, 186) == 1);
-    CHECK(starsFor(121, 186) == 2);
-    CHECK(starsFor(185, 186) == 2);
-    CHECK(starsFor(186, 186) == 3);
+static void percentages() {
     CHECK(percentFor(185, 186) == 99);
     CHECK(percentFor(186, 186) == 100);
 }
@@ -244,7 +236,7 @@ int main() {
     hits();
     mistakes();
     stopping();
-    stars();
+    percentages();
     clockFollowsDrift();
     leftHandStartsAtItsFrame();
     tapsAndStop();

@@ -1,4 +1,5 @@
 #include "renderer.h"
+#include "core/game.h"
 
 #include <android/log.h>
 #include <malloc.h>
@@ -349,7 +350,7 @@ void Renderer::draw(const Scene& scene) {
         box(layout_.trackLeft, layout_.trackTop, std::max(trackWidth * done, layout_.trackHeight), layout_.trackHeight,
             layout_.trackHeight / 2, kGold);
     }
-    const int percent = total ? scene.hits * 100 / total : 0;
+    const int percent = percentFor(scene.hits, total);
     for (const int mark : {25, 65, 100}) {
         const int star = percent >= mark ? kStarOn : kStarOff;
         const auto index = static_cast<size_t>(star);

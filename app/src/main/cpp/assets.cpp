@@ -71,7 +71,10 @@ bool loadAssets(AAssetManager* assets, const char* songName, Piano& piano, Song&
         __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "assets/songs/%s.txt is missing or has a wrong line", songName);
         return false;
     }
-    if (piano.samples.empty() && !loadPiano(assets, piano)) return false;
+    // All notes or none: a second try never adds to half a piano
+    Piano loaded;
+    if (!loadPiano(assets, loaded)) return false;
+    piano = std::move(loaded);
     return true;
 }
 

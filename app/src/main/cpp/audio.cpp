@@ -38,13 +38,16 @@ bool Audio::openLocked() {
     frames_ = 0;
     rate_ = stream->getSampleRate();
     mixer_.prepare(&piano_, stream->getSampleRate());
-    stream_ = stream;
     const oboe::Result started = stream->requestStart();
     if (started != oboe::Result::OK) {
         __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "The sound stream did not start: %s",
                             oboe::convertToText(started));
+        tuner_.reset();
+        stream->close();
         return false;
     }
+    // Kept only once it runs, so the next `open` tries again
+    stream_ = stream;
     return true;
 }
 
@@ -102,11 +105,13 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream* stream, void* da
     return oboe::DataCallbackResult::Continue;
 }
 
-void Audio::onErrorAfterClose(oboe::AudioStream*, oboe::Result error) {
+void Audio::onErrorAfterClose(oboe::AudioStream* failed, oboe::Result error) {
     if (error != oboe::Result::ErrorDisconnected) {
         __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "The sound stream failed: %s", oboe::convertToText(error));
     }
     std::lock_guard<std::mutex> guard(lock_);
+    // A late call for a stream that was closed since: the one that runs now is fine
+    if (failed != stream_.get()) return;
     disconnected_ = true;
     tuner_.reset();
     stream_.reset();

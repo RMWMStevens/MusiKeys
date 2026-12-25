@@ -1,4 +1,4 @@
 # The draw thread in C++ calls this by name
--keepclassmembers class * implements dev.roelstevens.musikeys.SongListener {
+-keepclassmembers class dev.roelstevens.musikeys.MainActivity {
     void onSongStop(int, int, int);
 }

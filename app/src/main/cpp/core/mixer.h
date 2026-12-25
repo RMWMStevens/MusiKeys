@@ -81,7 +81,7 @@ public:
         const uint32_t generation = generation_.load(std::memory_order_acquire);
         if (stops != seenStops_) {
             seenStops_ = stops;
-            for (auto& voice : voices_) release(voice, 0, 0.1);
+            for (auto& voice : voices_) release(voice);
             left_ = nullptr;
         }
         if (generation != seenGeneration_) {
@@ -119,10 +119,10 @@ private:
         uint64_t age = 0;
     };
 
-    void release(Voice& voice, int64_t after, double seconds) {
+    void release(Voice& voice) {
         if (!voice.sample) return;
-        voice.held = std::min(voice.held, after);
-        voice.fade = std::max(voice.fade, static_cast<float>(kGain / (seconds * rate_)));
+        voice.held = 0;
+        voice.fade = std::max(voice.fade, static_cast<float>(kGain / (kStopFade * rate_)));
     }
 
     void play(int pitch, double length, int delay) {
@@ -177,6 +177,7 @@ private:
     }
 
     static constexpr float kGain = 0.6f;
+    static constexpr double kStopFade = 0.1;  // seconds to silence when the song stops
 
     const Piano* piano_ = nullptr;
     int rate_ = 48000;

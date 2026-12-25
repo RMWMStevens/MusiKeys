@@ -1,14 +1,9 @@
 package dev.roelstevens.musikeys
 
-import android.app.Activity
+import android.content.Context
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.view.Surface
-
-/** Called on the draw thread when a song ends on its own: a missed tile, or the last note has rung. */
-interface SongListener {
-    fun onSongStop(reason: Int, hits: Int, total: Int)
-}
 
 /**
  * The C++ part: the sound, the drawing and the rules. [tap] and [stop] return -1 when the song goes on,
@@ -19,7 +14,7 @@ object Native {
         System.loadLibrary("musikeys")
     }
 
-    external fun attach(activity: Activity, listener: SongListener)
+    external fun attach(activity: MainActivity, app: Context)
     external fun load(assets: AssetManager): Boolean
     external fun setArt(layout: FloatArray, pictures: Array<Bitmap>)
     external fun setSurface(surface: Surface?)

@@ -15,5 +15,3 @@ if(MUSIKEYS_AUTOPLAY)
     target_compile_definitions(musikeys PRIVATE MUSIKEYS_AUTOPLAY)
 endif()
 target_link_libraries(musikeys oboe::oboe games-frame-pacing::swappy_static android log jnigraphics aaudio EGL GLESv3)
-# Android 15 and newer may use 16 KB memory pages
-target_link_options(musikeys PRIVATE "-Wl,-z,max-page-size=16384")

@@ -23,7 +23,7 @@ struct Picture {
     std::vector<uint32_t> pixels;  // RGBA with premultiplied alpha, as Android's bitmaps hold them
 };
 
-// The order of the pictures, the same as in Art.kt
+// The order of the pictures, the same as in GameArt.kt
 enum PictureId {
     kBackground = 0,
     kLine,
@@ -37,7 +37,7 @@ enum PictureId {
     kTiles = kLabel + 5,      // plain, hit, wrong
 };
 
-// The places of the pictures in pixels, the same order as in Art.kt
+// The places of the pictures in pixels, the same order as in GameArt.kt
 struct Layout {
     float lineY, pixelsPerSecond, tileGap, tilePad, tileMargin;
     float percentRight, percentCenterY;

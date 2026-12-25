@@ -17,9 +17,9 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityEvent
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.util.concurrent.Executors
@@ -28,7 +28,7 @@ import java.util.concurrent.Executors
  * The only screen. The game itself is drawn and judged in C++; this class shows the menus, passes on each
  * finger that goes down, and keeps the best result.
  */
-class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
+class MainActivity : Activity(), SurfaceHolder.Callback {
     private val worker = Executors.newSingleThreadExecutor()
     private val serif: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Marcellus-Regular.ttf") }
     private val plain: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/AlegreyaSans-Regular.ttf") }
@@ -42,7 +42,7 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
     private lateinit var end: View
 
     private var playing = false
-    private var soundOpen = false
+    private var loaded = false  // only the worker thread touches it
     private var artReady = false
     private var drawnFor: Triple<Int, Int, Boolean>? = null
     private var hudBottom = 0f
@@ -86,7 +86,7 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         end = findViewById(R.id.end)
         dress()
 
-        Native.attach(this, this)
+        Native.attach(this, applicationContext)
         Native.reset()
         field.holder.addCallback(this)
         listenForTaps()
@@ -97,8 +97,8 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
 
         // The piano and the song are read off the main thread; Play waits for them
         worker.execute {
-            val loaded = Native.load(assets)
-            runOnUiThread { if (!loaded) askText.setText(R.string.broken) }
+            loaded = Native.load(assets)
+            if (!loaded) runOnUiThread { askText.setText(R.string.broken) }
         }
     }
 
@@ -113,9 +113,8 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
 
     override fun onResume() {
         super.onResume()
-        soundOpen = Native.openSound()
-        if (!soundOpen) askText.setText(R.string.no_sound)
-        playButton.isEnabled = soundOpen && artReady
+        // Opened here so the first note is not late; `play` says so when it could not be
+        Native.openSound()
     }
 
     override fun onPause() {
@@ -123,7 +122,6 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         // Leaving the app shows the end screen at once, so it is there on return
         if (ending != null) showEnd()
         Native.closeSound()
-        soundOpen = false
         super.onPause()
     }
 
@@ -158,7 +156,7 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         val title = getString(R.string.song_title)
         // On the same thread as the loading, so Play turns on only once the song and piano are there too
         worker.execute {
-            if (Native.total() == 0) return@execute
+            if (!loaded) return@execute
             val art = GameArt(this, width, height, animations, title, labels, serif, bold)
             val pictures = art.pictures()
             Native.setArt(art.layout(), pictures)
@@ -173,8 +171,8 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
     private fun artIsReady(hudHeight: Float) {
         hudBottom = hudHeight
         artReady = true
-        playButton.isEnabled = soundOpen
-        if (autoplayWaits && soundOpen) {
+        playButton.isEnabled = true
+        if (autoplayWaits) {
             autoplayWaits = false
             // The sound stream needs a moment for its first timestamp
             field.postDelayed({ play() }, 1000)
@@ -203,9 +201,16 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
     }
 
     private fun play() {
-        if (!soundOpen || !artReady) return
-        getSystemService(AudioManager::class.java).requestAudioFocus(focus)
-        if (!Native.play()) return
+        if (!artReady) return
+        // Opens the stream again when it was lost
+        if (!Native.openSound()) return say(R.string.no_sound)
+        val audio = getSystemService(AudioManager::class.java)
+        // Refused during a phone call: the song would play through it, and nothing would stop it
+        if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return say(R.string.sound_in_use)
+        if (!Native.play()) {
+            audio.abandonAudioFocusRequest(focus)
+            return
+        }
         playing = true
         ending = null
         field.removeCallbacks(showEndLater)
@@ -221,6 +226,8 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         }
     }
 
+    private fun say(text: Int) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+
     private fun stopSong() {
         if (playing) ended(Native.stop())
     }
@@ -233,7 +240,8 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         if (playing) stopSong() else super.onBackPressed()
     }
 
-    override fun onSongStop(reason: Int, hits: Int, total: Int) {
+    /** Called on the draw thread when a song ends on its own: a missed tile, or the last note has rung. */
+    fun onSongStop(reason: Int, hits: Int, total: Int) {
         runOnUiThread { if (playing) finishSong(Reason.entries[reason], hits, total) }
     }
 
@@ -289,9 +297,9 @@ class MainActivity : Activity(), SongListener, SurfaceHolder.Callback {
         findViewById<TextView>(R.id.end_line).setText(
             if (shown.reason == Reason.Finished) R.string.line_finished else R.string.line_stopped,
         )
+        // TalkBack reads the title when the screen appears, so it says why the song stopped
+        end.accessibilityPaneTitle = title.text
         end.visibility = View.VISIBLE
-        // TalkBack goes to the title, so it reads why the song stopped
-        title.sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
         Log.i("MusiKeys", Native.stats())
     }
 

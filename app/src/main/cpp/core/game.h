@@ -1,4 +1,4 @@
-// The rules: which tap hits which tile, what counts as a mistake, and the stars.
+// The rules: which tap hits which tile, and what counts as a mistake.
 // Taps come from the touch thread and misses from the draw thread, so the state is one atomic number:
 // no locks, and the two can never both decide about the same tile.
 #pragma once
@@ -12,13 +12,6 @@
 namespace musikeys {
 
 enum class Reason : int { None = 0, Missed, TooEarly, TooLate, WrongColumn, Stopped, Finished };
-
-inline int starsFor(int hits, int total) {
-    if (total <= 0) return 0;
-    if (hits >= total) return 3;
-    if (hits * 100 >= total * 65) return 2;
-    return hits * 100 >= total * 25 ? 1 : 0;
-}
 
 inline int percentFor(int hits, int total) { return total <= 0 ? 0 : hits * 100 / total; }
 
@@ -64,7 +57,8 @@ public:
             const double late = time - tile.start;
             State then = now;
             if (late > kWindow) {
-                then.reason = column == tile.column && late <= 2 * kWindow ? Reason::TooLate : Reason::Missed;
+                // "Too late" is only seen within kGrace of the window: after that `update` has said "Missed"
+                then.reason = column == tile.column ? Reason::TooLate : Reason::Missed;
             } else if (column != tile.column) {
                 then.reason = Reason::WrongColumn;
             } else if (late < -kWindow) {

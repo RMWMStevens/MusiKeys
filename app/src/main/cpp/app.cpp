@@ -227,14 +227,16 @@ using musikeys::app;
 
 #define NATIVE(type, name) extern "C" JNIEXPORT type JNICALL Java_dev_roelstevens_musikeys_Native_##name
 
-NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject listener) {
+NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     auto& a = app();
     env->GetJavaVM(&a.vm);
     if (a.listener) env->DeleteGlobalRef(a.listener);
-    a.listener = env->NewGlobalRef(listener);
-    jclass type = env->GetObjectClass(listener);
+    a.listener = env->NewGlobalRef(activity);
+    jclass type = env->GetObjectClass(activity);
     a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
-    if (!SwappyGL_init(env, activity)) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
+    // Once a process: Android makes a new Activity after a change such as the font size
+    static const bool paced = SwappyGL_init(env, context);
+    if (!paced) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
 }
 
 NATIVE(jboolean, load)(JNIEnv* env, jobject, jobject assets) {

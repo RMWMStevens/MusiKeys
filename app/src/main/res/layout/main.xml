@@ -113,7 +113,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="14dp"
-                        android:focusable="true" />
+                        android:screenReaderFocusable="true" />
                 </LinearLayout>
             </FrameLayout>
 
@@ -132,7 +132,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:accessibilityHeading="true"
-                    android:focusable="true"
+                    android:screenReaderFocusable="true"
                     android:textColor="@color/ink"
                     android:textSize="27sp" />
 
