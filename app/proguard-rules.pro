@@ -2,4 +2,5 @@
 -keepclassmembers class dev.roelstevens.musikeys.MainActivity {
     void onSongStop(int, int, int);
     void onRouteChanged();
+    void onSoundLost();
 }

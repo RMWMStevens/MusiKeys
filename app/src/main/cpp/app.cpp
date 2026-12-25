@@ -69,6 +69,7 @@ public:
     jobject listener = nullptr;
     jmethodID onSongStop = nullptr;
     jmethodID onRouteChanged = nullptr;
+    jmethodID onSoundLost = nullptr;
 
     bool load(AAssetManager* assets, const std::vector<std::string>& names) {
         if (ready) return true;
@@ -248,12 +249,10 @@ public:
     }
 
     // The sound's route changed: Kotlin checks the output again. Called on an Oboe thread
-    void outputChanged() {
-        if (!vm || !listener || !onRouteChanged) return;
-        JNIEnv* env = nullptr;
-        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
-        env->CallVoidMethod(listener, onRouteChanged);
-    }
+    void outputChanged() { callListener(onRouteChanged); }
+
+    // The stream was lost on the Timing screen: Kotlin starts its notes again. Called on the draw thread
+    void soundLost() { callListener(onSoundLost); }
 
     // What the speed checks read, one line per song
     void stats(char* out, size_t size) {
@@ -292,6 +291,14 @@ public:
     }
 
 private:
+    // Calls a no-argument method on the Kotlin activity, from any thread
+    void callListener(jmethodID method) {
+        if (!vm || !listener || !method) return;
+        JNIEnv* env = nullptr;
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+        env->CallVoidMethod(listener, method);
+    }
+
     // Starts the clock and the sound together: song time 0 lies `delay` ahead. The tiles hold still for 1 s,
     // and the first one reaches the line 0.75 s later
     void startClock(double speed) {
@@ -319,6 +326,8 @@ private:
 
     // The Timing screen's frame: the metronome's tiles, one a second, and its notes at exact frames
     Scene timingScene(int64_t now, int64_t shown, Scene scene) {
+        // The stream was lost and opened again: Kotlin starts the notes again
+        if (audio.takeDisconnect()) soundLost();
         followSound(now);
         clock.advance(now);
         // Each beat's note is scheduled once the previous one has sounded
@@ -394,6 +403,7 @@ NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     jclass type = env->GetObjectClass(activity);
     a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
     a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
+    a.onSoundLost = env->GetMethodID(type, "onSoundLost", "()V");
     a.audio.onRouteChange = [&a] { a.outputChanged(); };
     // Once a process: Android makes a new Activity after a change such as the font size
     static const bool paced = SwappyGL_init(env, context);

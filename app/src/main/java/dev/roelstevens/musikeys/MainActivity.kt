@@ -87,19 +87,31 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         return device.type in BLUETOOTH_TYPES
     }
 
-    /** The output changed: a song ends as when you leave the app, and the screens that show the timing refresh. */
-    private fun pushOutput() {
+    /** Checks the sound output; true when it changed. A change ends a song and restarts the Timing screen. */
+    private fun pushOutput(): Boolean {
         val bluetooth = soundGoesToBluetooth()
-        if (bluetooth == outputBluetooth) return
+        if (bluetooth == outputBluetooth) return false
         outputBluetooth = bluetooth
+        outputChanged()
+        return true
+    }
+
+    /** The output changed: a song ends as when you leave the app, and the Timing screen starts its notes again. */
+    private fun outputChanged() {
         stopSong()
+        if (screen == Screen.Timing) restartTiming()
         if (screen == Screen.Settings) refreshTimingRow()
-        if (screen == Screen.Timing) timingScreen?.refresh()
+    }
+
+    /** Starts the Timing screen's notes again with the timing in use now. */
+    private fun restartTiming() {
+        Native.stopTiming()
+        if (Native.startTiming(timingNow())) timingScreen?.refresh()
     }
 
     private val deviceCallback = object : AudioDeviceCallback() {
-        override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) = pushOutput()
-        override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) = pushOutput()
+        override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) { pushOutput() }
+        override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) { pushOutput() }
     }
 
     /** The timing in use now: the Bluetooth value while the sound goes to Bluetooth, else the other. */
@@ -714,6 +726,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Called on an Oboe thread when the sound stream's route changes. */
     fun onRouteChanged() {
         runOnUiThread { pushOutput() }
+    }
+
+    /** Called on the draw thread when the sound stream was lost on the Timing screen. */
+    fun onSoundLost() {
+        runOnUiThread {
+            val changed = pushOutput()
+            if (screen == Screen.Timing && !changed) restartTiming()
+        }
     }
 
     /** Handles what [Native.tap] and [Native.stop] return. */
