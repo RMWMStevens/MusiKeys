@@ -376,19 +376,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         setUpAbout(R.id.speed_about, R.id.speed_about_text)
 
         val everyNote = findViewById<Switch>(R.id.every_note)
-        everyNote.isChecked = settings.tapEveryNote
         everyNote.setOnCheckedChangeListener { _, checked -> settings.tapEveryNote = checked }
         setUpAbout(R.id.about, R.id.about_text)
 
         findViewById<View>(R.id.timing_row).accessibilityDelegate = asButton
 
         val bluetooth = findViewById<Switch>(R.id.bluetooth_mode)
-        bluetooth.isChecked = settings.bluetoothMode
         bluetooth.setOnCheckedChangeListener { _, checked -> settings.bluetoothMode = checked }
         setUpAbout(R.id.bluetooth_about, R.id.bluetooth_about_text)
 
         val lessMotion = findViewById<Switch>(R.id.less_motion)
-        lessMotion.isChecked = lessMotionNow()
         // A click toggles the switch before the listener runs, so isChecked is the new value; setting the
         // switch in code stores nothing
         lessMotion.setOnClickListener {
@@ -436,7 +433,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Opens the Timing screen with the sound ready; says why when it cannot be had. */
     private fun openTiming() {
         ensureTiming()
-        pushOutput()
         if (!takeSound()) return
         if (!Native.startTiming(timingNow())) {
             giveSoundBack()
@@ -677,7 +673,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun play() {
         if (art == null || !takeSound()) return
-        pushOutput()
         val bluetooth = outputBluetooth
         if (!Native.play(settings.speedPercent, timingNow(), settings.bluetoothMode && bluetooth)) {
             giveSoundBack()
