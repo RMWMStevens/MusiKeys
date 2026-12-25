@@ -38,9 +38,6 @@ object Native {
     /** The output device the sound stream plays to, as AudioManager knows it; 0 when no stream is open. */
     external fun soundDeviceId(): Int
 
-    /** Tells the C++ part whether the sound goes to Bluetooth now, so a change ends a song. */
-    external fun setOutputBluetooth(active: Boolean)
-
     external fun startTiming(offsetMs: Int): Boolean
     external fun setTimingOffset(offsetMs: Int)
     external fun stopTiming()

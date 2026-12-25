@@ -46,9 +46,7 @@ public:
     std::atomic<bool> reported{false};  // the end of this song went to Kotlin
     std::atomic<bool> autoplay{false};
 
-    // The sound output, as Kotlin last reported it, and how this song started
-    std::atomic<bool> outputBluetooth{false};
-    bool outputAtStart = false;
+    // How this song started
     bool automaticAtStart = false;
     std::atomic<int64_t> offsetNs{0};  // the timing offset, subtracted where the clock is read
 
@@ -110,7 +108,6 @@ public:
         const double speed = speedPercent / 100.0;
         if (!game.reset(&next->song, speed)) return false;
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
-        outputAtStart = outputBluetooth.load(std::memory_order_relaxed);
         automaticAtStart = automatic;
         songSpeed = speed;
         startClock(speed);
@@ -209,8 +206,6 @@ public:
             followSound(now);
             clock.advance(now);
             if (audio.takeDisconnect()) game.stop();
-            // The sound moved to or from Bluetooth: the song ends as when you leave the app
-            if (outputBluetooth.load(std::memory_order_relaxed) != outputAtStart) game.stop();
             const int64_t offset = offsetNs.load(std::memory_order_relaxed);
             const double songNow = clock.at(now - offset);
             if (autoplay) {
@@ -451,9 +446,6 @@ NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jlong ns) { return app().tap(co
 NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
 NATIVE(jint, total)(JNIEnv*, jobject) { return app().game.total(); }
 NATIVE(jint, soundDeviceId)(JNIEnv*, jobject) { return app().audio.deviceId(); }
-NATIVE(void, setOutputBluetooth)(JNIEnv*, jobject, jboolean active) {
-    app().outputBluetooth = active;
-}
 NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().startTiming(offsetMs); }
 NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {
     app().offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;

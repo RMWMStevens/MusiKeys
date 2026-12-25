@@ -87,12 +87,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         return device.type in BLUETOOTH_TYPES
     }
 
-    /** Tells C++ when the output changed, so a song ends, and refreshes the screens that show the timing. */
+    /** The output changed: a song ends as when you leave the app, and the screens that show the timing refresh. */
     private fun pushOutput() {
         val bluetooth = soundGoesToBluetooth()
         if (bluetooth == outputBluetooth) return
         outputBluetooth = bluetooth
-        Native.setOutputBluetooth(bluetooth)
+        stopSong()
         if (screen == Screen.Settings) refreshTimingRow()
         if (screen == Screen.Timing) timingScreen?.refresh()
     }
