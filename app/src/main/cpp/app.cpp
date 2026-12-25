@@ -249,7 +249,7 @@ public:
     }
 
     // The sound's route changed: Kotlin checks the output again. Called on an Oboe thread
-    void outputChanged() { callListener(onRouteChanged); }
+    void routeChanged() { callListener(onRouteChanged); }
 
     // The stream was lost on the Timing screen: Kotlin starts its notes again. Called on the draw thread
     void soundLost() { callListener(onSoundLost); }
@@ -404,7 +404,7 @@ NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
     a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
     a.onSoundLost = env->GetMethodID(type, "onSoundLost", "()V");
-    a.audio.onRouteChange = [&a] { a.outputChanged(); };
+    a.audio.onRouteChange = [&a] { a.routeChanged(); };
     // Once a process: Android makes a new Activity after a change such as the font size
     static const bool paced = SwappyGL_init(env, context);
     if (!paced) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
