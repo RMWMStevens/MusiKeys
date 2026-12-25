@@ -44,8 +44,6 @@
     <string name="song_speed">Song speed</string>
     <string name="about_song_speed">About song speed</string>
     <string name="song_speed_text">Stars count at any speed.</string>
-    <!-- Read aloud by TalkBack: the slider's name and value -->
-    <string name="song_speed_value">Song speed, %1$d%%</string>
     <!-- On the screen before a song, when the speed is not 100% -->
     <string name="song_speed_percent">Song speed %1$d%%</string>
     <string name="speed_min">60%</string>

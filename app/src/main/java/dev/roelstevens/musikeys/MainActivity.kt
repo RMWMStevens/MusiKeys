@@ -369,7 +369,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     val percent = Settings.MIN_SPEED + progress * Settings.SPEED_STEP
                     settings.speedPercent = percent
                     speedValue.text = getString(R.string.percent, percent)
-                    bar.contentDescription = getString(R.string.song_speed_value, percent)
+                    bar.stateDescription = getString(R.string.percent, percent)
                 }
 
                 override fun onStartTrackingTouch(bar: SeekBar) {}
@@ -426,7 +426,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val slider = findViewById<SeekBar>(R.id.speed_slider)
         slider.progress = (percent - Settings.MIN_SPEED) / Settings.SPEED_STEP
         findViewById<TextView>(R.id.speed_value).text = getString(R.string.percent, percent)
-        slider.contentDescription = getString(R.string.song_speed_value, percent)
+        slider.stateDescription = getString(R.string.percent, percent)
         findViewById<Switch>(R.id.every_note).isChecked = settings.tapEveryNote
         findViewById<Switch>(R.id.bluetooth_mode).isChecked = settings.bluetoothMode
         findViewById<Switch>(R.id.less_motion).isChecked = lessMotionNow()
