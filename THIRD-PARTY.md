@@ -25,9 +25,9 @@ Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, 
 
 ## Piano sound
 
-[Upright Piano KW](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) (small set) by the FreePats project, licence CC0 1.0 (`licences/CC0-UprightPianoKW.txt`). The files are unchanged.
-
-`piano/A3vH.flac` `piano/A4vH.flac` `piano/A5vH.flac` `piano/A6vH.flac` `piano/A7vH.flac` `piano/B1vH.flac` `piano/B2vH.flac` `piano/B7vH.flac` `piano/C1vH.flac` `piano/C4vH.flac` `piano/C5vH.flac` `piano/C6vH.flac` `piano/C7vH.flac` `piano/D#2vH.flac` `piano/D#3vH.flac` `piano/D#4vH.flac` `piano/D#5vH.flac` `piano/D#6vH.flac` `piano/D#7vH.flac` `piano/F#1vH.flac` `piano/F#2vH.flac` `piano/F#3vH.flac` `piano/F#4vH.flac` `piano/F#5vH.flac` `piano/F#6vH.flac` `piano/F#7vH.flac`
+| Files | What | Maker | Licence | Source |
+|---|---|---|---|---|
+| `piano/A3vH.flac` `piano/A4vH.flac` `piano/A5vH.flac` `piano/A6vH.flac` `piano/A7vH.flac` `piano/B1vH.flac` `piano/B2vH.flac` `piano/B7vH.flac` `piano/C1vH.flac` `piano/C4vH.flac` `piano/C5vH.flac` `piano/C6vH.flac` `piano/C7vH.flac` `piano/D#2vH.flac` `piano/D#3vH.flac` `piano/D#4vH.flac` `piano/D#5vH.flac` `piano/D#6vH.flac` `piano/D#7vH.flac` `piano/F#1vH.flac` `piano/F#2vH.flac` `piano/F#3vH.flac` `piano/F#4vH.flac` `piano/F#5vH.flac` `piano/F#6vH.flac` `piano/F#7vH.flac` | Upright Piano KW (small set), unchanged | The FreePats project | CC0 1.0 (`licences/CC0-UprightPianoKW.txt`) | [FreePats](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) |
 
 ## Fonts
 
