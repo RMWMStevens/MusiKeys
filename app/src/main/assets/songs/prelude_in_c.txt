@@ -1,5 +1,5 @@
 # Prelude in C, Johann Sebastian Bach. From Mutopia 5 (public domain) by tools/midi_to_song.py.
-# start length pitch column (1-4: a tile; L: the left hand)
+# start length pitch column (1-4: a tile; L: plays by itself)
 0.0000 1.8182 60 L
 0.2273 1.5909 64 L
 0.4545 0.2273 67 4

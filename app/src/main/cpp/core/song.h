@@ -8,7 +8,6 @@
 
 namespace musikeys {
 
-constexpr int kMaxChord = 8;             // notes that one tap can play
 constexpr double kMaxTileLength = 0.75;  // seconds: a longer tile would look like one to hold
 
 struct Note {
@@ -79,8 +78,7 @@ inline Song parseSong(const std::string& text) {
             continue;
         }
         SongTile& tile = song.tiles.back();
-        // Two tiles at once, or more notes than one tap holds
-        if (tile.column != column || tile.notes.size() >= kMaxChord) return {};
+        if (tile.column != column) return {};  // two tiles at once
         if (note.pitch > tile.pitch) {
             tile.pitch = note.pitch;
             tile.length = note.length;

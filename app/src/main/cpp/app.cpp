@@ -26,9 +26,13 @@ enum class Phase : int { Waiting, Playing, Ended };
 class App : public Scenes {
 public:
     Piano piano;
-    // All songs are loaded once and never change: the sound and draw threads can always read the old one
-    std::vector<Song> songs;
-    std::vector<std::vector<Tile>> tileLists;
+    struct Loaded {
+        Song song;
+        std::vector<Tile> tiles;  // as they are drawn
+    };
+    // All songs are loaded once, and the song itself never changes: the sound and draw threads can always read
+    // the old one
+    std::vector<Loaded> songs;
     std::atomic<int> chosen{0};
     Mixer mixer;
     Audio audio{mixer, piano};
@@ -47,13 +51,15 @@ public:
 
     bool load(AAssetManager* assets, const std::vector<std::string>& names) {
         if (ready) return true;
-        if (!loadAssets(assets, names, piano, songs)) return false;
-        tileLists.clear();
-        for (const Song& song : songs) {
-            auto& list = tileLists.emplace_back();
+        std::vector<Song> parsed;
+        if (!loadAssets(assets, names, piano, parsed)) return false;
+        for (Song& song : parsed) {
+            Loaded& next = songs.emplace_back();
             for (const SongTile& tile : song.tiles) {
-                list.push_back({static_cast<float>(tile.start), static_cast<float>(tile.length), tile.column, 1e9f});
+                next.tiles.push_back(
+                    {static_cast<float>(tile.start), static_cast<float>(tile.length), tile.column, 1e9f});
             }
+            next.song = std::move(song);
         }
         ready = true;
         return true;
@@ -67,12 +73,8 @@ public:
         renderer.redraw();
     }
 
-    // The song chosen, or null while the songs load
-    const Song* song() const {
-        const int index = chosen;
-        return ready && index >= 0 && index < static_cast<int>(songs.size()) ? &songs[static_cast<size_t>(index)]
-                                                                             : nullptr;
-    }
+    // The song chosen, or null while the songs load. Kotlin only chooses a file it gave to `load`
+    Loaded* chosenSong() { return ready ? &songs.at(static_cast<size_t>(chosen.load())) : nullptr; }
 
     // Shows the screen before the song again
     void reset() {
@@ -81,8 +83,8 @@ public:
     }
 
     bool play() {
-        const Song* next = song();
-        if (!next || !game.reset(next)) return false;
+        const Loaded* next = chosenSong();
+        if (!next || !game.reset(&next->song)) return false;
         const int64_t now = monotonicNs();
         const int rate = audio.sampleRate();
         // The tiles hold still for 1 s, and the first one reaches the line 0.75 s later
@@ -93,7 +95,7 @@ public:
             ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
             : now + static_cast<int64_t>(delay * 1e9);
         clock.start(origin, now);
-        mixer.startSong(next, startFrame);
+        mixer.startSong(&next->song, startFrame);
         Started started{};
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.xruns();
@@ -115,11 +117,11 @@ public:
     }
 
     jint tap(int column, int64_t ns) {
-        const Song* playing = song();
+        const Loaded* playing = chosenSong();
         if (phase != Phase::Playing || !playing) return -1;
         const int tile = game.tap(column, clock.at(ns));
         if (tile >= 0) {
-            mixer.tap(playing->tiles[static_cast<size_t>(tile)], ns);
+            mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
             return -1;
         }
         const jint end = claimEnd();
@@ -137,10 +139,10 @@ public:
     Scene scene(int64_t now, int64_t shown) override {
         Scene scene;
         const Phase current = phase;
-        const int index = chosen;
-        if (!ready || index < 0 || index >= static_cast<int>(songs.size())) return scene;
-        const Song& playing = songs[static_cast<size_t>(index)];
-        std::vector<Tile>& list = tileLists[static_cast<size_t>(index)];
+        Loaded* loaded = chosenSong();
+        if (!loaded) return scene;
+        const Song& playing = loaded->song;
+        std::vector<Tile>& list = loaded->tiles;
         scene.tiles = &list;
         if (current == Phase::Waiting) {
             scene.songTime = Game::kLead;

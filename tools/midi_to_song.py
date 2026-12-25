@@ -76,7 +76,7 @@ SONGS = [
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
-# pitch), and a length in quarter notes where that differs too. A pitch of None adds the note or removes it.
+# pitch), and a length in quarter notes where that differs too. A pitch of None in the file adds the note.
 FIXES = {
     # Against G. Schirmer's Library vol. 205 (1899), archive.org/details/31761045200615
     "Dans_l_antre_du_roi_de_la_montagne.mid": [
@@ -152,8 +152,7 @@ def fix(hands, fixes):
                 sys.exit(f"No {hand}-hand note {wrong} at {place}: the fix does not match the file")
             for note in found:
                 notes.remove(note)
-                if right is not None:
-                    notes.append((note[0], length[0] if length else note[1], right))
+                notes.append((note[0], length[0] if length else note[1], right))
         notes.sort()
 
 
@@ -239,7 +238,7 @@ def convert(song):
             note.column = str(column + 1)
 
     text = [f"# {song.title}. From Mutopia {song.mutopia} (public domain) by tools/midi_to_song.py.",
-            "# start length pitch column (1-4: a tile; L: the left hand)"]
+            "# start length pitch column (1-4: a tile; L: plays by itself)"]
     if not song.pedal:
         text.append("pedal off")
     if song.gain != 0.6:

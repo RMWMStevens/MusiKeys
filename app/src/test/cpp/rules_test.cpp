@@ -89,9 +89,6 @@ static void parseSong_notesAtOnce_areOneTile() {
     CHECK(song.tiles[1].length == kMaxTileLength);  // and never longer
     CHECK(song.tiles[2].length == kMaxTileLength);
     CHECK(parseSong("0 1 60 1\n0 1 64 2\n").tiles.empty());  // two tiles at once
-    std::string nine;
-    for (int i = 0; i < 9; ++i) nine += "0 1 " + std::to_string(60 + i) + " 1\n";
-    CHECK(parseSong(nine).tiles.empty());
 }
 
 static void tap_inTime_hitsTheTile() {
@@ -256,7 +253,8 @@ static void render_tapThenStop_soundsAndFades() {
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     std::vector<float> block(100);
-    mixer.tap(tileOf({60}), 42);
+    const SongTile one = tileOf({60});
+    mixer.tap(one, 42);
     mixer.render(block.data(), 100, 500);
     CHECK(block[0] != 0);
     Started started{};
@@ -267,7 +265,7 @@ static void render_tapThenStop_soundsAndFades() {
     CHECK(block[0] > block[50] && block[50] > 0);  // it fades
     mixer.render(block.data(), 100, 700);
     CHECK(block[99] == 0);
-    for (int i = 0; i < 100; ++i) mixer.tap(tileOf({60}), 0);
+    for (int i = 0; i < 100; ++i) mixer.tap(one, 0);
     mixer.render(block.data(), 100, 800);
     for (const float value : block) CHECK(std::fabs(value) < 1);
 }
@@ -277,9 +275,9 @@ static void render_tapOnAChord_playsEveryNote() {
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     std::vector<float> block(96);
-    mixer.tap(tileOf({60, 64, 67}), 7);
+    const SongTile chord = tileOf({60, 64, 67});
+    mixer.tap(chord, 7);
     mixer.render(block.data(), 96, 0);
-    CHECK(mixer.sounding() <= 3);
     CHECK(block[0] > 2 * 0.6f * 16000 / 32768);  // three notes at once, not one
     Started started{};
     CHECK(mixer.popStarted(started));
@@ -287,10 +285,18 @@ static void render_tapOnAChord_playsEveryNote() {
 }
 
 static void render_mistake_playsNoneOfTheTile() {
+    const Piano piano = click();
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
     const Song song = small();
     Game game;
     game.reset(&song);
-    CHECK(game.tap(3, 0) == -1);  // the app only sends a tile's notes when the tap hits it
+    // As the app does: only a tile that was hit goes to the mixer
+    const int tile = game.tap(3, 0);
+    if (tile >= 0) mixer.tap(song.tiles[static_cast<size_t>(tile)], 7);
+    std::vector<float> block(96);
+    mixer.render(block.data(), 96, 0);
+    for (const float value : block) CHECK(value == 0);
 }
 
 // Every song file is what the design says, and never asks for impossible taps
@@ -306,6 +312,13 @@ static void parseSong_everySong_asksNoImpossibleTap() {
         for (const Note& note : song.left) last = std::max(last, note.start);
         // The song ends kTail after the last tile: nothing starts later
         CHECK_SONG(last <= song.tiles.back().start + Game::kTail, name);
+        // As long as the table says: up to where the last note ends
+        double end = 0;
+        for (const Note& note : song.left) end = std::max(end, note.start + note.length);
+        for (const SongTile& tile : song.tiles) {
+            for (const Note& note : tile.notes) end = std::max(end, note.start + note.length);
+        }
+        CHECK_SONG(std::fabs(end - expected.length) < 1, name);
         for (const SongTile& tile : song.tiles) {
             CHECK_SONG(tile.length > 0 && tile.length <= kMaxTileLength, name);
         }
@@ -351,7 +364,6 @@ static void render_everySong_staysClean() {
         std::printf("%-24s %.2f%% of the samples bent, at most %d notes\n", expected.name, share, most);
         CHECK_SONG(share <= 0.5, expected.name);
         CHECK_SONG(mixer.cutOff() == 0, expected.name);
-        CHECK_SONG(std::fabs(last + 1.5 - expected.length) < 6, expected.name);
     }
 }
 

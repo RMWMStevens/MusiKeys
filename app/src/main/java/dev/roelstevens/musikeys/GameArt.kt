@@ -14,7 +14,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
-/** Draws each picture of the playing screen once, for the C++ to move around, and says where they go. */
+/** Draws the pictures of the playing screen, for the C++ to move around, and says where they go. */
 class GameArt(
     private val context: Context,
     private val width: Int,
@@ -66,7 +66,7 @@ class GameArt(
 
     private fun digits() = text(bold, sp(24f), Look.INK).apply { fontFeatureSettings = "tnum, lnum" }
 
-    private fun text(face: Typeface, size: Float, color: Int) =Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private fun text(face: Typeface, size: Float, color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = face
         textSize = size
         this.color = color
@@ -170,8 +170,8 @@ class GameArt(
         }
 
     /**
-     * A white tile: [state] 0 plain, 1 hit (gold edge), 2 the one that went wrong (red edge). Drawn at the
-     * height of the shortest note; C++ stretches its middle for the longer ones.
+     * A white tile: [state] 0 plain, 1 hit (gold edge), 2 the one that went wrong (red edge). Drawn at one
+     * height; C++ stretches or shrinks its middle to the length of the note.
      */
     private fun tile(state: Int): Bitmap {
         val tileWidth = width / 4f - dp(12f)

@@ -1,6 +1,6 @@
-// The playing screen, drawn by its own thread with OpenGL ES and paced by Swappy. Kotlin draws each
-// picture once; a frame is only those pictures and a few rectangles, at their place for the moment the
-// frame will be shown.
+// The playing screen, drawn by its own thread with OpenGL ES and paced by Swappy. Kotlin draws the
+// pictures before a song starts; a frame is only those pictures and a few rectangles, at their place for the
+// moment the frame will be shown.
 #pragma once
 
 #include <EGL/egl.h>
@@ -58,7 +58,7 @@ struct Tile {
 // What a frame shows
 struct Scene {
     double songTime = 0;
-    bool waiting = true;  // before the song: tiles dimmed, no X button
+    bool waiting = true;  // before the song: tiles dimmed, an arrow instead of the X
     int reason = 0;       // why the song stopped, 0 while it runs
     int wrong = -1;       // the tile that went wrong
     int hits = 0;

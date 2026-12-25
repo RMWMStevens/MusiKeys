@@ -2,8 +2,6 @@ package dev.roelstevens.musikeys
 
 import java.io.File
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SongTest {
@@ -35,14 +33,5 @@ class SongTest {
         // Tests run in the app/ folder
         val there = File("src/main/assets/songs").listFiles()!!.map { it.nameWithoutExtension }
         assertEquals(there.sorted(), Song.files.sorted())
-    }
-
-    @Test
-    fun tapEveryNote_freshInstall_isOff() {
-        val stored = mutableMapOf<String, Boolean>()
-        val settings = Settings({ key, default -> stored[key] ?: default }, stored::set)
-        assertFalse(settings.tapEveryNote)
-        settings.tapEveryNote = true
-        assertTrue(Settings({ key, default -> stored[key] ?: default }, stored::set).tapEveryNote)
     }
 }

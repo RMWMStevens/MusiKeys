@@ -1,5 +1,5 @@
 # Rondo alla Turca, every note, Wolfgang Amadeus Mozart. From Mutopia 108 (public domain) by tools/midi_to_song.py.
-# start length pitch column (1-4: a tile; L: the left hand)
+# start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
 gain 0.35
 0.0000 0.2500 71 4

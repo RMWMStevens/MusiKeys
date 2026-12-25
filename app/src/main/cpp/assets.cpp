@@ -4,9 +4,7 @@
 
 #include <cstring>
 
-#define DR_FLAC_IMPLEMENTATION
-#define DR_FLAC_NO_STDIO
-#include "third_party/dr_flac.h"
+#include "flac_note.h"
 
 namespace musikeys {
 
@@ -25,20 +23,11 @@ static bool loadPiano(AAssetManager* assets, Piano& piano) {
     if (!directory) return false;
     bool ok = true;
     while (const char* name = AAssetDir_getNextFileName(directory)) {
-        const std::string data = readAsset(assets, std::string("piano/") + name);
-        unsigned int channels = 0, rate = 0;
-        drflac_uint64 frames = 0;
-        drflac_int16* decoded =
-            drflac_open_memory_and_read_pcm_frames_s16(data.data(), data.size(), &channels, &rate, &frames, nullptr);
-        const int pitch = pitchOf(name);
-        if (!decoded || channels != 1 || pitch < 0) {
+        if (!addFlac(piano, name, readAsset(assets, std::string("piano/") + name))) {
             __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "assets/piano/%s is not a mono FLAC note", name);
-            drflac_free(decoded, nullptr);
             ok = false;
             break;
         }
-        addSample(piano, pitch, static_cast<int>(rate), decoded, static_cast<size_t>(frames));
-        drflac_free(decoded, nullptr);
     }
     AAssetDir_close(directory);
     return ok && !piano.samples.empty();

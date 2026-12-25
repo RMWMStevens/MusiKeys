@@ -1,5 +1,5 @@
 # Clair de lune, Claude Debussy. From Mutopia 1778 (public domain) by tools/midi_to_song.py.
-# start length pitch column (1-4: a tile; L: the left hand)
+# start length pitch column (1-4: a tile; L: plays by itself)
 gain 0.5
 0.4000 3.2000 65 L
 0.4000 3.2000 68 L

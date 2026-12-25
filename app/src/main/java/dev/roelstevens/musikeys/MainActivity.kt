@@ -117,7 +117,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         showSongs()
         // For the checks on a phone: the debug build plays by itself, the song it is told or the first
         autoplayWaits = DebugHooks.apply(this, intent)
-        if (autoplayWaits) choose(Song.all.find { it.id == intent.getStringExtra("song") } ?: song)
+        if (autoplayWaits) {
+            val wanted = intent.getStringExtra("song") ?: song.id
+            choose(
+                Song.all.find { it.id == wanted }
+                    ?: error("No song '$wanted': give one of ${Song.all.joinToString { it.id }}"),
+            )
+        }
 
         // The piano and the songs are read off the main thread; Play waits for them
         worker.execute {
@@ -228,6 +234,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val started = SystemClock.uptimeMillis()
         song = next
         field.contentDescription = next.title
+        ask.accessibilityPaneTitle = next.title
         drawTopBars()
         Native.choose(Song.files.indexOf(next.file(settings.tapEveryNote)))
         show(Screen.Ask)
@@ -293,16 +300,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             Native.setArt(next.layout(), pictures)
             // C++ has its own copy: without this, tens of MB stay until the next garbage collection
             pictures.forEach { it.recycle() }
-            runOnUiThread { artIsReady(next) }
+            runOnUiThread { artIsReady(next, title) }
         }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) = Native.setSurface(null)
 
-    private fun artIsReady(ready: GameArt) {
+    private fun artIsReady(ready: GameArt, drawnTitle: String) {
         art = ready
         // A song may have been chosen while the pictures were drawn
-        drawTopBars()
+        if (song.title != drawnTitle) drawTopBars()
         playButton.isEnabled = true
         if (autoplayWaits) {
             autoplayWaits = false
@@ -410,7 +417,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<TextView>(R.id.percent).text = getString(R.string.percent, percent)
         findViewById<TextView>(R.id.best).text =
             if (shown.outcome.isNewBest) getString(R.string.new_best) else getString(R.string.best, shown.outcome.best)
-        showTune(findViewById(R.id.tune))
+        findViewById<TextView>(R.id.tune).text = song.title
         val title = findViewById<TextView>(R.id.end_title)
         title.setText(title(shown.reason))
         findViewById<TextView>(R.id.end_line).setText(
@@ -421,12 +428,5 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         end.scrollTo(0, 0)
         show(Screen.End)
         Log.i("MusiKeys", Native.stats())
-    }
-
-    // The song's name above the percentage, smaller when it needs more than one line
-    private fun showTune(tune: TextView) {
-        tune.text = song.title
-        tune.textSize = 25f  // in sp
-        if (tune.paint.measureText(song.title) > 162 * resources.displayMetrics.density) tune.textSize = 20f
     }
 }

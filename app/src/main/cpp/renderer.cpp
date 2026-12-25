@@ -158,6 +158,8 @@ void Renderer::run() {
         if (warmUp_) {
             warmUp_ = false;
             glFinish();
+            // For the checks on a phone: when a song's title is on the screen. New pictures never come mid-song
+            __android_log_print(ANDROID_LOG_INFO, "MusiKeys", "pictures drawn");
             // Unpacking the piano and the pictures leaves tens of MB freed but still held: hand it back now
             mallopt(M_PURGE, 0);
         }

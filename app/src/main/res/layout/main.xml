@@ -80,13 +80,17 @@
                     android:gravity="end"
                     android:orientation="vertical">
 
+                    <!-- A fixed height of two lines: a long name gets smaller, and stays off the piano -->
                     <TextView
                         android:id="@+id/tune"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="end"
+                        android:layout_height="64dp"
+                        android:gravity="end|bottom"
+                        android:maxLines="2"
                         android:textColor="@color/ink"
-                        android:textSize="25sp" />
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="14sp"
+                        android:autoSizeMaxTextSize="25sp" />
 
                     <TextView
                         android:id="@+id/percent"
@@ -176,6 +180,7 @@
         android:id="@+id/songs"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:accessibilityPaneTitle="@string/songs"
         android:fillViewport="true">
 
         <FrameLayout
@@ -238,6 +243,7 @@
         android:id="@+id/settings"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:accessibilityPaneTitle="@string/settings"
         android:fillViewport="true"
         android:visibility="gone">
 

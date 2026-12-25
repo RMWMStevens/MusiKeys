@@ -15,13 +15,9 @@ class LidView @JvmOverloads constructor(context: Context, attrs: AttributeSet? =
         quadTo(200f, 160f, 110f, 154f)
         quadTo(40f, 150f, 0f, 132f)
     }
-    private val lid = Path().apply {
-        moveTo(0f, 0f)
+    private val lid = Path(edge).apply {
+        lineTo(0f, 0f)
         lineTo(390f, 0f)
-        lineTo(390f, 104f)
-        quadTo(330f, 100f, 270f, 128f)
-        quadTo(200f, 160f, 110f, 154f)
-        quadTo(40f, 150f, 0f, 132f)
         close()
     }
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)

@@ -1,5 +1,5 @@
 # Minuet in G, Christian Petzold. From Mutopia 75 (public domain) by tools/midi_to_song.py.
-# start length pitch column (1-4: a tile; L: the left hand)
+# start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
 gain 0.55
 0.0000 0.6250 74 4

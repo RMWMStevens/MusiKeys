@@ -70,14 +70,9 @@ inline int pitchOf(const char* name) {
     return 12 * (name[i] - '0' + 1) + semitone;
 }
 
-// The notes of one tap. They travel as one, so they start at the same frame
-struct TapChord {
-    struct Key {
-        int pitch;
-        float length;  // seconds
-    };
-    std::array<Key, kMaxChord> keys;
-    int count;
+// One tap: all notes of its tile start at the same frame
+struct Tap {
+    const SongTile* tile;
     int64_t tapNs;  // when the finger went down, 0 for a tap the app made itself
 };
 
@@ -111,9 +106,10 @@ public:
     // Fades the sound out and drops the rest of the song.
     void stop() { stops_.fetch_add(1, std::memory_order_acq_rel); }
 
-    // From the touch thread, and from the draw thread for the taps the app makes itself
-    void tap(const SongTile& tile, int64_t tapNs) { taps_.push(chord(tile, tapNs)); }
-    void autoTap(const SongTile& tile) { autoTaps_.push(chord(tile, 0)); }
+    // From the touch thread, and from the draw thread for the taps the app makes itself. The tile must stay
+    // as long as the mixer lives.
+    void tap(const SongTile& tile, int64_t tapNs) { taps_.push({&tile, tapNs}); }
+    void autoTap(const SongTile& tile) { autoTaps_.push({&tile, 0}); }
 
     bool popStarted(Started& started) { return started_.pop(started); }
 
@@ -144,12 +140,12 @@ public:
                 pedal_ = left_->pedal;
             }
         }
-        TapChord tapped{};
+        Tap tapped{};
         while (taps_.pop(tapped)) {
-            play(tapped);
+            play(*tapped.tile);
             if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
         }
-        while (autoTaps_.pop(tapped)) play(tapped);
+        while (autoTaps_.pop(tapped)) play(*tapped.tile);
         while (left_ && nextLeft_ < left_->left.size()) {
             const Note& next = left_->left[nextLeft_];
             const int64_t frame = leftStart_ + std::llround(next.start * rate_);
@@ -173,27 +169,14 @@ private:
         uint64_t age = 0;
     };
 
-    static TapChord chord(const SongTile& tile, int64_t tapNs) {
-        TapChord chord{};
-        for (const Note& note : tile.notes) {
-            if (chord.count == kMaxChord) break;
-            chord.keys[static_cast<size_t>(chord.count++)] = {note.pitch, static_cast<float>(note.length)};
-        }
-        chord.tapNs = tapNs;
-        return chord;
-    }
-
     void release(Voice& voice) {
         if (!voice.sample) return;
         voice.held = 0;
         voice.fade = std::max(voice.fade, static_cast<float>(voice.gain / (kStopFade * rate_)));
     }
 
-    void play(const TapChord& tapped) {
-        for (int i = 0; i < tapped.count; ++i) {
-            const TapChord::Key& key = tapped.keys[static_cast<size_t>(i)];
-            play(key.pitch, key.length, 0);
-        }
+    void play(const SongTile& tile) {
+        for (const Note& note : tile.notes) play(note.pitch, note.length, 0);
     }
 
     void play(int pitch, double length, int delay) {
@@ -256,8 +239,8 @@ private:
     std::array<Voice, kVoices> voices_{};
     uint64_t ages_ = 0;
     int cutOff_ = 0;
-    Queue<TapChord, 16> taps_;
-    Queue<TapChord, 16> autoTaps_;
+    Queue<Tap, 16> taps_;
+    Queue<Tap, 16> autoTaps_;
     Queue<Started, 512> started_;
     std::atomic<const Song*> song_{nullptr};
     std::atomic<int64_t> startFrame_{0};
