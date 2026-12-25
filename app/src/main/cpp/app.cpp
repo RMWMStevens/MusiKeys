@@ -1,0 +1,312 @@
+// Joins the sound, the drawing and the rules, and is what Kotlin calls
+#include <android/asset_manager_jni.h>
+#include <android/bitmap.h>
+#include <android/log.h>
+#include <android/native_window_jni.h>
+#include <jni.h>
+#include <swappy/swappyGL.h>
+
+#include <algorithm>
+#include <atomic>
+#include <cstdio>
+#include <cstring>
+
+#include "assets.h"
+#include "audio.h"
+#include "core/clock.h"
+#include "core/game.h"
+#include "renderer.h"
+
+namespace musikeys {
+namespace {
+
+enum class Phase : int { Waiting, Playing, Ended };
+
+class App : public Scenes {
+public:
+    Piano piano;
+    Song song;
+    Mixer mixer;
+    Audio audio{mixer, piano};
+    Game game;
+    SongClock clock;
+    Renderer renderer{*this};
+    std::vector<Tile> tileList;
+    std::vector<float> lengths;  // each tile length once: one set of pictures per length
+
+    std::atomic<bool> ready{false};
+    std::atomic<Phase> phase{Phase::Waiting};
+    std::atomic<bool> reported{false};  // the end of this song went to Kotlin
+    std::atomic<bool> autoplay{false};
+
+    JavaVM* vm = nullptr;
+    jobject listener = nullptr;
+    jmethodID onSongStop = nullptr;
+
+    bool load(AAssetManager* assets) {
+        if (ready) return true;
+        if (!loadAssets(assets, "fur_elise", piano, song)) return false;
+        lengths.clear();
+        for (const Note& note : song.tiles) {
+            const auto length = static_cast<float>(note.length);
+            if (std::find(lengths.begin(), lengths.end(), length) == lengths.end()) lengths.push_back(length);
+        }
+        tileList.clear();
+        for (const Note& note : song.tiles) {
+            const auto size = std::find(lengths.begin(), lengths.end(), static_cast<float>(note.length)) - lengths.begin();
+            tileList.push_back({static_cast<float>(note.start), static_cast<float>(note.length), note.column,
+                                static_cast<int>(size), 1e9f});
+        }
+        ready = true;
+        return true;
+    }
+
+    // Shows the screen before the song again
+    void reset() {
+        phase = Phase::Waiting;
+        renderer.redraw();
+    }
+
+    bool play() {
+        if (!ready || !game.reset(&song)) return false;
+        const int64_t now = monotonicNs();
+        const int rate = audio.sampleRate();
+        // The tiles hold still for 1 s, and the first one reaches the line 0.75 s later
+        const double delay = 1.0 - Game::kLead;
+        startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
+        Timestamp stamp{};
+        const int64_t origin = audio.timestamp(stamp)
+            ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
+            : now + static_cast<int64_t>(delay * 1e9);
+        clock.start(origin, now);
+        mixer.startSong(&song, startFrame);
+        Started started{};
+        while (mixer.popStarted(started)) {}
+        xrunsAtStart = audio.xruns();
+        audio.takeDisconnect();
+        lastStamp = 0;
+        frozen = Game::kLead;
+        reported = false;
+        phase = Phase::Playing;
+        renderer.redraw();
+        return true;
+    }
+
+    // Packs a reason and the number of tiles hit for Kotlin, or -1 when this call did not end the song
+    jint claimEnd() {
+        const Game::State state = game.state();
+        if (state.reason == Reason::None || reported.exchange(true)) return -1;
+        if (state.reason != Reason::Finished) mixer.stop();
+        return static_cast<jint>(state.reason) | state.next << 8;
+    }
+
+    jint tap(int column, int64_t ns) {
+        if (phase != Phase::Playing) return -1;
+        const int tile = game.tap(column, clock.at(ns));
+        if (tile >= 0) {
+            const Note& note = song.tiles[static_cast<size_t>(tile)];
+            mixer.tap({note.pitch, static_cast<float>(note.length), ns});
+            return -1;
+        }
+        const jint end = claimEnd();
+        if (end >= 0) renderer.redraw();
+        return end;
+    }
+
+    jint stop() {
+        if (phase != Phase::Playing || !game.stop()) return -1;
+        const jint end = claimEnd();
+        renderer.redraw();
+        return end;
+    }
+
+    const std::vector<Tile>& tiles() override { return tileList; }
+
+    Scene scene(int64_t now, int64_t shown) override {
+        Scene scene;
+        const Phase current = phase;
+        if (current == Phase::Waiting) {
+            scene.songTime = Game::kLead;
+            return scene;
+        }
+        scene.waiting = false;
+        bool ended = false;
+        if (current == Phase::Playing) {
+            if (now - lastStamp > 250'000'000) {
+                Timestamp stamp{};
+                if (audio.timestamp(stamp)) {
+                    clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
+                    lastStamp = now;
+                }
+            }
+            clock.advance(now);
+            if (audio.takeDisconnect()) game.stop();
+            const double songNow = clock.at(now);
+            if (autoplay) {
+                const Game::State state = game.state();
+                if (state.reason == Reason::None && state.next < game.total() &&
+                    songNow >= song.tiles[static_cast<size_t>(state.next)].start) {
+                    const int tile = game.tap(song.tiles[static_cast<size_t>(state.next)].column, songNow);
+                    if (tile >= 0) {
+                        const Note& note = song.tiles[static_cast<size_t>(tile)];
+                        mixer.autoTap({note.pitch, static_cast<float>(note.length), 0});
+                    }
+                }
+            }
+            game.update(songNow);
+            ended = game.state().reason != Reason::None;
+            // When the song stops, the tiles stay where the last frame drew them
+            if (!ended) frozen = std::max(Game::kLead, clock.at(shown));
+        }
+        const Game::State state = game.state();
+        scene.songTime = frozen;
+        scene.hits = state.next;
+        scene.reason = static_cast<int>(state.reason);
+        scene.wrong = state.wrong;
+        scene.moving = current == Phase::Playing && !ended;
+        for (size_t i = 0; i < static_cast<size_t>(state.next); ++i) {
+            tileList[i].hitTime = static_cast<float>(game.hitTime(static_cast<int>(i)));
+        }
+        if (ended) {
+            phase = Phase::Ended;
+            const jint end = claimEnd();
+            if (end >= 0) notify(end);
+        }
+        return scene;
+    }
+
+    // The one call into Kotlin, made when a song ends on its own
+    void notify(jint end) {
+        JNIEnv* env = nullptr;
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+        env->CallVoidMethod(listener, onSongStop, end & 0xFF, end >> 8, game.total());
+    }
+
+    // What the speed checks read, one line per song
+    void stats(char* out, size_t size) {
+        Timestamp stamp{};
+        const bool stamped = audio.timestamp(stamp);
+        const int rate = audio.sampleRate();
+        std::vector<double> latencies;
+        Started started{};
+        while (mixer.popStarted(started)) {
+            if (!stamped) continue;
+            const double heard = static_cast<double>(stamp.ns) + static_cast<double>(started.frame - stamp.frame) * 1e9 / rate;
+            latencies.push_back((heard - static_cast<double>(started.tapNs)) / 1e6);
+        }
+        std::sort(latencies.begin(), latencies.end());
+        const auto at = [&latencies](double share) {
+            if (latencies.empty()) return 0.0;
+            const auto index = static_cast<size_t>(share * static_cast<double>(latencies.size()) + 0.999999) - 1;
+            return latencies[std::min(index, latencies.size() - 1)];
+        };
+        double difference = 0;
+        if (stamped) {
+            const int64_t now = monotonicNs();
+            const int64_t origin = SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate);
+            difference = (clock.at(now) - static_cast<double>(now - origin) / 1e9) * 1000;
+        }
+        std::snprintf(out, size,
+                      "song end: tiles %d/%d, dropouts %d, buffer %d frames, exclusive %s, rate %d, taps %zu, "
+                      "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
+                      "frame lead %.1f ms",
+                      game.state().next, game.total(), audio.xruns() - xrunsAtStart, audio.bufferFrames(),
+                      audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5), at(0.95), at(1.0), difference,
+                      renderer.leadMillis());
+    }
+
+private:
+    int64_t startFrame = 0;
+    int64_t lastStamp = 0;
+    double frozen = Game::kLead;
+    int xrunsAtStart = 0;
+};
+
+// One per process, never destroyed: the sound and draw threads may still run while the process exits
+App& app() {
+    static App* instance = new App;
+    return *instance;
+}
+
+}  // namespace
+}  // namespace musikeys
+
+using musikeys::app;
+
+#define NATIVE(type, name) extern "C" JNIEXPORT type JNICALL Java_dev_roelstevens_musikeys_Native_##name
+
+NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject listener) {
+    auto& a = app();
+    env->GetJavaVM(&a.vm);
+    if (a.listener) env->DeleteGlobalRef(a.listener);
+    a.listener = env->NewGlobalRef(listener);
+    jclass type = env->GetObjectClass(listener);
+    a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
+    if (!SwappyGL_init(env, activity)) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
+}
+
+NATIVE(jboolean, load)(JNIEnv* env, jobject, jobject assets) {
+    return app().load(AAssetManager_fromJava(env, assets));
+}
+
+NATIVE(jfloatArray, tileLengths)(JNIEnv* env, jobject) {
+    const auto& lengths = app().lengths;
+    jfloatArray out = env->NewFloatArray(static_cast<jsize>(lengths.size()));
+    env->SetFloatArrayRegion(out, 0, static_cast<jsize>(lengths.size()), lengths.data());
+    return out;
+}
+
+NATIVE(void, setArt)(JNIEnv* env, jobject, jfloatArray layoutValues, jobjectArray bitmaps) {
+    musikeys::Layout layout{};
+    static_assert(sizeof(layout) == 13 * sizeof(float), "Art.kt sends 13 numbers");
+    env->GetFloatArrayRegion(layoutValues, 0, 13, reinterpret_cast<float*>(&layout));
+    std::vector<musikeys::Picture> pictures(static_cast<size_t>(env->GetArrayLength(bitmaps)));
+    for (size_t i = 0; i < pictures.size(); ++i) {
+        jobject bitmap = env->GetObjectArrayElement(bitmaps, static_cast<jsize>(i));
+        AndroidBitmapInfo info{};
+        void* pixels = nullptr;
+        if (AndroidBitmap_getInfo(env, bitmap, &info) != 0 || info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+            AndroidBitmap_lockPixels(env, bitmap, &pixels) != 0) {
+            __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "Picture %zu cannot be read", i);
+            return;
+        }
+        auto& picture = pictures[i];
+        picture.width = static_cast<int>(info.width);
+        picture.height = static_cast<int>(info.height);
+        picture.pixels.resize(static_cast<size_t>(info.width) * info.height);
+        for (uint32_t row = 0; row < info.height; ++row) {
+            std::memcpy(&picture.pixels[static_cast<size_t>(row) * info.width],
+                        static_cast<const char*>(pixels) + static_cast<size_t>(row) * info.stride, info.width * 4);
+        }
+        AndroidBitmap_unlockPixels(env, bitmap);
+        env->DeleteLocalRef(bitmap);
+    }
+    app().renderer.setArt(layout, std::move(pictures));
+}
+
+NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
+    ANativeWindow* window = surface ? ANativeWindow_fromSurface(env, surface) : nullptr;
+    app().renderer.setWindow(window);
+    if (window) ANativeWindow_release(window);  // the renderer holds its own reference
+}
+
+NATIVE(jboolean, openSound)(JNIEnv*, jobject) { return app().audio.open(); }
+NATIVE(void, closeSound)(JNIEnv*, jobject) { app().audio.close(); }
+NATIVE(jboolean, play)(JNIEnv*, jobject) { return app().play(); }
+NATIVE(void, reset)(JNIEnv*, jobject) { app().reset(); }
+NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jlong ns) { return app().tap(column, ns); }
+NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
+NATIVE(jint, total)(JNIEnv*, jobject) { return static_cast<jint>(app().song.tiles.size()); }
+
+NATIVE(jstring, stats)(JNIEnv* env, jobject) {
+    char line[512];
+    app().stats(line, sizeof line);
+    return env->NewStringUTF(line);
+}
+
+#ifdef MUSIKEYS_AUTOPLAY
+// The app taps every tile itself, for the speed checks on a phone. Only in the debug build.
+extern "C" JNIEXPORT void JNICALL Java_dev_roelstevens_musikeys_DebugHooks_autoplay(JNIEnv*, jobject) {
+    app().autoplay = true;
+}
+#endif

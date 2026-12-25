@@ -1,0 +1,10 @@
+* text=auto
+# These run on Linux in CI
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.ttf binary
+*.flac binary
+*.mid binary
+# Third-party source, kept byte for byte
+app/src/main/cpp/third_party/** -text

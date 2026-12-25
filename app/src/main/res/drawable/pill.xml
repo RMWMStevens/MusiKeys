@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#4015191A">
+    <item>
+        <selector>
+            <!-- A ring for a keyboard or switch user -->
+            <item android:state_focused="true">
+                <shape>
+                    <corners android:radius="27dp" />
+                    <solid android:color="@color/ivory" />
+                    <stroke android:width="3dp" android:color="@color/gold" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="27dp" />
+                    <solid android:color="@color/ivory" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

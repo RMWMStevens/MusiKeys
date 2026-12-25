@@ -1,0 +1,47 @@
+// Song time on the computer's clock. The sound hardware leads: its timestamps say when a sound frame is
+// heard, and the song time follows them in small steps, never backwards.
+#pragma once
+
+#include <algorithm>
+#include <atomic>
+#include <cmath>
+#include <cstdint>
+
+namespace musikeys {
+
+class SongClock {
+public:
+    // The moment song frame 0 is heard, from a timestamp: frame `framePosition` is heard at `timeNs`.
+    static int64_t originFrom(int64_t framePosition, int64_t timeNs, int64_t startFrame, int sampleRate) {
+        return timeNs - static_cast<int64_t>(
+            std::llround(static_cast<double>(framePosition - startFrame) * 1e9 / sampleRate));
+    }
+
+    void start(int64_t originNs, int64_t nowNs) {
+        target_ = originNs;
+        lastNowNs_ = nowNs;
+        origin_.store(originNs, std::memory_order_release);
+    }
+
+    // A new measurement of the origin. `advance` moves toward it.
+    void observe(int64_t originNs) { target_ = originNs; }
+
+    // Called each frame: eases toward the measured origin by at most 2% of the time that passed, so song
+    // time still runs forward when the sound turns out slower.
+    void advance(int64_t nowNs) {
+        const int64_t step = std::max<int64_t>(0, nowNs - lastNowNs_) / 50;
+        lastNowNs_ = std::max(lastNowNs_, nowNs);
+        const int64_t origin = origin_.load(std::memory_order_relaxed);
+        origin_.store(origin + std::clamp(target_ - origin, -step, step), std::memory_order_release);
+    }
+
+    // Song time at a moment on the computer's clock. Safe from any thread.
+    double at(int64_t ns) const { return static_cast<double>(ns - origin_.load(std::memory_order_acquire)) / 1e9; }
+
+private:
+    std::atomic<int64_t> origin_{0};
+    int64_t target_ = 0;
+    int64_t lastNowNs_ = 0;
+};
+
+}  // namespace musikeys

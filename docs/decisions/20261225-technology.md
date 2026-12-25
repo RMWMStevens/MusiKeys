@@ -1,0 +1,23 @@
+# Technology
+
+Source: the first playable game. Only Roel's decisions are here.
+
+## 1. Measure first, or build at once?
+
+**Decision:** build the first playable version on the fastest technology at once (Roel, 2026-12-25).
+
+**Alternatives**
+- **Build at once (chosen):** no throwaway work; the numbers come from the game itself.
+- A bare test app first: numbers before any game code, but Roel has to help measure.
+
+**Why:** speed and smoothness come first, and Roel does not want to measure anything. **Undo:** easy.
+
+## 2. Which language makes the sound?
+
+**Decision:** C++ with Google's sound library Oboe (Roel, 2026-12-25).
+
+**Alternatives**
+- **C++ with Oboe (chosen):** Google's advice for the lowest delay; a second language in the app.
+- Kotlin only: one language, but no source shows it is as fast.
+
+**Why:** Google's advice goes before an all-Kotlin app when it has a valid reason. **Undo:** a rewrite of the sound part.
