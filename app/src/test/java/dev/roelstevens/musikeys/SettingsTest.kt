@@ -24,7 +24,7 @@ class SettingsTest {
     }
 
     @Test
-    fun freshInstall_defaults() {
+    fun settings_freshInstall_haveTheirDefaults() {
         val settings = settings(store())
         assertEquals(100, settings.speedPercent)
         assertEquals(0, settings.timingMs)
