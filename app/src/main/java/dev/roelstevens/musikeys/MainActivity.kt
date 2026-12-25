@@ -355,7 +355,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun setUpSettings() {
         findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
-        findViewById<View>(R.id.timing_row).setOnClickListener { openTiming() }
+        val timingRow = findViewById<View>(R.id.timing_row)
+        // Disabled until the songs are loaded, as the Play button is: a tap would do nothing
+        timingRow.isEnabled = art != null
+        timingRow.setOnClickListener { openTiming() }
 
         // Song speed: a slider of 10 steps from 60% to 150%
         val slider = findViewById<SeekBar>(R.id.speed_slider)
@@ -642,6 +645,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // A song may have been chosen while the pictures were drawn
         if (song.title != drawnTitle) drawTopBars()
         playButton.isEnabled = true
+        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = true
         earn.allowListening()
         if (autoplayWaits) {
             autoplayWaits = false
