@@ -111,6 +111,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             show(Screen.Settings)
             return
         }
+        // The reopen can land on another output than the caller sampled while the stream was down.
+        // Set it directly, not via pushOutput(): that recurses into outputChanged() and restartTiming()
+        outputBluetooth = soundGoesToBluetooth()
         Native.stopTiming()
         if (Native.startTiming(timingNow())) timingScreen?.refresh()
     }
