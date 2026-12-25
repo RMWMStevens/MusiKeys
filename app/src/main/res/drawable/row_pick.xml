@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song to pick: the picked one is white -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40F1F5EC">
+    <item>
+        <selector>
+            <!-- A ring for a keyboard or switch user -->
+            <item android:state_focused="true" android:state_selected="true">
+                <shape>
+                    <corners android:radius="8dp" />
+                    <solid android:color="@color/ivory" />
+                    <stroke android:width="3dp" android:color="@color/gold" />
+                </shape>
+            </item>
+            <item android:state_focused="true">
+                <shape>
+                    <corners android:radius="8dp" />
+                    <stroke android:width="3dp" android:color="@color/gold" />
+                </shape>
+            </item>
+            <item android:state_selected="true">
+                <shape>
+                    <corners android:radius="8dp" />
+                    <solid android:color="@color/ivory" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask">
+        <color android:color="@color/ink" />
+    </item>
+</ripple>

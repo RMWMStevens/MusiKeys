@@ -1,6 +1,7 @@
 package dev.roelstevens.musikeys
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 
 /** For the checks on a phone, only in the debug build. */
@@ -10,12 +11,21 @@ object DebugHooks {
     }
 
     /**
-     * Shows the app over the lock screen. With the `autoplay` extra the app plays the whole song itself,
-     * and this returns true.
+     * Shows the app over the lock screen. The `best` extra ("ode_to_joy=100,minuet_in_g=30") sets best results,
+     * so a check need not earn stars. With the `autoplay` extra the app plays the whole song itself, and this
+     * returns true.
      */
     fun apply(activity: Activity, intent: Intent): Boolean {
         activity.setShowWhenLocked(true)
         activity.setTurnScreenOn(true)
+        intent.getStringExtra("best")?.let { list ->
+            val results = activity.getSharedPreferences("results", Context.MODE_PRIVATE).edit()
+            for (entry in list.split(',')) {
+                val (id, best) = entry.split('=')
+                results.putInt(id, best.toInt())
+            }
+            results.apply()
+        }
         if (!intent.getBooleanExtra("autoplay", false)) return false
         autoplay()
         return true

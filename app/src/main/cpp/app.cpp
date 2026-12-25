@@ -108,6 +108,19 @@ public:
         return true;
     }
 
+    // Plays a whole song by itself, the tiles' notes too. Not while the player plays, or before the songs load
+    bool listen(int index) {
+        if (!ready || phase == Phase::Playing) return false;
+        audio.takeDisconnect();
+        // A tenth of a second ahead, so the first note is not cut short
+        const int64_t start = audio.framesWritten() + audio.sampleRate() / 10;
+        mixer.startSong(&songs.at(static_cast<size_t>(index)).song, start, true);
+        return true;
+    }
+
+    // False once the song has ended, or the sound device went away
+    bool listening() { return mixer.listening() && !audio.takeDisconnect(); }
+
     // Packs a reason and the number of tiles hit for Kotlin, or -1 when this call did not end the song
     jint claimEnd() {
         const Game::State state = game.state();
@@ -330,6 +343,9 @@ NATIVE(jboolean, openSound)(JNIEnv*, jobject) { return app().audio.open(); }
 NATIVE(void, closeSound)(JNIEnv*, jobject) { app().audio.close(); }
 NATIVE(jboolean, play)(JNIEnv*, jobject) { return app().play(); }
 NATIVE(void, reset)(JNIEnv*, jobject) { app().reset(); }
+NATIVE(jboolean, listen)(JNIEnv*, jobject, jint index) { return app().listen(index); }
+NATIVE(jboolean, listening)(JNIEnv*, jobject) { return app().listening(); }
+NATIVE(void, stopListening)(JNIEnv*, jobject) { app().mixer.stop(); }
 NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jlong ns) { return app().tap(column, ns); }
 NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
 NATIVE(jint, total)(JNIEnv*, jobject) { return app().game.total(); }

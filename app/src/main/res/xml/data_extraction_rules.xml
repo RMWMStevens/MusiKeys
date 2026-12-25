@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The best results and the settings stay out of Google's cloud backup, and move along when a new phone is set up from the old one -->
+<!--
+    Google's cloud backup holds the best results and the opened songs, and nothing else: the settings stay out.
+    Only a phone that can encrypt the backup sends it. Without a device-transfer section everything moves along
+    when a new phone is set up from the old one.
+-->
 <data-extraction-rules>
-    <cloud-backup>
-        <exclude domain="sharedpref" path="." />
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="sharedpref" path="results.xml" />
+        <include domain="sharedpref" path="opened.xml" />
     </cloud-backup>
 </data-extraction-rules>

@@ -58,6 +58,11 @@ static constexpr Expected kSongs[] = {
     {"clair_de_lune", 78.0, 86, true, 0.5f},
     {"prelude_in_c_every", 80.0, 229, true, 0.6f},
     {"rondo_alla_turca_every", 64.0, 142, false, 0.35f},
+    {"lullaby", 80.0, 102, true, 0.45f},
+    {"canon_in_d", 69.5, 115, false, 0.4f},
+    {"traumerei", 80.8, 121, true, 0.4f},
+    {"prelude_in_e_minor", 85.8, 74, true, 0.35f},
+    {"waltz_in_a_flat", 72.8, 163, true, 0.3f},
 };
 
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
@@ -284,6 +289,33 @@ static void render_tapOnAChord_playsEveryNote() {
     CHECK(!mixer.popStarted(started));  // one tap, one delay measured
 }
 
+// Listening: no tap and no game, and every note of the song sounds at its own time
+static void render_songAlone_playsTilesAtTheirFrameAndEnds() {
+    const Piano piano = click();
+    const Song song = small();
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    CHECK(!mixer.listening());
+    mixer.startSong(&song, 250, true);
+    CHECK(mixer.listening());
+    std::vector<float> out;
+    std::vector<float> block(96);
+    for (int64_t frame = 0; frame < 3000; frame += 96) {
+        mixer.render(block.data(), 96, frame);
+        out.insert(out.end(), block.begin(), block.end());
+        if (frame + 96 <= 1500) CHECK(mixer.listening());  // the last note is still to come
+    }
+    for (const size_t frame : {250, 1250, 1500}) CHECK(out[frame - 1] == 0 && out[frame] != 0);
+    for (size_t i = 0; i < 250; ++i) CHECK(out[i] == 0);
+    CHECK(!mixer.listening());
+
+    mixer.startSong(&song, 3200, true);
+    mixer.stop();
+    CHECK(!mixer.listening());
+    mixer.startSong(&song, 3200);  // a game
+    CHECK(!mixer.listening());
+}
+
 static void render_mistake_playsNoneOfTheTile() {
     const Piano piano = click();
     Mixer mixer;
@@ -383,6 +415,7 @@ int main() {
     render_notesThatPlayByThemselves_startAtTheirFrame();
     render_tapThenStop_soundsAndFades();
     render_tapOnAChord_playsEveryNote();
+    render_songAlone_playsTilesAtTheirFrameAndEnds();
     render_mistake_playsNoneOfTheTile();
     parseSong_everySong_asksNoImpossibleTap();
     render_everySong_staysClean();

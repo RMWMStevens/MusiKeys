@@ -40,4 +40,23 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:importantForAccessibility="no" />
+
+    <!-- A song that is still to earn -->
+    <ImageView
+        android:id="@+id/row_lock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:src="@drawable/icon_lock"
+        android:visibility="gone" />
+
+    <!-- The song picked to listen to or open; TalkBack says "selected" for the row -->
+    <ImageView
+        android:id="@+id/row_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:src="@drawable/icon_check"
+        android:tint="@color/pick_check"
+        android:visibility="gone" />
 </LinearLayout>

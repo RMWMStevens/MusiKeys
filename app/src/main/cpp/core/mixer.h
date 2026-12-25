@@ -93,18 +93,28 @@ public:
         for (auto& voice : voices_) voice.sample = nullptr;
         left_ = nullptr;
         song_.store(nullptr, std::memory_order_release);
+        listening_.store(0, std::memory_order_release);
     }
 
-    // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. The song
-    // must stay as long as the mixer lives.
-    void startSong(const Song* song, int64_t startFrame) {
+    // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. With
+    // `alone` the tiles' notes play by themselves too, to listen to a song. The song must stay as long as the
+    // mixer lives.
+    void startSong(const Song* song, int64_t startFrame, bool alone = false) {
         startFrame_.store(startFrame, std::memory_order_relaxed);
+        alone_.store(alone, std::memory_order_relaxed);
         song_.store(song, std::memory_order_release);
-        generation_.fetch_add(1, std::memory_order_acq_rel);
+        const uint32_t generation = generation_.fetch_add(1, std::memory_order_acq_rel) + 1;
+        listening_.store(alone ? generation : 0, std::memory_order_release);
     }
+
+    // True from a start with `alone` until the last note has faded, or `stop`.
+    bool listening() const { return listening_.load(std::memory_order_acquire) != 0; }
 
     // Fades the sound out and drops the rest of the song.
-    void stop() { stops_.fetch_add(1, std::memory_order_acq_rel); }
+    void stop() {
+        stops_.fetch_add(1, std::memory_order_acq_rel);
+        listening_.store(0, std::memory_order_release);
+    }
 
     // From the touch thread, and from the draw thread for the taps the app makes itself. The tile must stay
     // as long as the mixer lives.
@@ -135,6 +145,8 @@ public:
             left_ = song_.load(std::memory_order_acquire);
             leftStart_ = startFrame_.load(std::memory_order_relaxed);
             nextLeft_ = 0;
+            nextTile_ = 0;
+            playsTiles_ = alone_.load(std::memory_order_relaxed);
             if (left_) {
                 gain_ = left_->gain;
                 pedal_ = left_->pedal;
@@ -142,19 +154,37 @@ public:
         }
         Tap tapped{};
         while (taps_.pop(tapped)) {
-            play(*tapped.tile);
+            play(*tapped.tile, 0);
             if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
         }
-        while (autoTaps_.pop(tapped)) play(*tapped.tile);
+        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+        // The frame within this block at which a note of the song starts, or -1 when it comes later
+        const auto delayOf = [this, firstFrame, frames](double start) {
+            const int64_t frame = leftStart_ + std::llround(start * rate_);
+            if (frame >= firstFrame + frames) return -1;
+            return static_cast<int>(std::max<int64_t>(0, frame - firstFrame));
+        };
         while (left_ && nextLeft_ < left_->left.size()) {
             const Note& next = left_->left[nextLeft_];
-            const int64_t frame = leftStart_ + std::llround(next.start * rate_);
-            if (frame >= firstFrame + frames) break;
-            play(next.pitch, next.length, static_cast<int>(std::max<int64_t>(0, frame - firstFrame)));
+            const int delay = delayOf(next.start);
+            if (delay < 0) break;
+            play(next.pitch, next.length, delay);
             ++nextLeft_;
+        }
+        while (left_ && playsTiles_ && nextTile_ < left_->tiles.size()) {
+            const int delay = delayOf(left_->tiles[nextTile_].start);
+            if (delay < 0) break;
+            play(left_->tiles[nextTile_], delay);
+            ++nextTile_;
         }
         for (auto& voice : voices_) mix(voice, out, frames);
         for (int i = 0; i < frames; ++i) out[i] = limit(out[i]);
+        if (left_ && playsTiles_ && nextLeft_ == left_->left.size() && nextTile_ == left_->tiles.size() &&
+            sounding() == 0) {
+            // Not when a newer song was started meanwhile
+            uint32_t ended = seenGeneration_;
+            listening_.compare_exchange_strong(ended, 0, std::memory_order_acq_rel);
+        }
     }
 
 private:
@@ -175,8 +205,8 @@ private:
         voice.fade = std::max(voice.fade, static_cast<float>(voice.gain / (kStopFade * rate_)));
     }
 
-    void play(const SongTile& tile) {
-        for (const Note& note : tile.notes) play(note.pitch, note.length, 0);
+    void play(const SongTile& tile, int delay) {
+        for (const Note& note : tile.notes) play(note.pitch, note.length, delay);
     }
 
     void play(int pitch, double length, int delay) {
@@ -246,10 +276,14 @@ private:
     std::atomic<int64_t> startFrame_{0};
     std::atomic<uint32_t> generation_{0};
     std::atomic<uint32_t> stops_{0};
+    std::atomic<bool> alone_{false};
+    std::atomic<uint32_t> listening_{0};  // the generation listened to, 0 for none
     // Only the sound callback touches these
     const Song* left_ = nullptr;
     int64_t leftStart_ = 0;
     size_t nextLeft_ = 0;
+    size_t nextTile_ = 0;
+    bool playsTiles_ = false;
     uint32_t seenGeneration_ = 0;
     uint32_t seenStops_ = 0;
     float gain_ = 0.6f;

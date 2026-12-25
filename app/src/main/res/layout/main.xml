@@ -147,6 +147,14 @@
                     android:textColor="@color/quiet"
                     android:textSize="18sp" />
 
+                <!-- Only when the play earned a song to open -->
+                <Button
+                    android:id="@+id/open_choose"
+                    style="@style/Pill"
+                    android:layout_marginBottom="12dp"
+                    android:text="@string/choose_a_song"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -227,17 +235,209 @@
                         android:src="@drawable/icon_settings" />
                 </LinearLayout>
 
+                <!-- The stars towards the next song, or what they can open. The (i) stays right after the text,
+                     and large text wraps the text: the row wraps its content, so the weight only makes it narrower -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="78dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal">
+
+                    <dev.roelstevens.musikeys.StarsView
+                        android:id="@+id/count_stars"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="10dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/count_text"
+                        tools:ignore="InefficientWeight"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/ink"
+                        android:textSize="18sp" />
+
+                    <ImageButton
+                        android:id="@+id/stars_about"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/press"
+                        android:contentDescription="@string/how_stars_work"
+                        android:src="@drawable/icon_info" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/stars_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/stars_text"
+                    android:textColor="@color/quiet"
+                    android:textSize="17sp"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/choose_a_song"
+                    style="@style/Pill"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/choose_a_song"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/list"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="90dp"
+                    android:layout_marginTop="8dp"
+                    android:divider="@drawable/rule"
+                    android:orientation="vertical"
+                    android:showDividers="middle" />
+
+                <TextView
+                    android:id="@+id/to_earn_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/to_earn"
+                    android:textColor="@color/ink"
+                    android:textSize="26sp" />
+
+                <LinearLayout
+                    android:id="@+id/to_earn_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:divider="@drawable/rule"
                     android:orientation="vertical"
                     android:showDividers="middle" />
             </LinearLayout>
         </FrameLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/earn"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <dev.roelstevens.musikeys.LidView
+                    android:layout_width="match_parent"
+                    android:layout_height="170dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingTop="40dp"
+                    android:paddingEnd="16dp"
+                    android:paddingBottom="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+
+                        <ImageButton
+                            android:id="@+id/earn_back"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/press"
+                            android:contentDescription="@string/back_to_songs"
+                            android:src="@drawable/icon_back" />
+
+                        <TextView
+                            android:id="@+id/earn_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:accessibilityHeading="true"
+                            android:textColor="@color/ink"
+                            android:textSize="32sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/pick_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="95dp"
+                        android:divider="@drawable/rule"
+                        android:orientation="vertical"
+                        android:showDividers="middle" />
+                </LinearLayout>
+            </FrameLayout>
+        </ScrollView>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="#2EFFFFFF" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/ground"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:id="@+id/need"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:gravity="center"
+                android:textColor="@color/ink"
+                android:textSize="20sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/listen"
+                    style="@style/Pill"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/outline"
+                    android:textColor="@color/ink" />
+
+                <Button
+                    android:id="@+id/open_song"
+                    style="@style/Pill"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/open_song" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
 
     <ScrollView
         android:id="@+id/settings"

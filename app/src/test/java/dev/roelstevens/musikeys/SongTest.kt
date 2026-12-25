@@ -6,13 +6,19 @@ import org.junit.Test
 
 class SongTest {
     @Test
-    fun all_nineSongs_inTheOrderOfTheList() {
-        val expected = listOf(
+    fun all_everySong_inTheOrderOfTheList() {
+        val open = listOf(
             "Ode to Joy, Beethoven", "Minuet in G, Petzold", "Prelude in C, Bach", "Für Elise, Beethoven",
             "Gymnopédie No. 1, Satie", "The Entertainer, Joplin", "In the Hall of the Mountain King, Grieg",
             "Rondo alla Turca, Mozart", "Clair de lune, Debussy",
         )
-        assertEquals(expected, Song.all.map { "${it.title}, ${it.composer}" })
+        val toEarn = listOf(
+            "Lullaby, Brahms", "Canon in D, Pachelbel", "Träumerei, Schumann", "Prelude in E minor, Chopin",
+            "Waltz in A-flat, Brahms",
+        )
+        val (locked, free) = Song.all.partition { it.toEarn }
+        assertEquals(open, free.map { "${it.title}, ${it.composer}" })
+        assertEquals(toEarn, locked.map { "${it.title}, ${it.composer}" })
     }
 
     @Test

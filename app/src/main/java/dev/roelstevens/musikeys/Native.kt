@@ -7,7 +7,8 @@ import android.view.Surface
 
 /**
  * The C++ part: the sound, the drawing and the rules. [tap] and [stop] return -1 when the song goes on,
- * else the reason it stopped plus the tiles hit times 256.
+ * else the reason it stopped plus the tiles hit times 256. [listen] plays a whole song by itself, and
+ * [listening] turns false when it has ended.
  */
 object Native {
     init {
@@ -28,4 +29,7 @@ object Native {
     external fun stop(): Int
     external fun total(): Int
     external fun stats(): String
+    external fun listen(song: Int): Boolean
+    external fun listening(): Boolean
+    external fun stopListening()
 }
