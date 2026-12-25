@@ -389,8 +389,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
         val lessMotion = findViewById<Switch>(R.id.less_motion)
         lessMotion.isChecked = lessMotionNow()
-        lessMotion.setOnCheckedChangeListener { _, checked ->
-            settings.setLessMotion(checked)
+        // A click toggles the switch before the listener runs, so isChecked is the new value; setting the
+        // switch in code stores nothing
+        lessMotion.setOnClickListener {
+            settings.setLessMotion(lessMotion.isChecked)
             artMayHaveChanged()
         }
         setUpAbout(R.id.less_motion_about, R.id.less_motion_about_text)
@@ -569,7 +571,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // Opened here so the first note is not late; `play` says so when it could not be
         Native.openSound()
         pushOutput()
-        // The phone's "Remove animations" may have changed while the app was away
+        // The phone's "Remove animations" may have changed while the app was away: the switch and the pictures
+        if (screen == Screen.Settings) refreshSettings()
         artMayHaveChanged()
     }
 
