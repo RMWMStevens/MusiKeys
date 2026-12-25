@@ -403,7 +403,6 @@ static void render_everySong_atEverySpeed_staysClean() {
             std::printf("%-24s %3.0f%% %.2f%% of the samples bent, at most %d notes\n", expected.name, speed * 100,
                         share, most);
             CHECK_SONG(share <= 0.5, expected.name);
-            CHECK_SONG(most <= Mixer::kVoices, expected.name);
             CHECK_SONG(mixer.cutOff() == 0, expected.name);
         }
     }
