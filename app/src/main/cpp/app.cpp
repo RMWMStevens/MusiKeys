@@ -251,7 +251,8 @@ public:
     // The sound's route changed: Kotlin checks the output again. Called on an Oboe thread
     void routeChanged() { callListener(onRouteChanged); }
 
-    // The stream was lost on the Timing screen: Kotlin starts its notes again. Called on the draw thread
+    // The stream was lost on the Timing screen: Kotlin starts its notes again, or leaves with a message
+    // when the stream stays gone. Called on the draw thread
     void soundLost() { callListener(onSoundLost); }
 
     // What the speed checks read, one line per song

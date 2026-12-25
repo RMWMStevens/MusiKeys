@@ -96,14 +96,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         return true
     }
 
-    /** The output changed: a song ends as when you leave the app, and the Timing screen starts its notes again. */
+    /** The output changed: a song ends as when you leave the app, and the Timing screen starts its notes
+     * again, or leaves with a message when the stream stays gone. */
     private fun outputChanged() {
         stopSong()
         if (screen == Screen.Timing) restartTiming()
         if (screen == Screen.Settings) refreshTimingRow()
     }
 
-    /** Starts the Timing screen's notes again with the timing in use now. */
+    /** Starts the Timing screen's notes again with the timing in use now; leaves for Settings with a
+     * message when the stream cannot be opened. */
     private fun restartTiming() {
         // The stream may be gone for good: leave with a message, or the tiles fall without a sound
         if (!Native.openSound()) {
