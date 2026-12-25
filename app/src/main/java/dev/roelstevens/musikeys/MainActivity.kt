@@ -255,7 +255,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             serif to listOf(R.id.settings_title),
             plain to listOf(
                 R.id.about_text, R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
-                R.id.licences_text,
+                R.id.licences_text, R.id.speed_min, R.id.speed_max,
             ),
             bold to listOf(
                 R.id.every_note_label, R.id.speed_label, R.id.speed_value, R.id.timing_label, R.id.timing_value,
