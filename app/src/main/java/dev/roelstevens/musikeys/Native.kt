@@ -10,7 +10,7 @@ import android.view.Surface
  * else the reason it stopped plus the tiles hit times 256. [listen] plays a whole song by itself, and
  * [listening] turns false when it has ended. [play] takes the song speed in percent, the timing offset in
  * ms and whether Bluetooth mode is on for this song. [startTiming] runs the metronome of the Timing screen
- * with the offset it is given; [setTimingOffset] moves it from the next beat.
+ * with the offset it is given; [setTimingOffset] changes it at once, so a press shows at the next tile.
  */
 object Native {
     init {

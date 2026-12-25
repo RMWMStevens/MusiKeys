@@ -6,8 +6,8 @@ import android.widget.TextView
 
 /**
  * The Timing screen: one note a second plays by itself while − or + moves the timing. The change takes
- * effect from the next beat, so the player hears it there. [value] is the timing in use now (Bluetooth or
- * not), [setValue] keeps it.
+ * effect at once, so it shows at the next tile. [value] is the timing in use now (Bluetooth or not),
+ * [setValue] keeps it.
  */
 class TimingScreen(
     private val activity: Activity,

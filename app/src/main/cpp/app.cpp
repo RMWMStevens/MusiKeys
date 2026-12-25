@@ -49,7 +49,7 @@ public:
     std::atomic<bool> outputBluetooth{false};
     bool outputAtStart = false;
     bool automaticAtStart = false;
-    std::atomic<int64_t> offsetNs{0};  // the timing offset, added to the clock's origin
+    std::atomic<int64_t> offsetNs{0};  // the timing offset, subtracted where the clock is read
 
     // The Timing screen: one note a second with its tile
     Song timingSong = [] {
@@ -64,8 +64,6 @@ public:
         return song;
     }();
     std::vector<Tile> timingTiles;  // as they are drawn, rebuilt each frame on the draw thread
-    std::atomic<int> pendingOffsetMs{0};
-    int appliedOffsetMs = 0;
     int scheduledBeats = 0;       // the next beat to schedule a note for
 
     JavaVM* vm = nullptr;
@@ -146,8 +144,6 @@ public:
         if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
         audio.takeDisconnect();
         offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
-        appliedOffsetMs = offsetMs;
-        pendingOffsetMs = offsetMs;
         startClock(1.0);
         scheduledBeats = 1;  // beat 0 is scheduled below
         timingTiles.clear();
@@ -175,7 +171,7 @@ public:
     jint tap(int column, int64_t ns) {
         const Loaded* playing = chosenSong();
         if (phase != Phase::Playing || !playing) return -1;
-        const int tile = game.tap(column, clock.at(ns));
+        const int tile = game.tap(column, clock.at(ns - offsetNs.load(std::memory_order_relaxed)));
         if (tile >= 0) {
             // In Bluetooth mode the note already plays by itself: the tap only gets checked
             if (!automaticAtStart) mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
@@ -214,7 +210,8 @@ public:
             if (audio.takeDisconnect()) game.stop();
             // The sound moved to or from Bluetooth: the song ends as when you leave the app
             if (outputBluetooth.load(std::memory_order_relaxed) != outputAtStart) game.stop();
-            const double songNow = clock.at(now);
+            const int64_t offset = offsetNs.load(std::memory_order_relaxed);
+            const double songNow = clock.at(now - offset);
             if (autoplay) {
                 const Game::State state = game.state();
                 if (state.reason == Reason::None && state.next < game.total() &&
@@ -227,7 +224,7 @@ public:
             game.update(songNow);
             ended = game.state().reason != Reason::None;
             // When the song stops, the tiles stay where the last frame drew them
-            if (!ended) frozen = std::max(Game::kLead, clock.at(shown));
+            if (!ended) frozen = std::max(Game::kLead, clock.at(shown - offset));
         }
         const Game::State state = game.state();
         scene.songTime = frozen;
@@ -274,8 +271,7 @@ public:
         double difference = 0;
         if (stamped) {
             const int64_t now = monotonicNs();
-            const int64_t origin = SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate) +
-                                   offsetNs.load(std::memory_order_relaxed);
+            const int64_t origin = SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate);
             // In real seconds: the clock's song time against what the timestamp says
             difference = (clock.at(now) / songSpeed - static_cast<double>(now - origin) / 1e9) * 1000;
         }
@@ -299,10 +295,9 @@ private:
         const double delay = 1.0 - Game::kLead;
         startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
         Timestamp stamp{};
-        const int64_t origin = (audio.timestamp(stamp)
-                                    ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
-                                    : now + static_cast<int64_t>(delay * 1e9)) +
-                               offsetNs.load(std::memory_order_relaxed);
+        const int64_t origin = audio.timestamp(stamp)
+                                   ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
+                                   : now + static_cast<int64_t>(delay * 1e9);
         clock.start(origin, now, speed);
         lastStamp = 0;
     }
@@ -312,8 +307,7 @@ private:
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};
         if (audio.timestamp(stamp)) {
-            clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()) +
-                          offsetNs.load(std::memory_order_relaxed));
+            clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
             lastStamp = now;
         }
     }
@@ -322,13 +316,6 @@ private:
     Scene timingScene(int64_t now, int64_t shown, Scene scene) {
         followSound(now);
         clock.advance(now);
-        // A press on − or + eases in with the next measurement, so it shows from the next tile
-        const int pending = pendingOffsetMs.load(std::memory_order_relaxed);
-        if (pending != appliedOffsetMs) {
-            appliedOffsetMs = pending;
-            offsetNs = static_cast<int64_t>(pending) * 1'000'000;
-            lastStamp = 0;
-        }
         // Each beat's note is scheduled once the previous one has sounded
         const int rate = audio.sampleRate();
         while (startFrame + static_cast<int64_t>(scheduledBeats - 1) * rate < audio.framesWritten()) {
@@ -336,7 +323,7 @@ private:
                             SongMode::Automatic);
             ++scheduledBeats;
         }
-        const double songNow = clock.at(shown);
+        const double songNow = clock.at(shown - offsetNs.load(std::memory_order_relaxed));
         timingTiles.clear();
         const int first = std::max(0, static_cast<int>(songNow) - 2);
         for (int k = first; k < first + 6; ++k) {
@@ -466,7 +453,9 @@ NATIVE(void, setOutputBluetooth)(JNIEnv*, jobject, jboolean active) {
     app().outputBluetooth = active;
 }
 NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().startTiming(offsetMs); }
-NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) { app().pendingOffsetMs = offsetMs; }
+NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {
+    app().offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
+}
 NATIVE(void, stopTiming)(JNIEnv*, jobject) { app().stopTiming(); }
 
 NATIVE(jstring, stats)(JNIEnv* env, jobject) {
