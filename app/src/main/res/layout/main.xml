@@ -75,7 +75,7 @@
                     android:layout_width="162dp"
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
-                    android:layout_marginTop="66dp"
+                    android:layout_marginTop="34dp"
                     android:layout_marginEnd="16dp"
                     android:gravity="end"
                     android:orientation="vertical">
@@ -89,7 +89,7 @@
                         android:maxLines="2"
                         android:textColor="@color/ink"
                         android:autoSizeTextType="uniform"
-                        android:autoSizeMinTextSize="14sp"
+                        android:autoSizeMinTextSize="10sp"
                         android:autoSizeMaxTextSize="25sp" />
 
                     <TextView

@@ -65,7 +65,7 @@ static Song small() {
     return parseSong("# test\n0 0.5 60 1\n1 0.25 62 3\n1.25 0.25 64 3\n0 0.25 40 L\n");
 }
 
-static void parseSong_songText_givesTilesAndLeftHand() {
+static void parseSong_songText_givesTilesAndNotesThatPlayByThemselves() {
     const Song song = small();
     CHECK(song.tiles.size() == 3);
     CHECK(song.left.size() == 1);
@@ -213,7 +213,7 @@ static Piano click() {
     return piano;
 }
 
-static void render_leftHand_startsAtItsFrame() {
+static void render_notesThatPlayByThemselves_startAtTheirFrame() {
     const Song song = loadSong("fur_elise");
     constexpr int rate = 1000, buffer = 96;
     constexpr int64_t startFrame = 250;
@@ -373,14 +373,14 @@ static void soundStart_leadingSilence_isSkipped() {
 }
 
 int main() {
-    parseSong_songText_givesTilesAndLeftHand();
+    parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
     parseSong_notesAtOnce_areOneTile();
     tap_inTime_hitsTheTile();
     tap_mistake_endsTheSong();
     stop_duringASong_keepsTheResult();
     percentFor_almostAll_isRoundedDown();
     observe_driftingSoundChip_isFollowed();
-    render_leftHand_startsAtItsFrame();
+    render_notesThatPlayByThemselves_startAtTheirFrame();
     render_tapThenStop_soundsAndFades();
     render_tapOnAChord_playsEveryNote();
     render_mistake_playsNoneOfTheTile();

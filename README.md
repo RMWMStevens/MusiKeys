@@ -30,7 +30,7 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 | Sound | `app/src/main/cpp/audio.cpp` | One [Oboe](https://github.com/google/oboe) stream, open while the app is in front |
 | Drawing | `app/src/main/cpp/renderer.cpp` | OpenGL ES 3 on its own thread, at 120 frames a second |
 | Joins the two | `app/src/main/cpp/app.cpp` | What Kotlin calls |
-| Touch, menus, pictures | `app/src/main/java/` | A single Activity; Kotlin draws each picture once, C++ moves them |
+| Touch, menus, pictures | `app/src/main/java/` | A single Activity; Kotlin draws the pictures before a song starts, C++ moves them |
 
 The sound callback takes no locks, allocates nothing and logs nothing. The same holds for the drawing loop while a song plays.
 
