@@ -240,14 +240,14 @@ def columns(pitches):
     return result
 
 
-def switch_repeats(starts, tops, where):
+def switch_repeats(tops, where):
     """Alternates a run of 4 or more tiles in a row with the same top pitch in one column: the even places
     move to the nearest column that has no tile directly before or after them. One finger then need not tap
     6 times a second at 150%, and the flashing stays under the limit (checked by the host test
     flashes_everySong_atEverySpeed_staysUnderTheLimit in app/src/test/cpp/rules_test.cpp).
     Returns the new columns, 0 to 3."""
     result = list(where)
-    n = len(starts)
+    n = len(tops)
     i = 0
     while i < n:
         j = i
@@ -284,7 +284,7 @@ def convert(song):
     tiles = tiles_of(song, right, left)
     starts = sorted(tiles)
     tops = [max(note.pitch for note in tiles[start]) for start in starts]
-    where = switch_repeats(starts, tops, columns(tops))
+    where = switch_repeats(tops, columns(tops))
     for i, start in enumerate(starts):
         move = COLUMN_MOVES.get((song.name, round(start, 4)))
         if move is not None:
