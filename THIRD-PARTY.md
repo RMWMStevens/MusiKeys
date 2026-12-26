@@ -213,6 +213,10 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/william_tell.txt` | William Tell finale | Gioachino Rossini | Public domain | [print](https://archive.org/details/guillaumetellouv00ross) |
 | `songs/yankee_doodle.txt` | Yankee Doodle | Traditional | Public domain | [print](https://ja.wikipedia.org/wiki/%E3%83%A4%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%89%E3%82%A5%E3%83%BC%E3%83%89%E3%82%A5%E3%83%AB) |
 | `songs/zie_de_maan_schijnt_door_de_bomen.txt` | Zie de maan schijnt door de bomen | J. J. Viotta | Public domain | [print](https://commons.wikimedia.org/wiki/File:123_St_Nicolaas,_pagina_176_%26_124_Sinterklaas_-_Feest,_pagina_177.jpg) |
+| `songs/bethena.txt` | Bethena, bars 1-24 and the return of the first theme | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 463](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463), [print](https://www.ragtimepiano.ca/images/bethena.pdf) |
+| `songs/harlem_rag.txt` | The Harlem Rag, bars 1-20 with the written repeat | Tom Turpin; arranged by William H. Tyers; typeset for the Mutopia Project | Public domain | [Mutopia piece 443](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=443), [print](https://asset.library.wisc.edu/1711.dl/WB64BW4JC452R8F/E/file-4c944.pdf) |
+| `songs/pine_apple_rag.txt` | Pine Apple Rag, bars 1-22 | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 1899](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1899), [print](https://archive.org/details/b106961846) |
+| `songs/solace.txt` | Solace, bars 1-21 | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 482](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=482), [print](https://www.mfiles.co.uk/scores/Solace.htm) |
 
 ## Piano sound
 

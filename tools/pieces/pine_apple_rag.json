@@ -1,0 +1,4 @@
+{"title": "Pine Apple Rag, Scott Joplin", "mutopia": 1899, "midi": "PineappleRag.mid", "grid": 0.25,
+ "parts": [[0, 70.5, 60]], "melody_only": false, "left_first": false, "pedal": false, "licence": "public domain", "top": 170,
+ "tune": [], "fixes": [["right", 17.75, 75, 74], ["right", 33.75, 75, 74], ["right", 49.75, 75, 74], ["right", 65.75, 75, 74]],
+ "print": "https://archive.org/details/b106961846"}
