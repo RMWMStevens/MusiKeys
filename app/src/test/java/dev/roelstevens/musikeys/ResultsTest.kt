@@ -13,6 +13,18 @@ class ResultsTest {
     }
 
     @Test
+    fun starsInRound_afterRound1_keepsThe3Stars() {
+        assertEquals(1, starsInRound(round = 1, hits = 47, total = 186))
+        assertEquals(3, starsInRound(round = 2, hits = 0, total = 186))
+    }
+
+    @Test
+    fun bestRound_onlyAFurtherRound_replacesIt() {
+        assertEquals(4, bestRound(stored = 4, round = 2))
+        assertEquals(5, bestRound(stored = 4, round = 5))
+    }
+
+    @Test
     fun outcome_firstResult_isANewBest() {
         assertEquals(Outcome(percent = 68, best = 68, isNewBest = true), outcome(storedBest = 0, hits = 127, total = 186))
     }

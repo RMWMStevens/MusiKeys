@@ -3,6 +3,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <future>
 #include <map>
 #include <set>
 #include <sstream>
@@ -10,6 +12,7 @@
 #include "core/clock.h"
 #include "core/game.h"
 #include "core/java_thread.h"
+#include "core/light.h"
 #include "core/loudness.h"
 #include "core/mixer.h"
 #include "piano_files.h"
@@ -425,7 +428,7 @@ static void render_everySong_atEverySpeed_staysClean() {
         if (song.tiles.empty()) continue;
         double last = song.tiles.back().start;
         for (const Note& note : song.left) last = std::max(last, note.start);
-        for (const double speed : {0.6, 1.0, 1.5}) {
+        for (const double speed : std::set<double>{0.6, 1.0, 1.5, song.top}) {
             Mixer mixer;
             mixer.prepare(&piano, rate);
             mixer.startSong(&song, 0, speed);
@@ -702,6 +705,203 @@ static void render_automatic_playsEveryNoteWithoutATap() {
     CHECK(!mixer.listening());
 }
 
+static void parseSong_longNoteAndTopSpeed_areKept() {
+    const Song song = parseSong("top 150\n0 2 60 1\n3 0.999 62 3\n4 5 64 2\n4.5 0.25 64 2\n");
+    CHECK(song.top == 1.5);
+    CHECK(song.tiles.size() == 4);
+    CHECK(song.tiles[0].isLong() && song.tiles[0].full == 2 && song.tiles[0].length == kMaxTileLength);
+    CHECK(!song.tiles[1].isLong());
+    CHECK(!song.tiles[2].isLong() && song.tiles[2].full == 0.5);  // it ends where the next tile starts
+    CHECK(small().top == 2.0);
+    CHECK(parseSong("top 99\n0 1 60 1").tiles.empty());
+    CHECK(parseSong("top 201\n0 1 60 1").tiles.empty());
+
+    // The long notes of the song files, and their top speeds
+    const std::map<std::string, size_t> longNotes = {
+        {"ode_to_joy", 10}, {"gymnopedie_1", 18}, {"clair_de_lune", 32}, {"traumerei", 23}, {"fur_elise", 1}};
+    const std::map<std::string, double> tops = {
+        {"fur_elise", 1.5},     {"mountain_king", 1.5},  {"rondo_alla_turca", 1.5}, {"rondo_alla_turca_every", 1.5},
+        {"arabesque", 1.6},     {"maple_leaf_rag", 1.6}, {"minute_waltz", 1.7}};
+    for (const Expected& expected : kSongs) {
+        const Song file = loadSong(expected.name);
+        CHECK_SONG(file.top == (tops.count(expected.name) ? tops.at(expected.name) : 2.0), expected.name);
+        size_t found = 0;
+        for (size_t i = 0; i < file.tiles.size(); ++i) {
+            const SongTile& tile = file.tiles[i];
+            found += tile.isLong();
+            CHECK_SONG(tile.length <= std::min(tile.full, kMaxTileLength), expected.name);
+            if (i + 1 < file.tiles.size()) {
+                CHECK_SONG(tile.start + tile.full <= file.tiles[i + 1].start + 1e-9, expected.name);
+            }
+        }
+        if (longNotes.count(expected.name)) CHECK_SONG(found == longNotes.at(expected.name), expected.name);
+    }
+}
+
+// A long tile at 0 s, one at 2 s after a short one, and a long last one at 6 s
+static Song held() {
+    return parseSong("0 1.5 60 1\n2 2 62 3\n5 0.25 64 2\n6 2 65 4\n");
+}
+
+// At every speed a long tile counts once the finger stayed down until 0.3 s real before its end
+static void lift_atEverySpeed_countsFrom300msBeforeTheEnd() {
+    const Song song = held();
+    for (const double speed : {0.8, 1.0, 1.25, 2.0}) {
+        const double enough = 4 - Game::kLetGo * speed;  // the second tile ends at 4 s
+        for (const double at : {enough - 0.001, enough + 0.001}) {
+            Game game;
+            CHECK(game.reset(&song, speed, true));
+            CHECK(game.tap(0, 0, 3) == 0);
+            CHECK(game.state().held && game.state().hits() == 0);
+            CHECK(!game.lift(3, 1.5));  // held to its end
+            CHECK(game.tap(2, 2, 7) == 1);
+            CHECK(!game.lift(3, 2.5));  // another finger changes nothing
+            CHECK(game.state().held && game.state().hits() == 1);
+            const bool early = at < enough;
+            CHECK(game.lift(7, at) == early);
+            CHECK(game.state().reason == (early ? Reason::LetGo : Reason::None));
+            CHECK(game.state().wrong == (early ? 1 : -1));
+            CHECK(game.state().hits() == (early ? 1 : 2));
+        }
+    }
+    // Off, one tap is enough
+    Game game;
+    CHECK(game.reset(&song));
+    CHECK(game.tap(0, 0, 3) == 0);
+    CHECK(!game.state().held && game.state().hits() == 1);
+    CHECK(!game.lift(3, 0.1));
+    CHECK(game.state().reason == Reason::None);
+}
+
+// Holding longer is never a mistake, the song waits for a last long note, and leaving during it does not
+// finish the song
+static void update_heldTiles_countAndEndTheSong() {
+    const Song song = held();
+    const auto playedToTheLast = [&song](Game& game) {
+        CHECK(game.reset(&song, 1.0, true));
+        CHECK(game.tap(0, 0, 0) == 0);
+        game.update(1.5 - Game::kLetGo + 0.001);
+        CHECK(game.state().held);  // a lift made in time may still arrive
+        game.update(1.5 - Game::kLetGo + Game::kGrace + 0.001);
+        CHECK(!game.state().held && game.state().hits() == 1);
+        CHECK(game.tap(2, 2, 0) == 1);
+        CHECK(game.tap(1, 5, 0) == 2);  // the finger that never lifted: the held tile was done
+        CHECK(game.tap(3, 6, 0) == 3);
+    };
+    Game kept;
+    playedToTheLast(kept);
+    kept.update(8);
+    CHECK(kept.state().reason == Reason::None);
+    CHECK(kept.state().hits() == 4);
+    kept.update(8 + Game::kRingOut + 0.001);
+    CHECK(kept.state().reason == Reason::Finished);
+
+    Game left;
+    playedToTheLast(left);
+    CHECK(left.stop());
+    CHECK(left.state().reason == Reason::Stopped && left.state().hits() == 3);
+    Game done;
+    playedToTheLast(done);
+    done.update(7.9);
+    CHECK(done.stop());
+    CHECK(done.state().reason == Reason::Finished && done.state().hits() == 4);
+}
+
+// With a timing offset the lift is judged on the same clock as the taps
+static void lift_withAnOffset_usesTheSameClockAsATap() {
+    constexpr int64_t second = 1'000'000'000, offset = 250'000'000;
+    const Song song = held();
+    SongClock clock;
+    clock.start(5 * second, 5 * second);
+    const int64_t releaseNs = 5 * second + offset + static_cast<int64_t>(1.201 * second);  // just in the last 0.3 s
+    Game game;
+    CHECK(game.reset(&song, {}, true));
+    CHECK(game.tap(0, 0, 0) == 0);
+    CHECK(!game.lift(0, clock.atWithOffset(releaseNs, offset)));
+    CHECK(game.state().reason == Reason::None);
+    // The offset counts: a release earlier by the offset is before the last 0.3 s
+    Game early;
+    CHECK(early.reset(&song, {}, true));
+    CHECK(early.tap(0, 0, 0) == 0);
+    CHECK(early.lift(0, clock.atWithOffset(releaseNs - offset, offset)));
+    CHECK(early.state().reason == Reason::LetGo);
+}
+
+static void tempo_risingSpeed_runsEvenlyInRealTime() {
+    const Tempo tempo(1.0, 1.15, 60);
+    CHECK(tempo.speedAt(0) == 1.0);
+    CHECK(tempo.speedAt(60) == 1.15 && tempo.speedAt(100) == 1.15);
+    CHECK(tempo.songAt(-2) == -2);
+    const double ramp = tempo.realAt(60);
+    CHECK(std::fabs(ramp - 2 * 60 / 2.15) < 1e-9);
+    for (double real = 0; real < ramp + 10; real += 0.5) {
+        CHECK(std::fabs(tempo.realAt(tempo.songAt(real)) - real) < 1e-9);
+        // The speed gains as much in each second
+        const double speed = (tempo.songAt(real + 1e-4) - tempo.songAt(real - 1e-4)) / 2e-4;
+        const double expected = real < ramp ? 1.0 + 0.15 * std::max(0.0, real) / ramp : 1.15;
+        CHECK(std::fabs(speed - expected) < 1e-4);
+    }
+    CHECK(Tempo(1.0, 1.15, 0).speedAt(5) == 1.0);
+}
+
+// While the speed rises, a note that plays by itself starts within 1 frame of its place, and a tap counts
+// within the same real time as at a steady speed
+static void speedUp_notesAndTaps_staySynchronous() {
+    const Piano piano = click();
+    constexpr int rate = 1000;
+    const Song song = parseSong("0 0.25 60 1\n10 0.25 60 3\n20 0.25 60 1\n30 0.25 60 3\n");
+    const Tempo tempo(0.8, 0.95, 30);
+    Mixer mixer;
+    mixer.prepare(&piano, rate);
+    mixer.startSong(&song, 100, tempo, SongMode::Automatic);
+    std::vector<float> out;
+    std::vector<float> block(96);
+    for (int64_t frame = 0; frame < 40 * rate; frame += 96) {
+        mixer.render(block.data(), 96, frame);
+        out.insert(out.end(), block.begin(), block.end());
+    }
+    std::vector<int64_t> heard;
+    for (size_t i = 0; i < out.size(); ++i) {
+        if (out[i] != 0) heard.push_back(static_cast<int64_t>(i));
+    }
+    CHECK(heard.size() == song.tiles.size());
+    for (size_t i = 0; i < heard.size() && i < song.tiles.size(); ++i) {
+        const auto place = 100 + std::llround(tempo.realAt(song.tiles[i].start) * rate);
+        CHECK(std::llabs(heard[i] - place) <= 1);
+    }
+
+    for (const double real : {-Game::kEarly - 0.001, -Game::kEarly + 0.001, Game::kLate - 0.001, Game::kLate + 0.001}) {
+        Game game;
+        CHECK(game.reset(&song, tempo));
+        CHECK(game.tap(0, 0) == 0);
+        const double at = tempo.songAt(tempo.realAt(10) + real);
+        CHECK((game.tap(2, at) == 1) == (real > -Game::kEarly && real < Game::kLate));
+    }
+}
+
+// A light over a colour, as the renderer blends it, and the step in relative luminance it makes
+static double lightStep(uint32_t under, double alpha) {
+    const auto luminance = [under](double share) {
+        const auto linear = [under, share](int shift) {
+            const double value = (share * (kLightRgb >> shift & 255) + (1 - share) * (under >> shift & 255)) / 255;
+            return value <= 0.04045 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0);
+    };
+    return luminance(alpha) - luminance(0);
+}
+
+// The lights of a tap and of a held tile stay under the step in brightness that counts as a flash, over the
+// red line and over the lightest and darkest of the field
+static void lights_overTheField_stayUnderAFlash() {
+    for (const uint32_t under : {0xA82844u, 0x6A1A2Cu, 0x252B29u, 0x090C0Bu}) {
+        CHECK(lightStep(under, kSparkAlpha) < 0.1);
+    }
+    for (const uint32_t under : {0x252B29u, 0x090C0Bu}) CHECK(lightStep(under, kBeamAlpha) < 0.1);
+    // Over a white tile the tap light darkens by more than 0.1. That is no flash: the darker side stays over 0.8
+    CHECK(1 + lightStep(0xFFFFFFu, kSparkAlpha) >= 0.8);
+}
+
 // The flash count (WCAG 2.3.1) over a song at a speed, as the test below counts it. A flash is two opposite changes
 // of relative luminance of at least 0.1, the darker under 0.8; the limit is 5.4 cm², here in dp of column
 // height. Every tap is exactly in time; with `fades` off a hit tile does not fade (less motion).
@@ -710,11 +910,12 @@ struct FlashResult {
     double most;  // the most flashes a second anywhere
 };
 
-static FlashResult flashes(const Song& song, int line, double speed, bool fades) {
+static FlashResult flashes(const Song& song, int line, double speed, bool fades, bool hold) {
     constexpr int FPS = 60;
     constexpr double PIXELS = 464, GAP = 12, FADE = 0.55;
     constexpr int TOP = 128, BOTTOM = 844, POINT = 12;
     constexpr double DARK = 0.01, WHITE = 0.9;
+    constexpr double GOLD = 0.6;  // a held tile, at its darkest
     constexpr int POINTS = (BOTTOM - TOP) / POINT + 1;  // range(TOP, BOTTOM, POINT) in Python
     struct Series {
         double extreme = DARK;
@@ -722,28 +923,43 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades)
         std::vector<int> changes;
     };
     Series series[4][POINTS];
+    double lit[POINTS];  // the background of a lit column at each point
+    for (int point = 0; point < POINTS; ++point) {
+        const auto y = static_cast<float>(TOP + point * POINT);
+        lit[point] = DARK + lightStep(0x141A18, beamAlpha(y / BOTTOM));
+    }
     const double end = song.tiles.back().start + 1;
     for (int frame = static_cast<int>(-0.75 / speed * FPS); frame < static_cast<int>(end / speed * FPS); ++frame) {
         const double now = frame / static_cast<double>(FPS) * speed;
         for (int column = 0; column < 4; ++column) {
-            // The tiles of this column near now, as (top, bottom, alpha), in song order
+            // The tiles of this column near now, as (top, bottom, share that shows, colour), in song order
             struct Span {
-                double top, bottom, alpha;
+                double top, bottom, share, white;
             };
             Span shown[32];
             int count = 0;
+            bool beam = false;  // the column of a held tile is lit
             for (const SongTile& tile : song.tiles) {
-                if (tile.column != column || !(-2 < tile.start - now && tile.start - now < 1.5)) continue;
+                const bool holds = hold && tile.isLong();
+                const double length = holds ? tile.full : tile.length;
+                if (tile.column != column || !(tile.start - now < 1.5 && tile.start + length - now > -2)) continue;
                 const double bottom = line - (tile.start - now) * PIXELS;
-                const double alpha = fades && now > tile.start ? std::max(0.0, 1 - (now - tile.start) / FADE) : 1.0;
-                if (count < 32) shown[count++] = {bottom - tile.length * PIXELS + GAP, bottom, alpha};
+                const double from = holds ? tile.start + length : tile.start;  // when it starts to fade
+                const double alpha = fades && now > from ? std::max(0.0, 1 - (now - from) / FADE) : 1.0;
+                const bool gold = holds && now >= tile.start;
+                if (gold && fades && now < from) beam = true;
+                if (count < 32) {
+                    const double share = std::pow(alpha, 2.2);
+                    shown[count++] = {bottom - length * PIXELS + GAP, bottom, share, gold ? GOLD : WHITE};
+                }
             }
             for (int point = 0; point < POINTS; ++point) {
                 const double y = TOP + point * POINT;
-                double light = DARK;
+                const double ground = beam ? lit[point] : DARK;
+                double light = ground;
                 for (int i = 0; i < count; ++i) {
                     if (shown[i].top <= y && y < shown[i].bottom) {
-                        light = DARK + (WHITE - DARK) * std::pow(shown[i].alpha, 2.2);
+                        light = ground + (shown[i].white - ground) * shown[i].share;
                     }
                 }
                 Series& s = series[column][point];
@@ -784,26 +1000,54 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades)
     return result;
 }
 
-// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed and with the
-// red line at each of its heights
-static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
-    const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+struct SongFlashes {
+    int worst;  // the most flashing height at any speed, line and setting
+    int over;   // the lowest speed that passes the limit, 0 for none
+};
+
+static SongFlashes songFlashes(const Song& song, double limit) {
     // The red line on a screen 844 dp high at each height from Lowest to High, as `LineHeight` in Settings.kt
     constexpr int kLines[] = {667, 625, 580, 540, 490};
-    for (const Expected& expected : kSongs) {
-        const Song song = loadSong(expected.name);
-        if (song.tiles.empty()) continue;
-        int worst = 0;
-        for (const int line : kLines) {
-            for (int percent = 60; percent <= 150; percent += 10) {
-                for (const bool fades : {true, false}) {
-                    const FlashResult result = flashes(song, line, percent / 100.0, fades);
-                    worst = std::max(worst, result.height);
-                    CHECK_SONG(result.height <= limit, expected.name);
+    bool anyLong = false;
+    for (const SongTile& tile : song.tiles) anyLong = anyLong || tile.isLong();
+    const int top = static_cast<int>(std::lround(song.top * 100));
+    SongFlashes all{0, 0};
+    for (const int line : kLines) {
+        // Each 5%: the rounds and Speed-up also play at speeds between the steps of 10
+        for (int percent = 60; percent <= top; percent += 5) {
+            for (const bool fades : {true, false}) {
+                for (const bool hold : {false, true}) {
+                    if (hold && !anyLong) continue;  // the same screen
+                    const FlashResult result = flashes(song, line, percent / 100.0, fades, hold);
+                    all.worst = std::max(all.worst, result.height);
+                    if (result.height > limit && (all.over == 0 || percent < all.over)) all.over = percent;
                 }
             }
         }
-        std::printf("%-24s most flashing height %d dp (limit %.0f)\n", expected.name, worst, limit);
+    }
+    return all;
+}
+
+// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed up to its top,
+// with the red line at each of its heights, with long notes held and not. One thread a song: it is most of the
+// time the tests take
+static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
+    const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+    std::vector<Song> songs;
+    for (const Expected& expected : kSongs) songs.push_back(loadSong(expected.name));
+    std::vector<std::future<SongFlashes>> results;
+    for (const Song& song : songs) {
+        if (!song.tiles.empty()) results.push_back(std::async(std::launch::async, songFlashes, std::cref(song), limit));
+    }
+    size_t next = 0;
+    for (size_t i = 0; i < songs.size(); ++i) {
+        if (songs[i].tiles.empty()) continue;
+        const SongFlashes result = results[next++].get();
+        const char* name = kSongs[i].name;
+        CHECK_SONG(result.over == 0, name);
+        std::printf("%-24s most flashing height %d dp (limit %.0f) up to %d%%\n", name, result.worst, limit,
+                    static_cast<int>(std::lround(songs[i].top * 100)));
+        if (result.over) std::printf("%-24s over the limit from %d%%\n", name, result.over);
     }
 }
 
@@ -940,6 +1184,13 @@ int main() {
     clock_withAnOffset_movesTilesAndTapsButNotTheSound();
     render_automatic_playsEveryNoteWithoutATap();
     flashes_everySong_atEverySpeed_staysUnderTheLimit();
+    parseSong_longNoteAndTopSpeed_areKept();
+    lift_atEverySpeed_countsFrom300msBeforeTheEnd();
+    update_heldTiles_countAndEndTheSong();
+    lift_withAnOffset_usesTheSameClockAsATap();
+    tempo_risingSpeed_runsEvenlyInRealTime();
+    speedUp_notesAndTaps_staySynchronous();
+    lights_overTheField_stayUnderAFlash();
     std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures);
     return failures ? 1 : 0;
 }

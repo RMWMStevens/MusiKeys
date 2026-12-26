@@ -1,5 +1,6 @@
 package dev.roelstevens.musikeys
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorFilter
@@ -14,6 +15,8 @@ import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import kotlin.math.min
 
 /** The black lacquer behind the menus. */
@@ -43,9 +46,29 @@ class StarsView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     var count = 0
         set(value) {
             field = value
+            popping?.cancel()
+            popAt = Float.MAX_VALUE
             contentDescription = resources.getString(R.string.stars_of_three, value)
             invalidate()
         }
+
+    private var popping: ValueAnimator? = null
+    private var popAt = Float.MAX_VALUE  // seconds since `pop`; far past when nothing pops
+
+    /** The gold stars come one after another. */
+    fun pop() {
+        val last = POP_FIRST + 2 * POP_NEXT + POP_TIME
+        popping?.cancel()
+        popping = ValueAnimator.ofFloat(0f, last).apply {
+            duration = (last * 1000).toLong()
+            interpolator = LinearInterpolator()
+            addUpdateListener {
+                popAt = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
 
     /** The width and height of one star: large on the end screen, smaller in the song list. */
     var size = 40 * resources.displayMetrics.density
@@ -60,7 +83,27 @@ class StarsView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     }
 
     override fun onDraw(canvas: Canvas) {
-        for (i in 0..2) Look.drawStar(canvas, i * (size + gap), 0f, size, i < count)
+        for (i in 0..2) {
+            val left = i * (size + gap)
+            // How far this star's pop is: below 0 it has not come yet, from 1 on it stands still
+            val time = (popAt - POP_FIRST - i * POP_NEXT) / POP_TIME
+            val on = i < count && time >= 0
+            val scale = when {
+                !on || time >= 1 -> 1f
+                time < .7f -> .5f + (1.12f - .5f) * time / .7f
+                else -> 1.12f - .12f * (time - .7f) / .3f
+            }
+            canvas.save()
+            canvas.scale(scale, scale, left + size / 2, size / 2)
+            Look.drawStar(canvas, left, 0f, size, on)
+            canvas.restore()
+        }
+    }
+
+    private companion object {
+        const val POP_FIRST = .4f  // seconds before the first star comes
+        const val POP_NEXT = .2f   // and between one star and the next
+        const val POP_TIME = .35f
     }
 }
 
@@ -69,9 +112,28 @@ class GrandPianoView @JvmOverloads constructor(context: Context, attrs: Attribut
     var percent = 0
         set(value) {
             field = value
+            filling?.cancel()
+            filled = value.toFloat()
             contentDescription = resources.getString(R.string.grand_piano, value)
             invalidate()
         }
+
+    private var filled = 0f  // how far the piano is drawn full, in percent
+    private var filling: ValueAnimator? = null
+
+    /** Fills the piano from empty to [percent]. */
+    fun fillUp() {
+        filling?.cancel()
+        filling = ValueAnimator.ofFloat(0f, percent.toFloat()).apply {
+            duration = 900
+            interpolator = DecelerateInterpolator()
+            addUpdateListener {
+                filled = it.animatedValue as Float
+                invalidate()
+            }
+            start()
+        }
+    }
 
     /** The bold letters of the marks. */
     var face: Typeface = Typeface.DEFAULT_BOLD
@@ -111,7 +173,7 @@ class GrandPianoView @JvmOverloads constructor(context: Context, attrs: Attribut
         canvas.save()
         canvas.clipPath(body)
         paint.color = 0xFF2F6B5C.toInt()
-        canvas.drawRect(0f, 420 - 396 * percent / 100f, 296f, 420f, paint)
+        canvas.drawRect(0f, 420 - 396 * filled / 100f, 296f, 420f, paint)
         paint.color = Look.BRASS
         paint.alpha = 128
         for (cord in 0 until 17) canvas.drawRect(33.5f + cord * 14.5f, 0f, 34.5f + cord * 14.5f, 420f, paint)

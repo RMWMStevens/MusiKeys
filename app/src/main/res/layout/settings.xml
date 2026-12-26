@@ -133,6 +133,154 @@
                 </dev.roelstevens.musikeys.ChoicesView>
             </LinearLayout>
 
+            <!-- Speed-up, laid out as Tap every note below -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card"
+                android:minHeight="64dp"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            tools:ignore="UselessParent">
+
+                            <TextView
+                                android:id="@+id/speed_up_label"
+                                tools:ignore="InefficientWeight"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/speed_up"
+                                android:textColor="@color/ink"
+                                android:textSize="20sp" />
+
+                            <ImageButton
+                                android:id="@+id/speed_up_about"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="4dp"
+                                android:background="@drawable/press"
+                                android:contentDescription="@string/about_speed_up"
+                                android:src="@drawable/icon_info" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <Switch
+                        android:id="@+id/speed_up"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/speed_up"
+                        android:minHeight="48dp"
+                        android:switchMinWidth="60dp"
+                        android:thumb="@drawable/switch_thumb"
+                        android:track="@drawable/switch_track" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/speed_up_about_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/speed_up_text"
+                    android:textColor="@color/quiet"
+                    android:textSize="17sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Hold long notes -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card"
+                android:minHeight="64dp"
+                android:orientation="vertical"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            tools:ignore="UselessParent">
+
+                            <TextView
+                                android:id="@+id/hold_label"
+                                tools:ignore="InefficientWeight"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:text="@string/hold_long_notes"
+                                android:textColor="@color/ink"
+                                android:textSize="20sp" />
+
+                            <ImageButton
+                                android:id="@+id/hold_about"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="4dp"
+                                android:background="@drawable/press"
+                                android:contentDescription="@string/about_hold_long_notes"
+                                android:src="@drawable/icon_info" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <Switch
+                        android:id="@+id/hold_notes"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/hold_long_notes"
+                        android:minHeight="48dp"
+                        android:switchMinWidth="60dp"
+                        android:thumb="@drawable/switch_thumb"
+                        android:track="@drawable/switch_track" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/hold_about_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/hold_long_notes_text"
+                    android:textColor="@color/quiet"
+                    android:textSize="17sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
             <!-- Tap every note -->
             <LinearLayout
                 android:layout_width="match_parent"

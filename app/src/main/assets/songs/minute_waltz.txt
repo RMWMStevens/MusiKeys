@@ -1,6 +1,7 @@
 # Minute Waltz, Frédéric Chopin. From Mutopia 483 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.4286 68 2
 0.4286 0.2143 67 1
 0.6429 0.2143 68 L

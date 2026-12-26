@@ -44,6 +44,14 @@
     <string name="song_speed">Song speed</string>
     <string name="about_song_speed">About song speed</string>
     <string name="song_speed_text">A speed picked at the end of a song counts for that song only, and stays. Stars count at any speed.</string>
+    <string name="speed_up">Speed-up</string>
+    <string name="about_speed_up">About speed-up</string>
+    <string name="speed_up_text">The song gets faster while you play.</string>
+    <!-- On the screen before a song -->
+    <string name="speed_up_is_on">Speed-up is on</string>
+    <string name="hold_long_notes">Hold long notes</string>
+    <string name="about_hold_long_notes">About holding long notes</string>
+    <string name="hold_long_notes_text">Keep your finger on a tile with a line until it ends. Off: one tap is enough.</string>
     <!-- At the end of a song, after a speed is picked there -->
     <string name="speed_this_song">%1$s for this song only</string>
     <!-- On the screen before a song, when the speed is not Normal -->
@@ -79,7 +87,7 @@
     <string name="bluetooth_mode_text">Only used while your sound goes to Bluetooth, which comes late. After your first tap the song plays by itself, and the game checks your other taps.</string>
     <string name="less_motion">Less motion</string>
     <string name="about_less_motion">About less motion</string>
-    <string name="less_motion_text">No glow, and tiles do not fade after a tap.</string>
+    <string name="less_motion_text">No glow, no fading and no other animations.</string>
     <string name="music_licences">Music and licences</string>
     <string name="licences_text">Music: Ludwig van Beethoven, Christian Petzold, Johann Sebastian Bach, Erik Satie, Scott Joplin, Edvard Grieg, Wolfgang Amadeus Mozart, Claude Debussy, Johannes Brahms, Johann Pachelbel, Robert Schumann, Frédéric Chopin, Friedrich Burgmüller, typeset for the Mutopia Project. Canon in D: score by Michael Fischer v. Mollard, changed, CC BY 4.0 (creativecommons.org/licenses/by/4.0). Piano: Upright Piano KW by the FreePats project, CC0. Letters: Marcellus by Brian J. Bonislawsky (Astigmatic), Alegreya Sans by the Alegreya Sans Project Authors, OFL 1.1. Code: Oboe by Google, Frame Pacing by Google and the Android Open Source Project, Kotlin by JetBrains, Apache 2.0; libc++ by the LLVM Project, Apache 2.0 with LLVM exception; dr_flac by David Reid, public domain. Licence texts and every source: github.com/RMWMStevens/MusiKeys</string>
 
@@ -97,6 +105,17 @@
     <string name="too_late">Too late</string>
     <string name="wrong_column">Wrong column</string>
     <string name="stopped">Stopped</string>
+    <!-- Also the title of the end screen -->
+    <string name="let_go">Let go too early</string>
+
+    <!-- After a whole song, over the field -->
+    <string name="great_job">Great job!</string>
+    <string name="press_faster">Press anywhere to continue, but faster!</string>
+    <string name="press_on">Press anywhere to continue</string>
+    <string name="quit">Quit</string>
+    <!-- The title of the top bar and a line of the end screen, from round 2 on -->
+    <string name="round_title">Round %1$d</string>
+    <string name="best_round">Best round %1$d</string>
 
     <!-- On the end screen -->
     <string name="end_missed">Missed a tile</string>

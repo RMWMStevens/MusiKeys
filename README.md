@@ -19,6 +19,9 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - The song starts when you tap the first tile, which waits on the red line. Until then no tap or wait can end it.
 - Tap when a tile touches the red line, anywhere in its column. A tap counts from 200 ms before the tile is due to 120 ms after it.
 - A tile with a chord plays all its notes with one tap.
+- "Hold long notes" (on at first): a note of 1 second or longer has a line along its tile. Keep your finger on it until it ends; the last 0.3 seconds are free. Letting go earlier ends the song. Off, one tap is enough.
+- After a whole song, "Great job!" offers the same song again, faster: a press anywhere starts the next round, faster than the last by 15% of Normal speed, up to the song's top speed (1.5 to 2 times Normal, so no song flashes too fast). The game keeps your best round of each song.
+- "Speed-up" in the settings (off at first) makes the song get faster while you play, by 15% of Normal speed at its end.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
 - "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions after the first note. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
@@ -27,7 +30,7 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves after your first tap, and your other taps only judge.
-- Less motion takes away the glow and the fading of the tiles during a song.
+- Less motion takes away the glow, the fading and every other animation.
 
 ## Build
 
