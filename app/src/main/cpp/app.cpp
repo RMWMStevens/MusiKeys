@@ -418,7 +418,7 @@ private:
     static constexpr double kTimingLead = -0.75;
 
     std::mutex loading;
-    std::atomic<bool> timingStarts{false};  // the Timing screen's notes start in the next frame
+    std::atomic<bool> timingStarts{false};  // the Timing screen's notes, or the silent tiles, start in the next frame
     std::atomic<bool> silent{false};        // the falling tiles without sound, for the red line's screen
     int64_t silentStart = 0;                // when they started, on the draw thread
     std::atomic<bool> running{false};       // the first tap was taken, and the song's clock runs

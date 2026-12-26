@@ -105,7 +105,7 @@
                     android:textSize="17sp"
                     android:visibility="gone" />
 
-                <dev.roelstevens.musikeys.Choices
+                <dev.roelstevens.musikeys.ChoicesView
                     android:id="@+id/speed_choices"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -130,7 +130,7 @@
                         android:id="@+id/speed_fast"
                         style="@style/Choice"
                         android:text="@string/speed_fast" />
-                </dev.roelstevens.musikeys.Choices>
+                </dev.roelstevens.musikeys.ChoicesView>
             </LinearLayout>
 
             <!-- Tap every note -->

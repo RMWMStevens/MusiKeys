@@ -31,7 +31,7 @@
         <item name="android:textSize">28sp</item>
     </style>
 
-    <!-- One of a few choices in a row, for `Choices` -->
+    <!-- One of a few choices in a row, for `ChoicesView` -->
     <style name="Choice" parent="android:Widget.Material.CompoundButton.RadioButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>

@@ -387,7 +387,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         lineScreen = findViewById(R.id.line)
         dressLine()
         findViewById<View>(R.id.line_back).setOnClickListener { show(Screen.Settings) }
-        findViewById<Choices>(R.id.line_choices).onPress { index ->
+        findViewById<ChoicesView>(R.id.line_choices).onPress { index ->
             settings.lineHeight = LineHeight.entries[index]
             showLine()
         }
@@ -413,7 +413,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         lineRow.accessibilityDelegate = asButton
         lineRow.setOnClickListener { openLine() }
 
-        findViewById<Choices>(R.id.speed_choices).onPress { settings.speed = SongSpeed.entries[it] }
+        findViewById<ChoicesView>(R.id.speed_choices).onPress { settings.speed = SongSpeed.entries[it] }
         setUpAbout(R.id.speed_about, R.id.speed_about_text)
 
         val everyNote = findViewById<Switch>(R.id.every_note)
@@ -462,7 +462,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Fills the Settings screen with the stored values; called when it opens. */
     private fun refreshSettings() {
-        findViewById<Choices>(R.id.speed_choices).mark(settings.speed.ordinal)
+        findViewById<ChoicesView>(R.id.speed_choices).mark(settings.speed.ordinal)
         val height = getString(settings.lineHeight.word)
         findViewById<TextView>(R.id.line_value).text = height
         findViewById<View>(R.id.line_row).contentDescription = getString(R.string.line_row, height)
@@ -487,7 +487,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Opens the red line height screen. It asks for no sound, so other music plays on. */
     private fun openLine() {
         ensureLine()
-        findViewById<Choices>(R.id.line_choices).mark(settings.lineHeight.ordinal)
+        findViewById<ChoicesView>(R.id.line_choices).mark(settings.lineHeight.ordinal)
         Native.startFalling()
         show(Screen.Line)
     }

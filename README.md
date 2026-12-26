@@ -23,7 +23,7 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
 - "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions after the first note. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
 - The song speed in the settings (Slow, Normal or Fast) moves the tiles and the judging with the music. At Fast the sound is a little quieter, so the limiter stays clean when many notes ring at once.
-- The red line height in the settings (Low, Medium or High) puts the line where your thumbs are comfortable. A higher line shows each tile a little shorter before you tap it. Its screen shows the tiles falling without sound, so your own music plays on.
+- The red line height in the settings (Low, Medium or High) puts the line where your thumbs are comfortable. With a higher line you see each tile for a little less time before you tap it. Its screen shows the tiles falling without sound, so your own music plays on.
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves after your first tap, and your other taps only judge.

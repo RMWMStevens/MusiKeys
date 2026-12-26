@@ -91,9 +91,12 @@ class SettingsTest {
         val store = store()
         assertEquals(LineHeight.Medium, settings(store).lineHeight)
         assertFalse("line_height" in store)
-        settings(store).lineHeight = LineHeight.Low
-        assertEquals(LineHeight.Low.ordinal, store["line_height"])
-        assertEquals(LineHeight.Low, settings(store).lineHeight)
+        // The numbers themselves: a new order would change what players chose
+        listOf(LineHeight.Low, LineHeight.Medium, LineHeight.High).forEachIndexed { stored, height ->
+            settings(store).lineHeight = height
+            assertEquals(stored, store["line_height"])
+            assertEquals(height, settings(store).lineHeight)
+        }
     }
 
     @Test

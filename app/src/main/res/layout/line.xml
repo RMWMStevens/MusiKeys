@@ -43,7 +43,7 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <dev.roelstevens.musikeys.Choices
+    <dev.roelstevens.musikeys.ChoicesView
         android:id="@+id/line_choices"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -71,5 +71,5 @@
             android:id="@+id/line_high"
             style="@style/Choice"
             android:text="@string/line_high" />
-    </dev.roelstevens.musikeys.Choices>
+    </dev.roelstevens.musikeys.ChoicesView>
 </LinearLayout>

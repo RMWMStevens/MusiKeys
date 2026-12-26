@@ -9,7 +9,7 @@ import android.widget.RadioGroup
  * A row of choices of which one is filled. They stand under each other when a word does not fit side by side,
  * as with large text. TalkBack reads them as one group.
  */
-class Choices(context: Context, attributes: AttributeSet) : RadioGroup(context, attributes) {
+class ChoicesView(context: Context, attributes: AttributeSet) : RadioGroup(context, attributes) {
     private val buttons get() = (0 until childCount).map { getChildAt(it) as RadioButton }
 
     /** Fills the choice at [index], as without a press. */

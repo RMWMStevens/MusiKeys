@@ -18,7 +18,8 @@ enum class SongSpeed(val percent: Int, val word: Int) {
 
 /**
  * The heights of the red line: [share] is how far its top stands above the bottom of the screen, as a part of
- * the screen's height. Low is where it stood before there was a choice.
+ * the screen's height. Low is where it stood before there was a choice. Stored by place: keep the order, and
+ * add a new one at the end.
  */
 enum class LineHeight(val share: Float, val word: Int) {
     Low(264f / 844f, R.string.line_low),
@@ -26,7 +27,7 @@ enum class LineHeight(val share: Float, val word: Int) {
     High(.42f, R.string.line_high),
 }
 
-/** The settings,kept by [read] and [write] between starts and updates. */
+/** The settings, kept by [read] and [write] between starts and updates. */
 class Settings(
     private val read: (key: String, default: Boolean) -> Boolean,
     private val write: (key: String, value: Boolean) -> Unit,
