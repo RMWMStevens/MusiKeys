@@ -1147,6 +1147,10 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
         lit[point] = DARK + lightStep(0x141A18, beamAlpha(y / BOTTOM));
     }
     const double end = song.tiles.back().start + 1;
+    // Each column's tiles in song order, and the first that may still show: looking at all of them is slow
+    std::vector<const SongTile*> inColumn[4];
+    for (const SongTile& tile : song.tiles) inColumn[tile.column].push_back(&tile);
+    size_t first[4] = {};
     for (int frame = static_cast<int>(-0.75 / speed * FPS); frame < static_cast<int>(end / speed * FPS); ++frame) {
         const double now = frame / static_cast<double>(FPS) * speed;
         for (int column = 0; column < 4; ++column) {
@@ -1157,10 +1161,16 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
             Span shown[32];
             int count = 0;
             bool beam = false;  // the column of a held tile is lit
-            for (const SongTile& tile : song.tiles) {
+            const std::vector<const SongTile*>& tiles = inColumn[column];
+            size_t& old = first[column];
+            while (old < tiles.size() && tiles[old]->start + std::max(tiles[old]->full, tiles[old]->length) <= now - 2) {
+                ++old;
+            }
+            for (size_t i = old; i < tiles.size() && tiles[i]->start - now < 1.5; ++i) {
+                const SongTile& tile = *tiles[i];
                 const bool holds = hold && tile.isLong();
                 const double length = holds ? tile.full : tile.length;
-                if (tile.column != column || !(tile.start - now < 1.5 && tile.start + length - now > -2)) continue;
+                if (!(tile.start + length - now > -2)) continue;
                 const double bottom = line - (tile.start - now) * PIXELS;
                 const double from = holds ? tile.start + length : tile.start;  // when it starts to fade
                 const double alpha = fades && now > from ? std::max(0.0, 1 - (now - from) / FADE) : 1.0;
@@ -1171,15 +1181,18 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
                     shown[count++] = {bottom - length * PIXELS + GAP, bottom, share, gold ? GOLD : WHITE};
                 }
             }
-            for (int point = 0; point < POINTS; ++point) {
-                const double y = TOP + point * POINT;
-                const double ground = beam ? lit[point] : DARK;
-                double light = ground;
-                for (int i = 0; i < count; ++i) {
-                    if (shown[i].top <= y && y < shown[i].bottom) {
-                        light = ground + (shown[i].white - ground) * shown[i].share;
-                    }
+            // Tile by tile, a later one over an earlier one: only the points it covers
+            double lights[POINTS];
+            for (int point = 0; point < POINTS; ++point) lights[point] = beam ? lit[point] : DARK;
+            for (int i = 0; i < count; ++i) {
+                const auto from = static_cast<int>(std::max(0.0, std::ceil((shown[i].top - TOP) / POINT)));
+                for (int point = from; point < POINTS && TOP + point * POINT < shown[i].bottom; ++point) {
+                    const double ground = beam ? lit[point] : DARK;
+                    lights[point] = ground + (shown[i].white - ground) * shown[i].share;
                 }
+            }
+            for (int point = 0; point < POINTS; ++point) {
+                const double light = lights[point];
                 Series& s = series[column][point];
                 const double difference = light - s.extreme;
                 if ((std::fabs(difference) >= 0.1 && (light > s.extreme) != (s.way > 0)) ||
