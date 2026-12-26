@@ -19,20 +19,28 @@ the chord of the left hand from that point on. Bars end with `|`. Every bar hold
 the first and the last (a pickup and what is left of it). A tune whose bars differ in length is written as one
 long bar, with the whole length as its meter (`59/4`): the bar check is then off.
 
+A piece whose accompaniment matters writes it out: after another `---` comes a voice of every note that is not
+tapped, in bars as above and of the same length. Voices that overlap (a held bass under moving notes) each get
+their own `---` part. The style `written` plays them and takes no semitones. A voice note
+with the place and pitch of a tune note does not sound twice: the tune note takes the longer of the two lengths,
+which holds it past the next note of the tune. A length may be a fraction (`1/3` for a triplet eighth).
+
 Only a note on a 16th gets a tile. So some tunes write 0.76 and 0.24 (or 1.51 and 0.49) for 0.75 and 0.25: the
 short note sounds, but it gets no tile and cannot take the tile of the note after it. Keep those lengths.
 
 The left hand's styles: `block` (the chord held), `oompah` (low note, chord, second bass note, chord on the
 quarter notes), `waltz` (low note, chord, chord), `lilt` (for 6/8: low note, chord, on each half of the bar),
-`broken` (eighth notes over the chord), `none`. The semitones of `play` move the tune only, not the chords.
+`broken` (eighth notes over the chord), `written` (the voices), `none`. The semitones of `play` move the tune only, not
+the chords.
 """
 import re
+from fractions import Fraction
 from pathlib import Path
 
 LETTERS = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 QUALITIES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11),
              "dim": (0, 3, 6), "dim7": (0, 3, 6, 9), "aug": (0, 4, 8), "sus4": (0, 5, 7), "6": (0, 4, 7, 9)}
-STYLES = ("block", "oompah", "waltz", "lilt", "broken", "none")
+STYLES = ("block", "oompah", "waltz", "lilt", "broken", "written", "none")
 NOTE = re.compile(r"([a-g])([#b]?)(\d)$")
 CHORD = re.compile(r"([A-G])([#b]?)([^/]*)(?:/([A-G][#b]?))?$")
 
@@ -74,7 +82,7 @@ def read_body(body, bar_length):
                 chords.append((place, chord(token.strip("[]"))))
                 continue
             names, _, length = token.partition(":")
-            length = float(length) if length else 1.0
+            length = float(Fraction(length)) if length else 1.0
             if names != "r":
                 notes += [(place, length, pitch(name)) for name in names.split("+")]
             place += length
@@ -158,10 +166,22 @@ def read_tune(path):
     header = dict(line.split(": ", 1) for line in head.splitlines() if ": " in line)
     upper, lower = header["meter"].split("/")
     bar_length = int(upper) * 4 / int(lower)
+    body, *voices = body.split("\n---\n")
+    own = []
     try:
         notes, chords, starts, pickup, end = read_body(body, bar_length)
+        for number, voice in enumerate(voices, start=1):
+            voice_notes, *_, voice_end = read_body(voice, bar_length)
+            if abs(voice_end - end) > 1e-3:
+                raise ValueError(f"Voice {number} ends at {voice_end:g}, the tune at {end:g}")
+            own += voice_notes
     except ValueError as error:
         raise ValueError(f"{path}: {error}") from None
+    for i, (place, length, note) in enumerate(notes):
+        same = [other for other in own if abs(other[0] - place) < 1e-3 and other[2] == note]
+        if same:
+            notes[i] = (place, max(length, *(other[1] for other in same)), note)
+            own = [other for other in own if other not in same]
     # The next time through starts on a whole bar
     whole = bar_length * -(-(end - 1e-3) // bar_length)
     right, left, base = [], [], 0.0
@@ -171,11 +191,15 @@ def read_tune(path):
         style, shift = re.match(r"\s*([a-z]+)\s*([+-]\d+)?\s*$", entry).groups()
         if style not in STYLES:
             raise ValueError(f"{path}: '{style}' is no left-hand style")
+        if (style == "written") != bool(voices):
+            raise ValueError(f"{path}: voices and the style 'written' go together")
+        if style == "written" and shift:
+            raise ValueError(f"{path}: 'written' takes no semitones: the voices would not move with the tune")
         right += [(base + place, length, note + int(shift or 0)) for place, length, note in notes]
         header["beats"] |= {round(base + place, 3) for place, _, _ in notes
                             if abs((place - pickup) / beat - round((place - pickup) / beat)) < 1e-3}
-        left += [(base + place, length, note)
-                 for place, length, note in left_hand(style, chords, starts, pickup, end, bar_length)]
+        under = own if style == "written" else left_hand(style, chords, starts, pickup, end, bar_length)
+        left += [(base + place, length, note) for place, length, note in under]
         base += whole
     header["end"] = base
     return header, sorted(right), sorted(left)

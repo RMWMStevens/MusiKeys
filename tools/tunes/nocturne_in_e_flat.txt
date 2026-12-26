@@ -1,0 +1,38 @@
+title: Nocturne in E-flat
+by: Chopin
+print: https://archive.org/details/libraryofmusical00unse
+speed: 60
+meter: 12/8
+play: written
+pedal: on
+top: 170
+---
+bb4:.5 |
+g5:2 f5:.5 g5:.5 f5:1.5 eb5 bb4:.5 |
+g5 c5:.5 c6 g5:.5 bb5:1.5 ab5 g5:.5 |
+f5:1.5 g5 d5:.5 eb5:1.5 c5:1.5 |
+bb4:.5 d6:.5 c6:.5 bb5:.25 ab5:.25 g5:.25 ab5:.25 c5:.25 d5:.25 eb5:1.5 r bb4:.5 |
+g5:1.5 f5:.25 g5:.25 f5:.25 e5:.25 f5:.25 g5:.25 f5:.5 eb5:1.25 f5:.25 eb5:.25 d5:.25 eb5:.25 f5:.25 |
+g5:.25 b4:.25 c5:.25 db5:.25 c5:.25 f5:.25 e5:.25 ab5:.25 g5:.25 db6:.25 c6:.25 g5:.25 bb5:1.5 ab5 g5:.5 |
+f5:1.5 g5:.5 g5:.5 d5:.5 eb5:1.5 c5:1.5 |
+bb4:.5 d6:.5 c6:.5 bb5:.25 ab5:.25 g5:.25 ab5:.25 c5:.25 d5:.25 eb5:3 |
+---
+r:.5 |
+eb2:1.5 eb3:1.5 eb2:1.5 d2:1.5 |
+c2:1.5 c3:1.5 f2:1.5 f2:1.5 |
+bb2:1.5 b2:1.5 c3:1.5 a2:1.5 |
+bb2:1.5 bb1:1.5 eb2:1.5 eb3:1.5 |
+eb3:1.5 eb3:1.5 eb3:1.5 d3:1.5 |
+c3:1.5 c3:1.5 f2:1.5 f2:1.5 |
+bb2:1.5 b2:1.5 c3:1.5 a2:1.5 |
+bb2:1.5 bb1:1.5 eb2:1.5 eb3:1.5 |
+---
+r:.5 |
+r:.5 g3+eb4:.5 bb3+eb4+g4:.5 r:.5 ab3+d4:.5 b3+d4+ab4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 |
+r:.5 g3+e4:.5 bb3+e4+g4:.5 r:.5 g3+e4:.5 c4+e4+bb4:.5 r:.5 f3+db4:.5 bb3+db4+e4:.5 r:.5 f3+c4:.5 ab3+c4+f4:.5 |
+r:.5 f3+d4:.5 bb3+d4+ab4:.5 r:.5 g3+f4:.5 d4+f4+g4:.5 r:.5 g3+eb4:.5 c4+eb4+g4:.5 r:.5 gb3+eb4:.5 c4+eb4+gb4:.5 |
+r:.5 f3+eb4:.5 bb3+eb4+ab4:.5 r:.5 f3+d4:.5 bb3+ab4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 |
+r:.5 g3+eb4:.5 bb3+eb4+g4:.5 r:.5 ab3+d4:.5 b3+d4+ab4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 |
+r:.5 g3+e4:.5 bb3+e4+g4:.5 r:.5 g3+e4:.5 c4+e4+bb4:.5 r:.5 f3+db4:.5 bb3+db4+e4:.5 r:.5 f3+c4:.5 ab3+c4+f4:.5 |
+r:.5 f3+d4:.5 bb3+d4+ab4:.5 r:.5 g3+f4:.5 d4+f4+g4:.5 r:.5 g3+eb4:.5 c4+eb4+g4:.5 r:.5 gb3+eb4:.5 c4+eb4+gb4:.5 |
+r:.5 f3+eb4:.5 bb3+eb4+ab4:.5 r:.5 f3+d4:.5 bb3+ab4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 r:.5 g3+eb4:.5 bb3+eb4+g4:.5 |

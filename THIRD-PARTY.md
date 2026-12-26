@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-`tools/midi_to_song.py` makes each file. The songs whose source is a Mutopia piece come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`tools/midi_to_song.py` makes each file. The songs whose source is a Mutopia piece come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. Where a tune file writes out the accompaniment too, both hands are typed from that print. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
@@ -77,6 +77,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/frere_jacques.txt` | Frère Jacques | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques) |
 | `songs/funeral_march.txt` | Funeral March | Frédéric Chopin | Public domain | [print](https://archive.org/details/b10004877) |
 | `songs/funiculi_funicula.txt` | Funiculì, funiculà | Luigi Denza | Public domain | [print](https://it.wikipedia.org/wiki/Funicul%C3%AC_funicul%C3%A0) |
+| `songs/gnossienne_1.txt` | Gnossienne No. 1, the opening up to "Questionnez" | Erik Satie | Public domain | [print](https://commons.wikimedia.org/wiki/File:Trois_Gnossiennes,_pour_piano_-_btv1b20000137m_%284_of_8%29.jpg) |
 | `songs/go_down_moses.txt` | Go Down, Moses | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/Go_down_Moses) |
 | `songs/good_king_wenceslas.txt` | Good King Wenceslas | Traditional | Public domain | [print](https://www.mutopiaproject.org/ftp/Anonymous/GoodKingWenceslas/GoodKingWenceslas.ly) |
 | `songs/greensleeves.txt` | Greensleeves | Traditional | Public domain | [print](https://openhymnal.org/Abc/What_Child_Is_This-Greensleeves.abc) |
@@ -85,6 +86,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/hallelujah_chorus.txt` | Hallelujah Chorus | George Frideric Handel | Public domain | [print](https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-lys.zip) |
 | `songs/handel_sarabande.txt` | Sarabande | George Frideric Handel | Public domain | [print](https://archive.org/details/imslp-con-variazioni-thme-de-hndel-halvorsen-johan) |
 | `songs/happy_birthday_to_you.txt` | Happy Birthday to You | Mildred and Patty Hill | Public domain | [print](https://en.wikipedia.org/wiki/Happy_Birthday_to_You) |
+| `songs/happy_farmer.txt` | The Happy Farmer (Op. 68 No. 10), played twice | Robert Schumann | Public domain | [print](https://archive.org/details/jugendalbumalbu00vogrgoog) |
 | `songs/hark_the_herald_angels_sing.txt` | Hark! The Herald Angels Sing | Felix Mendelssohn | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
 | `songs/hava_nagila.txt` | Hava Nagila | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Hava_Nagila) |
 | `songs/here_we_go_round_the_mulberry_bush.txt` | Here We Go Round the Mulberry Bush | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Here_We_Go_Round_the_Mulberry_Bush) |
@@ -123,6 +125,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/minuet_in_g_minor.txt` | Minuet in G minor | Christian Petzold; typeset for the Mutopia Project | Public domain | [Mutopia piece 76](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76), [print](https://archive.org/details/31761108662891) |
 | `songs/mo_li_hua.txt` | Jasmine Flower (Mo Li Hua) | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Mo_Li_Hua) |
 | `songs/moment_musical_no_3.txt` | Moment musical No. 3 (Op. 94), bars 1-34 | Franz Schubert; typeset for the Mutopia Project | Public domain | [Mutopia piece 1023](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023), [print](https://archive.org/details/momentsmusicauxf00schu) |
+| `songs/moonlight_sonata.txt` | Moonlight Sonata, first movement (Op. 27 No. 2), bars 1-15 | Ludwig van Beethoven | Public domain | [print](https://archive.org/details/beethovensonatas0000vari_t9w7/page/n263) |
 | `songs/morning_has_broken.txt` | Morning Has Broken | Traditional | Public domain | [print](https://archive.org/details/songshymnsofgael00macb/page/n79) |
 | `songs/morning_mood.txt` | Morning Mood | Edvard Grieg | Public domain | [print](https://archive.org/details/PeerGyntSuiteNo.1Op.46morningMood) |
 | `songs/musette_in_d.txt` | Musette in D (BWV Anh. 126), from the Notebook for Anna Magdalena Bach | Anonymous; typeset for the Mutopia Project | Public domain | [Mutopia piece 79](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79), [print](https://archive.org/details/31761108662891) |
@@ -130,6 +133,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/nearer_my_god_to_thee.txt` | Nearer, My God, to Thee | Lowell Mason | Public domain | [print](https://openhymnal.org/Abc/Nearer_My_God_To_Thee-Bethany.abc) |
 | `songs/new_world_largo.txt` | New World Symphony, Largo | Antonín Dvořák | Public domain | [print](https://fr.wikipedia.org/wiki/Symphonie_no_9_de_Dvo%C5%99%C3%A1k) |
 | `songs/nobody_knows_the_trouble_ive_seen.txt` | Nobody Knows the Trouble I've Seen | Traditional | Public domain | [print](https://archive.org/details/cu31924022282713/page/n148) |
+| `songs/nocturne_in_e_flat.txt` | Nocturne in E-flat (Op. 9 No. 2), bars 1-8 | Frédéric Chopin | Public domain | [print](https://archive.org/details/libraryofmusical00unse) |
 | `songs/nu_zijt_wellekome.txt` | Nu zijt wellekome | Traditional | Public domain | [print](https://nl.wikipedia.org/wiki/Nu_zijt_wellekome) |
 | `songs/o_christmas_tree.txt` | O Christmas Tree | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/O_Tannenbaum) |
 | `songs/o_come_all_ye_faithful.txt` | O Come, All Ye Faithful | John Francis Wade | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
@@ -166,6 +170,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/sing_a_song_of_sixpence.txt` | Sing a Song of Sixpence | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/sixpence.xml) |
 | `songs/skip_to_my_lou.txt` | Skip to My Lou | Traditional | Public domain | [print](https://archive.org/details/playpartyinindia00wolfiala/page/n95) |
 | `songs/sobre_las_olas.txt` | Over the Waves | Juventino Rosas | Public domain | [print](https://archive.org/details/over-the-waves-waltz-juventino-rosas-arr-havelock-mason) |
+| `songs/sonata_in_c_k545.txt` | Piano Sonata in C (K. 545), first movement, bars 1-28 | Wolfgang Amadeus Mozart | Public domain | [print](https://archive.org/details/imslp-sonata-no16-in-c-major-k545-mozart-wolfgang-amadeus) |
 | `songs/sonatina_in_c.txt` | Sonatina Op. 36 No. 1 | Muzio Clementi; typeset for the Mutopia Project | Public domain | [Mutopia piece 804](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=804), [print](https://archive.org/details/sonatinaalbumfor51kohl) |
 | `songs/spring.txt` | Spring, The Four Seasons | Antonio Vivaldi | Public domain | [print](https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-lys.zip) |
 | `songs/sugar_plum_fairy.txt` `songs/trepak.txt` `songs/waltz_of_the_flowers.txt` | Dance of the Sugar Plum Fairy; Trepak; Waltz of the Flowers | Pyotr Ilyich Tchaikovsky | Public domain | [print](https://archive.org/details/nutcrackersuiteo00tcha) |
@@ -200,6 +205,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/when_johnny_comes_marching_home.txt` | When Johnny Comes Marching Home | Patrick Gilmore | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n503) |
 | `songs/when_the_saints_go_marching_in.txt` | When the Saints Go Marching In | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/When_the_Saints_Go_Marching_In) |
 | `songs/while_shepherds_watched_their_flocks.txt` | While Shepherds Watched Their Flocks | George Frideric Handel | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
+| `songs/wild_horseman.txt` | The Wild Horseman (Op. 68 No. 8), with the printed repeat, and bars 9-24 played twice too | Robert Schumann | Public domain | [print](https://archive.org/details/b26976821) |
 | `songs/wilhelmus.txt` | Wilhelmus | Traditional | Public domain | [print](https://nl.wikipedia.org/wiki/Wilhelmus) |
 | `songs/william_tell.txt` | William Tell finale | Gioachino Rossini | Public domain | [print](https://archive.org/details/guillaumetellouv00ross) |
 | `songs/yankee_doodle.txt` | Yankee Doodle | Traditional | Public domain | [print](https://ja.wikipedia.org/wiki/%E3%83%A4%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%89%E3%82%A5%E3%83%BC%E3%83%89%E3%82%A5%E3%83%AB) |

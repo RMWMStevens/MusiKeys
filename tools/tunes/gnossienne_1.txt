@@ -1,0 +1,88 @@
+title: Gnossienne No. 1
+by: Satie
+print: https://commons.wikimedia.org/wiki/File:Trois_Gnossiennes,_pour_piano_-_btv1b20000137m_(4_of_8).jpg
+speed: 76
+meter: 4/4
+play: written
+pedal: on
+---
+f2 c5:0.5 eb5:0.5 d5 c5:0.875 c5:0.125 |
+b4:1.875 c5:0.125 b4:2 |
+f2 c5:0.5 eb5:0.5 d5 c5:0.875 e5:0.125 |
+f5:1.875 e5:0.125 f5:2 |
+f2 c5:0.5 eb5:0.5 d5 c5:0.875 c5:0.125 |
+b4:1.875 ab4:0.125 g4:1.875 f4:0.125 |
+g4:0.875 f4:0.125 g4:2.5 r:0.375 ab4:0.125 |
+g4:0.875 g4:0.125 f4:3 |
+f2 ab3+c4+f4:2 ab3+c4+f4 |
+f2 c5:0.5 eb5:0.5 d5 c5:0.875 c5:0.125 |
+b4:1.875 c5:0.125 b4:2 |
+f2 c5:0.5 eb5:0.5 d5 c5:0.875 e5:0.125 |
+f5:1.875 e5:0.125 f5:2 |
+f2 c5:0.5 eb5:0.5 d5 c5:0.875 c5:0.125 |
+b4:1.875 ab4:0.125 g4:1.875 f4:0.125 |
+g4:0.875 f4:0.125 g4:2.5 r:0.375 ab4:0.125 |
+g4:0.875 g4:0.125 f4:3 |
+f2 ab3+c4+f4:2 ab3+c4+f4:0.875 ab4:0.125 |
+bb4:1.875 ab4:0.125 g4:1.875 ab4:0.125 |
+bb4:1.875 ab4:0.125 g4:1.875 ab4:0.125 |
+g4:0.875 g4:0.125 f4:3 |
+f2 ab3+c4+f4:2 ab3+c4+f4:0.875 ab4:0.125 |
+bb4:1.875 ab4:0.125 g4:1.875 ab4:0.125 |
+bb4:1.875 ab4:0.125 g4:1.875 ab4:0.125 |
+g4:0.875 g4:0.125 f4:3 |
+f2 ab3+c4+f4:2 ab3+c4+f4 |
+---
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+c3:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+f2:4 |
+c3:4 |
+f2:4 |
+f2:4 |
+bb1:4 |
+bb1:4 |
+f2:4 |
+f2:4 |
+bb1:4 |
+bb1:4 |
+f2:4 |
+f2:4 |
+---
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r eb3+g3+c4:2 eb3+g3+c4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r eb3+g3+c4:2 eb3+g3+c4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r f3+bb3+db4:2 f3+bb3+db4 |
+r f3+bb3+db4:2 f3+bb3+db4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r f3+bb3+db4:2 f3+bb3+db4 |
+r f3+bb3+db4:2 f3+bb3+db4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
+r ab3+c4+f4:2 ab3+c4+f4 |
