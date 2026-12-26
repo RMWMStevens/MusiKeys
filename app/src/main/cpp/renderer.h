@@ -59,7 +59,7 @@ struct Tile {
 struct Scene {
     double songTime = 0;
     bool waiting = true;  // before the song: tiles dimmed, an arrow instead of the X
-    bool bare = false;    // the Timing screen: no top bar, progress track or percentage
+    bool bare = false;    // Timing and red line height: no top bar, track or percentage
     int reason = 0;       // why the song stopped, 0 while it runs
     int wrong = -1;       // the tile that went wrong
     int hits = 0;
@@ -83,6 +83,8 @@ public:
     void setArt(Layout layout, std::vector<Picture> pictures);
     // Replaces only the two top bars, after `setArt`
     void setTopBars(Picture waiting, Picture playing);
+    // Moves only the line and the label below it. A later `setArt` brings its own places
+    void setLine(float lineY, float labelTop);
     void redraw();
 
     // The time from the start of a frame until it was on screen, as last measured

@@ -1,5 +1,32 @@
 package dev.roelstevens.musikeys
 
+/** The song speeds to choose from, in percent, with the word the player sees. */
+enum class SongSpeed(val percent: Int, val word: Int) {
+    Slow(80, R.string.speed_slow),
+    Normal(100, R.string.speed_normal),
+    Fast(125, R.string.speed_fast);
+
+    companion object {
+        /** The choice for a stored speed: up to 80 Slow, up to 110 Normal, above that Fast. */
+        fun nearest(percent: Int) = when {
+            percent <= Slow.percent -> Slow
+            percent <= 110 -> Normal
+            else -> Fast
+        }
+    }
+}
+
+/**
+ * The heights of the red line: [share] is how far its top stands above the bottom of the screen, as a part of
+ * the screen's height. Low is where it stood before there was a choice. Stored by place: keep the order, and
+ * add a new one at the end.
+ */
+enum class LineHeight(val share: Float, val word: Int) {
+    Low(264f / 844f, R.string.line_low),
+    Medium(.36f, R.string.line_medium),
+    High(.42f, R.string.line_high),
+}
+
 /** The settings, kept by [read] and [write] between starts and updates. */
 class Settings(
     private val read: (key: String, default: Boolean) -> Boolean,
@@ -12,13 +39,18 @@ class Settings(
         get() = read(TAP_EVERY_NOTE, false)
         set(value) = write(TAP_EVERY_NOTE, value)
 
-    /** The song speed, 60 to 150 in steps of 10; 100 on a fresh install. */
-    var speedPercent: Int
-        get() = readInt(SPEED, 100)
-        set(value) = writeInt(
-            SPEED,
-            MIN_SPEED + (value.coerceIn(MIN_SPEED, MAX_SPEED) - MIN_SPEED) / SPEED_STEP * SPEED_STEP,
-        )
+    /**
+     * The song speed, stored in percent; Normal on a fresh install. An older version stored any step from 60
+     * to 150: it reads as the nearest choice.
+     */
+    var speed: SongSpeed
+        get() = SongSpeed.nearest(readInt(SPEED, SongSpeed.Normal.percent))
+        set(value) = writeInt(SPEED, value.percent)
+
+    /** Where the red line stands, stored by its place in the list; Medium until the player chooses. */
+    var lineHeight: LineHeight
+        get() = LineHeight.entries.getOrNull(readInt(LINE_HEIGHT, -1)) ?: LineHeight.Medium
+        set(value) = writeInt(LINE_HEIGHT, value.ordinal)
 
     /** The timing for sound that is not Bluetooth, in ms, -500 to 500. */
     var timingMs: Int
@@ -52,12 +84,9 @@ class Settings(
     fun setLessMotion(value: Boolean) = write(LESS_MOTION, value)
 
     companion object {
-        const val MIN_SPEED = 60
-        const val MAX_SPEED = 150
-        const val SPEED_STEP = 10
-
         private const val TAP_EVERY_NOTE = "tap_every_note"
         private const val SPEED = "speed"
+        private const val LINE_HEIGHT = "line_height"
         private const val TIMING = "timing"
         private const val TIMING_BLUETOOTH = "timing_bluetooth"
         private const val BLUETOOTH_MODE = "bluetooth_mode"

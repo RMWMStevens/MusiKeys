@@ -687,10 +687,10 @@ struct FlashResult {
     double most;  // the most flashes a second anywhere
 };
 
-static FlashResult flashes(const Song& song, double speed, bool fades) {
+static FlashResult flashes(const Song& song, int line, double speed, bool fades) {
     constexpr int FPS = 60;
     constexpr double PIXELS = 464, GAP = 12, FADE = 0.55;
-    constexpr int TOP = 128, LINE = 580, BOTTOM = 844, POINT = 12;
+    constexpr int TOP = 128, BOTTOM = 844, POINT = 12;
     constexpr double DARK = 0.01, WHITE = 0.9;
     constexpr int POINTS = (BOTTOM - TOP) / POINT + 1;  // range(TOP, BOTTOM, POINT) in Python
     struct Series {
@@ -711,7 +711,7 @@ static FlashResult flashes(const Song& song, double speed, bool fades) {
             int count = 0;
             for (const SongTile& tile : song.tiles) {
                 if (tile.column != column || !(-2 < tile.start - now && tile.start - now < 1.5)) continue;
-                const double bottom = LINE - (tile.start - now) * PIXELS;
+                const double bottom = line - (tile.start - now) * PIXELS;
                 const double alpha = fades && now > tile.start ? std::max(0.0, 1 - (now - tile.start) / FADE) : 1.0;
                 if (count < 32) shown[count++] = {bottom - tile.length * PIXELS + GAP, bottom, alpha};
             }
@@ -761,18 +761,23 @@ static FlashResult flashes(const Song& song, double speed, bool fades) {
     return result;
 }
 
-// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed
+// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed and with the
+// red line at each of its heights
 static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
     const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+    // The red line on a screen 844 dp high at Low, Medium and High, as `LineHeight` in Settings.kt
+    constexpr int kLines[] = {580, 540, 490};
     for (const Expected& expected : kSongs) {
         const Song song = loadSong(expected.name);
         if (song.tiles.empty()) continue;
         int worst = 0;
-        for (int percent = 60; percent <= 150; percent += 10) {
-            for (const bool fades : {true, false}) {
-                const FlashResult result = flashes(song, percent / 100.0, fades);
-                worst = std::max(worst, result.height);
-                CHECK_SONG(result.height <= limit, expected.name);
+        for (const int line : kLines) {
+            for (int percent = 60; percent <= 150; percent += 10) {
+                for (const bool fades : {true, false}) {
+                    const FlashResult result = flashes(song, line, percent / 100.0, fades);
+                    worst = std::max(worst, result.height);
+                    CHECK_SONG(result.height <= limit, expected.name);
+                }
             }
         }
         std::printf("%-24s most flashing height %d dp (limit %.0f)\n", expected.name, worst, limit);

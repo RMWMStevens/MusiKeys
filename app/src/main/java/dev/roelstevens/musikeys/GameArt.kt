@@ -29,19 +29,24 @@ class GameArt(
     private fun sp(value: Float) =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, context.resources.displayMetrics)
 
-    private val lineY = height * 580f / 844f
     private val margin = dp(34f)
     private val line1 = max(dp(48f), sp(24f) * 1.3f)
     private val top = dp(36f)
     private val trackTop = top + line1 + dp(10f)
     val hudHeight = trackTop + dp(8f + 12f + 12f)
 
-    /** The same order as `Layout` in renderer.h. */
-    fun layout() = floatArrayOf(
-        lineY, dp(464f), dp(12f), dp(6f), margin,
+    /** Where the red line goes when its top stands [share] of the height above the bottom. */
+    fun lineY(share: Float) = height * (1 - share)
+
+    /** Where the label goes that says why the song stopped: below the line. */
+    fun labelTop(share: Float) = lineY(share) + dp(84f)
+
+    /** The same order as `Layout` in renderer.h, with the line at [share]. */
+    fun layout(share: Float) = floatArrayOf(
+        lineY(share), dp(464f), dp(12f), dp(6f), margin,
         width - dp(20f), top + line1 / 2,
         dp(20f), width - dp(28f), trackTop, dp(8f),
-        lineY + dp(84f),
+        labelTop(share),
         if (animations) 1f else 0f,
         // The corners, the lower edge and their glow
         ceil(margin + dp(16f)), ceil(margin + dp(24f)),

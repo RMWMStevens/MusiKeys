@@ -44,10 +44,18 @@
     <string name="song_speed">Song speed</string>
     <string name="about_song_speed">About song speed</string>
     <string name="song_speed_text">Stars count at any speed.</string>
-    <!-- On the screen before a song, when the speed is not 100% -->
-    <string name="song_speed_percent">Song speed %1$d%%</string>
-    <string name="speed_min">60%</string>
-    <string name="speed_max">150%</string>
+    <!-- On the screen before a song, when the speed is not Normal -->
+    <string name="song_speed_is">Song speed: %1$s</string>
+    <string name="speed_slow">Slow</string>
+    <string name="speed_normal">Normal</string>
+    <string name="speed_fast">Fast</string>
+    <!-- The setting for the red line, and the title of its screen -->
+    <string name="line_height">Red line height</string>
+    <!-- Read aloud by TalkBack: the row's name and the chosen word -->
+    <string name="line_row">Red line height, %1$s</string>
+    <string name="line_low">Low</string>
+    <string name="line_medium">Medium</string>
+    <string name="line_high">High</string>
     <string name="timing">Timing</string>
     <!-- Read aloud by TalkBack: the row's name and value, and the value on the Timing screen -->
     <string name="timing_row">Timing, %1$d ms</string>
