@@ -3,6 +3,7 @@ package dev.roelstevens.musikeys
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AbsListView
 import android.widget.BaseAdapter
 import android.widget.ListView
 import android.widget.TextView
@@ -26,6 +27,11 @@ class SongList(
 
     init {
         (header.parent as ViewGroup).removeView(header)
+        // The layout's own kind: a list that has not shown the header yet, scrolled far down, crashes on it
+        header.layoutParams = AbsListView.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        )
         list.addHeaderView(header, null, false)
         list.itemsCanFocus = true  // a keyboard or switch user reaches each row
         list.adapter = this
