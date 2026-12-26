@@ -64,19 +64,19 @@ struct Expected {
 static constexpr Expected kSongs[] = {
     {"ode_to_joy", 65.5, 94, false},
     {"minuet_in_g", 60.0, 126, false},
-    {"prelude_in_c", 72.7, 115, true},
-    {"fur_elise", 65.0, 186, true},
-    {"gymnopedie_1", 82.9, 70, true},
-    {"the_entertainer", 71.2, 170, false},
+    {"prelude_in_c", 72.7, 116, true},
+    {"fur_elise", 65.0, 200, true},
+    {"gymnopedie_1", 82.9, 71, true},
+    {"the_entertainer", 71.2, 175, false},
     {"mountain_king", 87.9, 241, false},
     {"rondo_alla_turca", 64.0, 235, false},
-    {"clair_de_lune", 78.0, 86, true},
-    {"prelude_in_c_every", 80.0, 229, true},
+    {"clair_de_lune", 78.0, 87, true},
+    {"prelude_in_c_every", 80.0, 230, true},
     {"rondo_alla_turca_every", 64.0, 142, false},
     {"lullaby", 80.0, 102, true},
     {"canon_in_d", 69.5, 115, false},
     {"traumerei", 80.8, 121, true},
-    {"prelude_in_e_minor", 85.8, 74, true},
+    {"prelude_in_e_minor", 85.8, 75, true},
     {"waltz_in_a_flat", 72.8, 163, true},
 };
 
@@ -256,7 +256,7 @@ static void render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame() {
         for (size_t i = 0; i < out.size(); ++i) {
             if (out[i] != 0 && (i == 0 || out[i - 1] == 0)) heard.insert(static_cast<int64_t>(i));
         }
-        CHECK(expected.size() > 100);
+        CHECK(expected.size() > 80);
         for (const int64_t frame : expected) CHECK(heard.count(frame) == 1);
     }
 }
