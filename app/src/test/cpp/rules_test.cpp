@@ -729,6 +729,16 @@ static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0}) == 2);
 }
 
+// The piano files come in no fixed order, and a song's level follows the recording picked
+static void nearest_twoRecordingsAsFar_picksTheLowerInAnyOrder() {
+    for (const auto& [first, second] : {std::pair{35, 39}, std::pair{39, 35}}) {
+        Piano piano;
+        piano.samples = {{{}, 48000, first}, {{}, 48000, second}};
+        CHECK(piano.nearest(37)->pitch == 35);
+        CHECK(piano.nearest(38)->pitch == 39);
+    }
+}
+
 // A recording cut into its sound at either end would click there
 static void addSample_soundAtBothEnds_rampsFromAndToSilence() {
     Piano piano;
@@ -1425,6 +1435,7 @@ int main() {
     render_everySong_atEverySpeed_staysClean();
     render_everySong_equalLoudness_staysWithin2Db();
     soundStart_leadingSilence_isSkipped();
+    nearest_twoRecordingsAsFar_picksTheLowerInAnyOrder();
     tap_atEverySpeed_counts200msEarlyTo120msLateReal();
     addSample_soundAtBothEnds_rampsFromAndToSilence();
     play_atEverySpeed_sameHitsAndStars();
