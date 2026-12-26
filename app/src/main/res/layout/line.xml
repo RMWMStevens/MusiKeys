@@ -54,7 +54,7 @@
         android:paddingStart="16dp"
         android:paddingTop="14dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="24dp"
+        android:paddingBottom="@dimen/bottom_gap"
         android:showDividers="middle">
 
         <RadioButton

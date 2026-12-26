@@ -27,7 +27,7 @@
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="28dp"
+        android:paddingBottom="@dimen/bottom_gap"
         android:visibility="gone">
 
         <TextView
@@ -73,16 +73,17 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- The piano gets smaller to leave room below; its height follows this one -->
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:minHeight="530dp">
+                android:minHeight="320dp">
 
                 <dev.roelstevens.musikeys.GrandPianoView
                     android:id="@+id/grand"
                     android:layout_width="match_parent"
-                    android:layout_height="660dp" />
+                    android:layout_height="match_parent" />
 
                 <LinearLayout
                     android:layout_width="162dp"
@@ -141,8 +142,7 @@
                 android:orientation="vertical"
                 android:paddingStart="16dp"
                 android:paddingTop="14dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="24dp">
+                android:paddingEnd="16dp">
 
                 <TextView
                     android:id="@+id/end_title"
@@ -170,27 +170,23 @@
                     android:text="@string/choose_a_song"
                     android:visibility="gone" />
 
+                <!-- Its least height is set in code, so "Play again" stands at the height of the red line -->
                 <LinearLayout
+                    android:id="@+id/end_buttons"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:paddingBottom="24dp">
 
                     <Button
                         android:id="@+id/again"
                         style="@style/Pill"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="1"
                         android:text="@string/play_again" />
 
                     <Button
                         android:id="@+id/to_songs"
                         style="@style/Pill"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
+                        android:layout_marginTop="10dp"
                         android:background="@drawable/outline"
                         android:text="@string/songs"
                         android:textColor="@color/ink" />
@@ -418,7 +414,7 @@
             android:paddingStart="16dp"
             android:paddingTop="14dp"
             android:paddingEnd="16dp"
-            android:paddingBottom="24dp">
+            android:paddingBottom="@dimen/bottom_gap">
 
             <TextView
                 android:id="@+id/need"
@@ -430,30 +426,17 @@
                 android:textColor="@color/ink"
                 android:textSize="20sp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+            <Button
+                android:id="@+id/listen"
+                style="@style/Pill"
+                android:background="@drawable/outline"
+                android:textColor="@color/ink" />
 
-                <Button
-                    android:id="@+id/listen"
-                    style="@style/Pill"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@drawable/outline"
-                    android:textColor="@color/ink" />
-
-                <Button
-                    android:id="@+id/open_song"
-                    style="@style/Pill"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginStart="10dp"
-                    android:layout_weight="1"
-                    android:text="@string/open_song" />
-            </LinearLayout>
+            <Button
+                android:id="@+id/open_song"
+                style="@style/Pill"
+                android:layout_marginTop="10dp"
+                android:text="@string/open_song" />
         </LinearLayout>
     </LinearLayout>
 

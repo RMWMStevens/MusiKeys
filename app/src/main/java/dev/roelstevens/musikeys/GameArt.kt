@@ -38,6 +38,9 @@ class GameArt(
     /** Where the red line goes when its top stands [share] of the height above the bottom. */
     fun lineY(share: Float) = height * (1 - share)
 
+    /** How far the middle of the 16 dp thick red line is above the bottom edge. */
+    fun lineFromBottom(share: Float) = height - lineY(share) - dp(8f)
+
     // Where the label goes that says why the song stopped: under the top bar, above the playing fingers
     private val labelTop = hudHeight + dp(16f)
 

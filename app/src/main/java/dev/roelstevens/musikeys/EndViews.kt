@@ -87,11 +87,14 @@ class GrandPianoView @JvmOverloads constructor(context: Context, attrs: Attribut
         close()
     }
 
+    // Drawn in the mockup's own units: a box of 390 by 500, at most one unit a dp
+    private fun scale() = minOf(width / 390f, height / 500f, resources.displayMetrics.density)
+
     override fun onDraw(canvas: Canvas) {
-        // Drawn in the mockup's own units: a box of 390 by 660
-        val scale = min(width / 390f, height / 660f)
+        val scale = scale()
         canvas.save()
-        canvas.translate((width - 390 * scale) / 2, 0f)
+        // A lower view shrinks the piano towards the left, away from the words on the right
+        canvas.translate((width - 390 * min(width / 390f, resources.displayMetrics.density)) / 2, 0f)
         canvas.scale(scale, scale)
         drawMarks(canvas)
         val piano = min(262f / 296f, 452f / 470f)
@@ -152,8 +155,7 @@ class GrandPianoView @JvmOverloads constructor(context: Context, attrs: Attribut
             color = Look.INK
         }
         // Large text grows the labels, as far as the room beside the piano allows
-        val scale = min(width / 390f, height / 660f)
-        val wanted = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics) / scale
+        val wanted = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics) / scale()
         text.textSize = min(wanted, 24f)
         for (mark in listOf(25, 65, 100)) {
             val y = 452f - mark * (452f - 101f) / 100
