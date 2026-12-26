@@ -5,6 +5,7 @@ speed: 116
 meter: 6/8
 play: lilt, block
 pedal: off
+top: 150
 ---
 a4:0.5 |
 [Am] e4:0.5 a4:0.5 a4:0.5 a4 b4:0.5 | c5 b4:0.5 c5 a4:0.5 | [C] g4:2.5 e4:0.5 | [G] g4:2.5 a4:0.5 |

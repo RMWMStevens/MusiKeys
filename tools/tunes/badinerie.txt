@@ -4,6 +4,7 @@ print: https://commons.wikimedia.org/wiki/File:Charles_Gallois_6_transcriptions_
 speed: 80
 meter: 2/4
 play: oompah, broken
+top: 190
 ---
 a5:0.5 c6:0.25 a5:0.25 |
 [Am] e5:0.5 a5:0.25 e5:0.25 c5:0.5 e5:0.25 c5:0.25 |

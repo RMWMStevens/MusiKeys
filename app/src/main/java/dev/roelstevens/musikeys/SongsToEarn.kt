@@ -28,10 +28,11 @@ class SongsToEarn(
     private val listenButton: Button = activity.findViewById(R.id.listen)
     private val openButton: Button = activity.findViewById(R.id.open_song)
 
+    /** What scrolls along above the songs. */
+    val header: View = activity.findViewById(R.id.earn_header)
+
     // Made when the screen is first shown: by then every view above the songs has been looked up
-    private val list by lazy {
-        SongList(activity.findViewById(R.id.pick_list), activity.findViewById(R.id.earn_header), ::dress, ::bind)
-    }
+    private val list by lazy { SongList(activity.findViewById(R.id.pick_list), header, ::dress, ::bind) }
 
     private lateinit var picked: Song
     private var listening = false

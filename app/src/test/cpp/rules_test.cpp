@@ -591,8 +591,10 @@ static void parseSong_everySong_asksNoImpossibleTap() {
         if (song.tiles.empty()) continue;
         double last = 0;
         for (const Note& note : song.left) last = std::max(last, note.start);
-        // The song ends kTail after the last tile: nothing starts later
-        CHECK_SONG(last <= song.tiles.back().start + Game::kTail, name);
+        // The song ends kTail after the last tile, or later while a long one is held: nothing starts later
+        const SongTile& back = song.tiles.back();
+        const double held = back.isLong() ? back.full + Game::kRingOut : 0;
+        CHECK_SONG(last <= back.start + std::max(Game::kTail, held) + 1e-4, name);
         // As long as the table says: up to where the last note ends
         double end = 0;
         for (const Note& note : song.left) end = std::max(end, note.start + note.length);

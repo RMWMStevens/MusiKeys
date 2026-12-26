@@ -4,6 +4,7 @@ print: https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-lys.zip
 speed: 85
 meter: 4/4
 play: oompah, broken
+top: 150
 ---
 [C] c5:0.5 |
 e5:0.5 e5:0.5 e5:0.5 d5:0.25 c5:0.25 g5:1.5 g5:0.25 f5:0.25 |

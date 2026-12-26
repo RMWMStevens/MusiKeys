@@ -4,6 +4,7 @@ print: https://www.mutopiaproject.org/ftp/BeethovenLv/O67/beethoven_fifth_op67/b
 speed: 95
 meter: 2/4
 play: block
+top: 160
 ---
 [Cm] r:0.5 g4:0.5 g4:0.5 g4:0.5 | d#4:2 |
 [G7] r:0.5 f4:0.5 f4:0.5 f4:0.5 | d4:2 | r:2 |

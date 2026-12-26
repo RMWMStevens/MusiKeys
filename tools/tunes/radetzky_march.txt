@@ -4,6 +4,7 @@ print: https://archive.org/details/gml-us1850s-45-strau-radet
 speed: 120
 meter: 4/4
 play: oompah
+top: 150
 ---
 [C] c6:0.5 c6:0.5 c6:0.5 r:0.5 c6:0.5 c6:0.5 c6:0.5 r:0.5 |
 e5 [G/B] d5 [Am] c5:1.5 [G] b4:0.5 |

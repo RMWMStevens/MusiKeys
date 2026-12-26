@@ -4,6 +4,7 @@ print: https://archive.org/details/ilbarbieredisivi1890ross
 speed: 120
 meter: 6/8
 play: lilt, lilt
+top: 190
 ---
 [D#] d#5:2 f5:0.5 d5:0.5 |
 d#5:0.5 f5:0.5 d5:0.5 d#5:0.5 f5:0.5 d5:0.5 |

@@ -4,6 +4,7 @@ print: https://archive.org/details/nutcrackersuiteo00tcha
 speed: 112
 meter: 2/4
 play: oompah, broken, oompah
+top: 150
 ---
 [G] g5:0.5 g5:0.25 f#5:0.25 g5:0.5 g5:0.5 |
 [C] e5:0.5 [G] d5:0.5 [C] c5:0.5 e5:0.5 |

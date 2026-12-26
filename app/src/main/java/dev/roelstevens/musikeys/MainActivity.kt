@@ -651,6 +651,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         } ?: return
         val moves = !lessMotionNow()
         giveOnPress(view, moves)
+        // A list takes its header in only once it is laid out
+        if (next == Screen.Songs) giveOnPress(songsHeader, moves)
+        if (next == Screen.Earn) giveOnPress(earn.header, moves)
         view.animate().cancel()
         view.alpha = 1f
         if (moves && changed) {

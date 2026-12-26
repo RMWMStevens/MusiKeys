@@ -5,6 +5,7 @@ speed: 104
 meter: 4/4
 play: oompah
 pedal: off
+top: 190
 ---
 [Gm] g4 f4:0.5 g4:0.5 [F] a4 g4:0.5 a4:0.5 | [Bb] bb4 a4:0.5 g4:0.5 [F] a4:2 | [Gm] bb4 a4:0.5 bb4:0.5 [F] c5 bb4:0.5 c5:0.5 |
 [Bb] d5:1.5 d5:0.5 [Gm] c5:0.5 d5:0.5 bb4:0.5 c5:0.5 | [D] a4:2 [Gm] g4:2 |

@@ -4,6 +4,7 @@ print: https://archive.org/details/guillaumetellouv00ross
 speed: 120
 meter: 2/4
 play: oompah+12, broken+12, oompah+12
+top: 150
 ---
 c5:0.25 c5:0.25 |
 [F] c5:0.5 c5:0.25 c5:0.25 c5:0.5 c5:0.25 c5:0.25 |

@@ -5,6 +5,7 @@ speed: 100
 meter: 4/4
 play: oompah, broken, oompah
 pedal: off
+top: 160
 ---
 d4:0.5 g4:0.5 |
 [G] b4 b4:0.5 b4:0.5 b4 a4:0.5 b4:0.5 | [D7] a4 [G] g4:2 b4:0.5 b4:0.5 | b4 g4:0.5 b4:0.5 [G7] d5 c5:0.5 b4:0.5 | [D7] a4:3 d5:0.5 c5:0.5 |

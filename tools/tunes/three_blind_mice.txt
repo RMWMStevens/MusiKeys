@@ -5,6 +5,7 @@ speed: 120
 meter: 6/8
 play: lilt, lilt+12
 pedal: off
+top: 170
 ---
 [C] e4:1.5 [G7] d4:1.5 | [C] c4:2 r | e4:1.5 [G7] d4:1.5 | [C] c4:2 r |
 [C] g4:1.5 [G7] f4:0.5 r:0.5 f4:0.5 | [C] e4 r:2 | g4:1.5 [G7] f4:0.5 r:0.5 f4:0.5 | [C] e4 r g4 |

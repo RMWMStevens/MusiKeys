@@ -43,6 +43,8 @@ QUIET = 3.0    # seconds without a tile after which the left hand's chords becom
 JUMP = 3       # semitones from which a tile moves two columns where it can
 LONG = 0.4     # seconds from which a note twice as long as the tile just before it takes that tile's place
 TAIL = 1.5     # seconds after the last tile at which the app ends a song (kTail in core/game.h)
+RING_OUT = 0.5  # and seconds after the end of a long last tile that is held (kRingOut in core/game.h)
+LONG_TILE = 1.0 - 1e-6  # seconds from which a tile can be held (kLongTile in core/song.h)
 CROWD = 1.5    # seconds within which a 4th tile of one column flashes too often at 150% speed
 
 
@@ -459,34 +461,13 @@ COLUMN_MOVES = {("fur_elise", 30.5): 3, ("rondo_alla_turca", 10.5): 1, ("rondo_a
                 ("rondo_alla_turca", 33.5): 2}
 
 
-# The top speed of each tune and piece song that flashes over the limit above it, found with the same test
-TOPS = {
-    150: "early_one_morning easy_winners la_cucaracha la_donna_e_mobile o_du_lieber_augustin "
-         "polly_put_the_kettle_on queen_of_the_night radetzky_march shell_be_coming_round_the_mountain shenandoah "
-         "skip_to_my_lou sonatina_in_c spring sugar_plum_fairy trepak when_johnny_comes_marching_home william_tell",
-    160: "alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein hava_nagila "
-         "jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley",
-    170: "carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
-         "the_irish_washerwoman three_blind_mice waltzing_matilda",
-    180: "boccherini_minuet bolero hot_cross_buns la_paloma row_row_row_your_boat sur_le_pont_d_avignon "
-         "the_twelve_days_of_christmas zie_de_maan_schijnt_door_de_bomen",
-    190: "alle_meine_entchen badinerie humoresque_no_7 jingle_bells largo_al_factotum lavenders_blue "
-         "merck_toch_hoe_sterck oh_susanna old_macdonald_had_a_farm simple_gifts toreador_song up_on_the_housetop "
-         "yankee_doodle",
-}
-
-
-def top_of(name):
-    return next((top for top, names in TOPS.items() if name in names.split()), 200)
-
-
 def tune_song(path):
     """Returns the song of a tune file, see tunes.py."""
     header, right, left = read_tune(path)
     speed = float(header["speed"])
     return Song(path.stem, f"{header['title']}, {header['by']}", 0, "", 0.25, at_speed(speed, (0, header["end"])),
                 pedal=header.get("pedal") == "on", hands=(right, left), beats=frozenset(header["beats"]),
-                top=top_of(path.stem))
+                top=int(header.get("top", 200)))
 
 
 def piece(path):
@@ -498,7 +479,7 @@ def piece(path):
         FIXES[data["midi"]] = fixes
     data["parts"] = [tuple(part) for part in data["parts"]]
     data["tune"] = tuple(tuple(span) for span in data.get("tune", ()))
-    return Song(path.stem, top=top_of(path.stem), **data)
+    return Song(path.stem, **data)
 
 
 def all_songs(wanted):
@@ -551,8 +532,11 @@ def convert(song):
         text.append("pedal off")
     if song.top != 200:
         text.append(f"top {song.top}")
-    # Notes of one tile must have the same start in the file too. What starts after the song has ended is left out
-    heard = [note for note in right + left if note.start <= starts[-1] + TAIL]
+    # Notes of one tile must have the same start in the file too. What starts after the song has ended is left out.
+    # A long last tile that is held keeps the song going past TAIL, as `endsAt` in core/game.h does
+    held = max(tiles[starts[-1]], key=lambda note: note.pitch).length
+    end = starts[-1] + (max(TAIL, held + RING_OUT) if held >= LONG_TILE else TAIL)
+    heard = [note for note in right + left if note.start <= end]
     for note in sorted(heard, key=lambda note: (round(note.start, 4), note.column == "L")):
         start = round(note.start, 4)
         if note.column != "L":

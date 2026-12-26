@@ -5,6 +5,7 @@ speed: 116
 meter: 3/4
 play: waltz, broken
 pedal: off
+top: 180
 ---
 [C] g4:0.5 c5:0.5 c5 c5 | c5:0.5 d5:0.5 e5 c5 | [G7] d5:0.5 d5:0.5 d5:0.5 d5:0.5 e5:0.5 d5:0.5 | [C] c5 r r |
 g4:0.5 c5:0.5 c5 c5 | c5:0.5 d5:0.5 e5 c5 | [G7] d5:0.5 d5:0.5 d5:0.5 d5:0.5 e5:0.5 d5:0.5 | [C] c5 r r |

@@ -5,6 +5,7 @@ speed: 92
 meter: 4/4
 play: block, broken
 pedal: off
+top: 170
 ---
 d5:0.5 |
 [G] g5 [C] f#5:0.5 e5:0.5 [G] d5 [C] e5:0.5 f#5:0.25 g5:0.25 | [G] b4:0.5 b4:0.5 [D7] c5:0.5 a4:0.5 [G] g4:1.5 d5:0.5 |

@@ -4,6 +4,7 @@ print: https://archive.org/details/imslp-humoresques-op101-dvok-antonn
 speed: 60
 meter: 2/4
 play: oompah
+top: 190
 ---
 [C] c4:0.375 d4:0.125 c4:0.375 d4:0.125 e4:0.375 g4:0.125 a4:0.375 g4:0.125 |
 c5:0.375 b4:0.125 d5:0.375 c5:0.125 [G7] b4:0.375 d5:0.125 c5:0.375 a4:0.125 |

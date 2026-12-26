@@ -5,6 +5,7 @@ speed: 112
 meter: 128/4
 play: block
 pedal: off
+top: 180
 ---
 c4:0.5 c4:0.5 |
 [F] c4 f4:0.5 f4:0.5 f4 e4:0.5 f4:0.5

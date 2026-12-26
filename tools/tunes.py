@@ -9,6 +9,7 @@ A tune file has header lines, then `---`, then the tune in bars:
     meter: 4/4
     play: broken, oompah+12       one entry per time through: the left hand's style, and semitones up or down
     pedal: off                    off when left out
+    top: 150                      top speed in percent, 200 when left out: lower for a song that flashes
     ---
     [C] c4 c4 g4 g4 | [F] a4 a4 [C] g4:2 |
 

@@ -5,6 +5,7 @@ speed: 104
 meter: 2/4
 play: oompah, broken
 pedal: off
+top: 190
 ---
 [F] c5 d5:0.75 c5:0.25 | a4 a4 | a4:0.75 g4:0.25 a4:0.75 bb4:0.25 | a4:1.5 r:0.5 |
 [Gm] bb4 [C7] g4:0.75 c5:0.25 | [F] a4:1.5 r:0.5 | [F] f4 [G7] d4:0.75 g4:0.25 | [C] c4:1.5 r:0.5 |
