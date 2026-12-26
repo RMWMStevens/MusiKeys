@@ -233,7 +233,8 @@ def tiles_of(song, right, left):
         if not wanted(start, group):
             continue
         if start - last < GAP - 1e-3:
-            if not outlasts(group, tiles[last]):
+            # The first tile stays: add_tune_and_start would add it again, too close to the long note
+            if len(tiles) < 2 or not outlasts(group, tiles[last]):
                 continue
             del tiles[last]
         tiles[start] = group
