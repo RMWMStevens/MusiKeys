@@ -3,6 +3,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <future>
 #include <map>
 #include <set>
 #include <sstream>
@@ -817,6 +819,12 @@ static void lift_withAnOffset_usesTheSameClockAsATap() {
     CHECK(game.tap(0, 0, 0) == 0);
     CHECK(!game.lift(0, clock.at(releaseNs - offset) + 0.001));
     CHECK(game.state().reason == Reason::None);
+    // The offset counts: with it taken off twice, the same release is before the last 0.3 s
+    Game early;
+    CHECK(early.reset(&song, {}, true));
+    CHECK(early.tap(0, 0, 0) == 0);
+    CHECK(early.lift(0, clock.at(releaseNs - 2 * offset)));
+    CHECK(early.state().reason == Reason::LetGo);
 }
 
 static void tempo_risingSpeed_runsEvenlyInRealTime() {
@@ -890,6 +898,8 @@ static void lights_overTheField_stayUnderAFlash() {
         CHECK(lightStep(under, kSparkAlpha) < 0.1);
     }
     for (const uint32_t under : {0x252B29u, 0x090C0Bu}) CHECK(lightStep(under, kBeamAlpha) < 0.1);
+    // Over a white tile the tap light darkens by more than 0.1. That is no flash: the darker side stays over 0.8
+    CHECK(1 + lightStep(0xFFFFFFu, kSparkAlpha) >= 0.8);
 }
 
 // The flash count (WCAG 2.3.1) over a song at a speed, as the test below counts it. A flash is two opposite changes
@@ -913,13 +923,18 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
         std::vector<int> changes;
     };
     Series series[4][POINTS];
+    double lit[POINTS];  // the background of a lit column at each point
+    for (int point = 0; point < POINTS; ++point) {
+        const auto y = static_cast<float>(TOP + point * POINT);
+        lit[point] = DARK + lightStep(0x141A18, beamAlpha(y / BOTTOM));
+    }
     const double end = song.tiles.back().start + 1;
     for (int frame = static_cast<int>(-0.75 / speed * FPS); frame < static_cast<int>(end / speed * FPS); ++frame) {
         const double now = frame / static_cast<double>(FPS) * speed;
         for (int column = 0; column < 4; ++column) {
-            // The tiles of this column near now, as (top, bottom, alpha, colour), in song order
+            // The tiles of this column near now, as (top, bottom, share that shows, colour), in song order
             struct Span {
-                double top, bottom, alpha, white;
+                double top, bottom, share, white;
             };
             Span shown[32];
             int count = 0;
@@ -933,16 +948,17 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
                 const double alpha = fades && now > from ? std::max(0.0, 1 - (now - from) / FADE) : 1.0;
                 const bool gold = holds && now >= tile.start;
                 if (gold && fades && now < from) beam = true;
-                if (count < 32) shown[count++] = {bottom - length * PIXELS + GAP, bottom, alpha, gold ? GOLD : WHITE};
+                if (count < 32) {
+                    shown[count++] = {bottom - length * PIXELS + GAP, bottom, std::pow(alpha, 2.2), gold ? GOLD : WHITE};
+                }
             }
             for (int point = 0; point < POINTS; ++point) {
                 const double y = TOP + point * POINT;
-                const double ground =
-                    beam ? DARK + lightStep(0x141A18, beamAlpha(static_cast<float>(y) / BOTTOM)) : DARK;
+                const double ground = beam ? lit[point] : DARK;
                 double light = ground;
                 for (int i = 0; i < count; ++i) {
                     if (shown[i].top <= y && y < shown[i].bottom) {
-                        light = ground + (shown[i].white - ground) * std::pow(shown[i].alpha, 2.2);
+                        light = ground + (shown[i].white - ground) * shown[i].share;
                     }
                 }
                 Series& s = series[column][point];
@@ -983,34 +999,54 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
     return result;
 }
 
-// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed up to its top,
-// with the red line at each of its heights, with long notes held and not
-static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
-    const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+struct SongFlashes {
+    int worst;  // the most flashing height at any speed, line and setting
+    int over;   // the lowest speed that passes the limit, 0 for none
+};
+
+static SongFlashes songFlashes(const Song& song, double limit) {
     // The red line on a screen 844 dp high at each height from Lowest to High, as `LineHeight` in Settings.kt
     constexpr int kLines[] = {667, 625, 580, 540, 490};
-    for (const Expected& expected : kSongs) {
-        const Song song = loadSong(expected.name);
-        if (song.tiles.empty()) continue;
-        bool anyLong = false;
-        for (const SongTile& tile : song.tiles) anyLong = anyLong || tile.isLong();
-        const int top = static_cast<int>(std::lround(song.top * 100));
-        int worst = 0, over = 0;  // over: the lowest speed that passes the limit, 0 for none
-        for (const int line : kLines) {
-            for (int percent = 60; percent <= top; percent += 10) {
-                for (const bool fades : {true, false}) {
-                    for (const bool hold : {false, true}) {
-                        if (hold && !anyLong) continue;  // the same screen
-                        const FlashResult result = flashes(song, line, percent / 100.0, fades, hold);
-                        worst = std::max(worst, result.height);
-                        if (result.height > limit && (over == 0 || percent < over)) over = percent;
-                    }
+    bool anyLong = false;
+    for (const SongTile& tile : song.tiles) anyLong = anyLong || tile.isLong();
+    const int top = static_cast<int>(std::lround(song.top * 100));
+    SongFlashes all{0, 0};
+    for (const int line : kLines) {
+        // Each 5%: the rounds and Speed-up also play at speeds between the steps of 10
+        for (int percent = 60; percent <= top; percent += 5) {
+            for (const bool fades : {true, false}) {
+                for (const bool hold : {false, true}) {
+                    if (hold && !anyLong) continue;  // the same screen
+                    const FlashResult result = flashes(song, line, percent / 100.0, fades, hold);
+                    all.worst = std::max(all.worst, result.height);
+                    if (result.height > limit && (all.over == 0 || percent < all.over)) all.over = percent;
                 }
             }
         }
-        CHECK_SONG(over == 0, expected.name);
-        std::printf("%-24s most flashing height %d dp (limit %.0f) up to %d%%\n", expected.name, worst, limit, top);
-        if (over) std::printf("%-24s over the limit from %d%%\n", expected.name, over);
+    }
+    return all;
+}
+
+// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed up to its top,
+// with the red line at each of its heights, with long notes held and not. One thread a song: it is most of the
+// time the tests take
+static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
+    const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+    std::vector<Song> songs;
+    for (const Expected& expected : kSongs) songs.push_back(loadSong(expected.name));
+    std::vector<std::future<SongFlashes>> results;
+    for (const Song& song : songs) {
+        if (!song.tiles.empty()) results.push_back(std::async(std::launch::async, songFlashes, std::cref(song), limit));
+    }
+    size_t next = 0;
+    for (size_t i = 0; i < songs.size(); ++i) {
+        if (songs[i].tiles.empty()) continue;
+        const SongFlashes result = results[next++].get();
+        const char* name = kSongs[i].name;
+        CHECK_SONG(result.over == 0, name);
+        std::printf("%-24s most flashing height %d dp (limit %.0f) up to %d%%\n", name, result.worst, limit,
+                    static_cast<int>(std::lround(songs[i].top * 100)));
+        if (result.over) std::printf("%-24s over the limit from %d%%\n", name, result.over);
     }
 }
 

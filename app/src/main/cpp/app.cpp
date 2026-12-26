@@ -122,12 +122,11 @@ public:
     }
 
     // The speed rises from `speedPercent` to `endPercent` by the last tile; the same number keeps it still
-    bool play(int speedPercent, int endPercent, bool hold, int timingMs, bool automatic) {
+    bool play(int speedPercent, int endPercent, int timingMs, bool automatic) {
         const Loaded* next = chosenSong();
         if (!next || phase == Phase::Timing) return false;
         const Tempo speed(speedPercent / 100.0, endPercent / 100.0, next->song.tiles.back().start);
-        if (!game.reset(&next->song, speed, hold)) return false;
-        holds = hold;
+        if (!game.reset(&next->song, speed, holds)) return false;
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
         automaticAtStart = automatic;
         tempo = speed;
@@ -550,9 +549,8 @@ NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
 
 NATIVE(jboolean, openSound)(JNIEnv*, jobject) { return app().audio.open(); }
 NATIVE(void, closeSound)(JNIEnv*, jobject) { app().audio.close(); }
-NATIVE(jboolean, play)(JNIEnv*, jobject, jint speedPercent, jint endPercent, jboolean hold, jint timingMs,
-                       jboolean automatic) {
-    return app().play(speedPercent, endPercent, hold, timingMs, automatic);
+NATIVE(jboolean, play)(JNIEnv*, jobject, jint speedPercent, jint endPercent, jint timingMs, jboolean automatic) {
+    return app().play(speedPercent, endPercent, timingMs, automatic);
 }
 NATIVE(void, reset)(JNIEnv*, jobject) { app().reset(); }
 NATIVE(jboolean, listen)(JNIEnv*, jobject, jint index, jint speedPercent) {

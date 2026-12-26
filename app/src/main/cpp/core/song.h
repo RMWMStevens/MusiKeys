@@ -39,7 +39,8 @@ struct Song {
 };
 
 // Returns the song of a text file with "start length pitch column" lines and, before them, an optional
-// "pedal off" line and "top N" line (the top speed in percent, 100 to 200); an empty song when a line is wrong. The level is not in the file: Loudness computes it.
+// "pedal off" line and "top N" line (the top speed in percent, 100 to 200); an empty song when a line is wrong.
+// The level is not in the file: Loudness computes it.
 inline Song parseSong(const std::string& text) {
     struct Tapped {
         Note note;

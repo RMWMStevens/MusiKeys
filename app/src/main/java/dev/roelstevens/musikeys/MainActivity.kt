@@ -28,6 +28,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.Switch
@@ -46,8 +47,8 @@ fun endsSound(focusChange: Int): Boolean =
 
 /**
  * The one activity: the song list, the songs to earn, the settings, the game and the end screen. The game
- * itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down, and keeps
- * the best results and the opened songs.
+ * itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down or lifts,
+ * and keeps the best results and the opened songs.
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
     private enum class Screen { Songs, Earn, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
@@ -175,12 +176,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private val showEndLater = Runnable { showEnd() }
     private var ending: Ending? = null
 
-    /** [openings] is how many songs the stars could open before this play. */
     private data class Ending(
         val reason: Reason,
         val outcome: Outcome,
         val stars: Int,
-        val openings: Int,
         val round: Int,
         val bestRound: Int,
     )
@@ -305,8 +304,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
             ),
             bold to listOf(
-                R.id.every_note_label, R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow, R.id.speed_normal, R.id.speed_fast,
-                R.id.timing_label, R.id.timing_value, R.id.line_label, R.id.line_value,
+                R.id.every_note_label, R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
+                R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value, R.id.line_label, R.id.line_value,
                 R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
             ),
         )
@@ -632,7 +631,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val game = next == Screen.Ask || next == Screen.Playing || next == Screen.Stopping
         field.importantForAccessibility =
             if (game) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        if (next == Screen.Playing || next == Screen.Great) {
+        if (next == Screen.Playing) {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -676,7 +675,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Sets on every button under [view], not on a switch, whether it gives when pressed. */
     private fun giveOnPress(view: View, gives: Boolean) {
-        if (view is Button && view !is Switch) {
+        if ((view is Button && view !is Switch) || view is ImageButton) {
             view.stateListAnimator =
                 if (gives) AnimatorInflater.loadStateListAnimator(this, R.animator.give) else null
             if (!gives) {
@@ -918,7 +917,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val speed = RoundSpeed.of(settings.speedOf(song.id).percent, round, settings.speedUp, Native.top())
         if (topTitle() != barTitle) drawTopBars()
         val bluetooth = settings.automatic(outputBluetooth)
-        if (!Native.play(speed.start, speed.end, settings.holdLongNotes, timingNow(), bluetooth)) {
+        if (!Native.play(speed.start, speed.end, timingNow(), bluetooth)) {
             giveSoundBack()
             return false
         }
@@ -992,11 +991,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val result = outcome(results.getInt(song.id, 0), hits, total)
         if (result.isNewBest) results.edit().putInt(song.id, result.best).apply()
         val roundKey = "round_${song.id}"
-        val bestRound = maxOf(results.getInt(roundKey, 1), round)
+        val bestRound = bestRound(results.getInt(roundKey, 1), round)
         if (round > 1) results.edit().putInt(roundKey, bestRound).apply()
-        // The 3 stars of round 1 stay through the later rounds
-        val stars = if (round > 1) 3 else starsFor(hits, total)
-        ending = Ending(reason, result, stars, openingsBefore, round, bestRound)
+        ending = Ending(reason, result, starsInRound(round, hits, total), round, bestRound)
+        Log.i("MusiKeys", Native.stats())
 
         // After a mistake all stands still for a second; a whole song goes on at once
         if (reason == Reason.Finished) {
@@ -1042,7 +1040,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<TextView>(R.id.tune).text = song.title
         findViewById<ChoicesView>(R.id.end_speed_choices).mark(settings.speedOf(song.id).ordinal)
         findViewById<View>(R.id.speed_only).visibility = View.INVISIBLE
-        showAfter(shown.reason, progress.after(shown.openings), later)
+        showAfter(shown.reason, progress.after(openingsBefore), later)
         // TalkBack reads this when the screen appears, so it says why the song stopped before anything else
         end.accessibilityPaneTitle = getString(title(shown.reason))
         end.scrollTo(0, 0)
@@ -1052,7 +1050,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             findViewById<StarsView>(R.id.stars).pop()
             findViewById<GrandPianoView>(R.id.grand).fillUp()
         }
-        Log.i("MusiKeys", Native.stats())
     }
 
     /** The title and line at the end: why the song stopped, or the song the stars can now open. */

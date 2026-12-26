@@ -4,8 +4,9 @@
 
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
-all. The line `pedal off` changes how the song sounds (default: pedal on). The app sets each song's level
-from its notes, so the file holds no gain.
+all. The line `pedal off` changes how the song sounds (default: pedal on). The line `top 150` is the song's
+top speed in percent (default: 200): a song that fails the flash test in `rules_test.cpp` gets a lower one.
+The app sets each song's level from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
 and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile.
