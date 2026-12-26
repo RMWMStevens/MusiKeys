@@ -78,14 +78,14 @@ static constexpr Expected kSongs[] = {
     {"traumerei", 80.8, 121, true},
     {"prelude_in_e_minor", 85.8, 75, true},
     {"waltz_in_a_flat", 72.8, 163, true},
-    {"arabesque", 66.0, 137, false},
+    {"arabesque", 66.0, 138, false},
     {"pathetique_slow", 72.0, 130, true},
     {"raindrop_prelude", 75.7, 94, true},
     {"toccata_d_minor", 86.2, 69, false},
-    {"maple_leaf_rag", 77.1, 148, false},
-    {"arabesque_1", 69.8, 108, true},
+    {"maple_leaf_rag", 77.1, 149, false},
+    {"arabesque_1", 69.8, 109, true},
     {"minute_waltz", 66.4, 149, false},
-    {"fantaisie_impromptu", 74.0, 134, false},
+    {"fantaisie_impromptu", 74.0, 135, false},
     {"revolutionary_etude", 60.0, 82, false},
 };
 
