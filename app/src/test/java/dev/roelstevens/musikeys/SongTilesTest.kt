@@ -22,7 +22,7 @@ class SongTilesTest {
 
     private val songs = File("src/main/assets/songs").listFiles()!!.sorted().associate { file ->
         file.nameWithoutExtension to file.readLines()
-            .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("pedal") }
+            .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("pedal") && !it.startsWith("top ") }
             .map { line ->
                 val (start, _, pitch, column) = line.split(" ")
                 Note(start.toDouble(), pitch.toInt(), column.toIntOrNull())

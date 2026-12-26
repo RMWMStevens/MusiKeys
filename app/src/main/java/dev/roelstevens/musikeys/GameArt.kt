@@ -54,6 +54,7 @@ class GameArt(
         // The corners, the lower edge and their glow
         ceil(margin + dp(16f)), ceil(margin + dp(24f)),
         max(1f, dp(1f)),
+        density,
     )
 
     /** The same order as `PictureId` in renderer.h. */
@@ -65,7 +66,7 @@ class GameArt(
         pictures += star(true)
         for (glyph in listOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "%")) pictures += glyph(glyph, digitPaint)
         for (label in labels) pictures += pill(label)
-        for (state in 0..2) pictures += tile(state)
+        for (state in 0..3) pictures += tile(state)
         return pictures.toTypedArray()
     }
 
@@ -178,8 +179,9 @@ class GameArt(
         }
 
     /**
-     * A white tile: [state] 0 plain, 1 hit (gold edge), 2 the one that went wrong (red edge). Drawn at one
-     * height; C++ stretches or shrinks its middle to the length of the note.
+     * A white tile: [state] 0 plain, 1 hit (gold edge), 2 the one that went wrong (red edge); 3 is a gold one,
+     * the long note that is held. Drawn at one height; C++ stretches or shrinks its middle to the length of the
+     * note.
      */
     private fun tile(state: Int): Bitmap {
         val tileWidth = width / 4f - dp(12f)
@@ -190,18 +192,19 @@ class GameArt(
 
             val ring = when (state) {
                 1 -> dp(3f)
-                2 -> dp(4f)
+                2, 3 -> dp(4f)
                 else -> 0f
             }
             val around = RectF(body).apply { inset(-ring, -ring) }
             paint.color = when (state) {
-                1 -> Look.GOLD
+                1, 3 -> Look.GOLD
                 2 -> Look.MISS
                 else -> Look.IVORY
             }
             if (animations) {
                 val glow = when (state) {
                     1 -> 0x88F2C95C.toInt()
+                    3 -> 0xCCF2C95C.toInt()
                     2 -> 0x88FF7D90.toInt()
                     else -> 0x2EFFFFFF
                 }
@@ -211,13 +214,18 @@ class GameArt(
             paint.clearShadowLayer()
 
             // The thick lower edge, then the face of the key above it
-            paint.color = 0xFFB2BEB5.toInt()
+            val held = state == 3
+            paint.color = if (held) 0xFFB98A1C.toInt() else 0xFFB2BEB5.toInt()
             val whole = rounded(body, dp(4f), dp(12f))
             drawPath(whole, paint)
             val face = RectF(body).apply { bottom -= dp(9f) }
+            val colors = if (held) {
+                intArrayOf(0xFFFFE9A6.toInt(), Look.GOLD, Look.GOLD)
+            } else {
+                intArrayOf(0xFFDFE6DF.toInt(), -1, -1)
+            }
             paint.shader = LinearGradient(
-                0f, body.top, 0f, face.bottom,
-                intArrayOf(0xFFDFE6DF.toInt(), -1, -1), floatArrayOf(0f, .8f, 1f), Shader.TileMode.CLAMP,
+                0f, body.top, 0f, face.bottom, colors, floatArrayOf(0f, .8f, 1f), Shader.TileMode.CLAMP,
             )
             drawPath(rounded(face, dp(4f), dp(12f), dp(4f)), paint)
             paint.shader = LinearGradient(

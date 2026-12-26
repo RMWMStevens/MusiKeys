@@ -9,6 +9,8 @@
 #include <cmath>
 #include <cstdint>
 
+#include "tempo.h"
+
 namespace musikeys {
 
 class SongClock {
@@ -19,8 +21,8 @@ public:
             std::llround(static_cast<double>(framePosition - startFrame) * 1e9 / sampleRate));
     }
 
-    void start(int64_t originNs, int64_t nowNs, double speed = 1.0) {
-        speed_ = speed;
+    void start(int64_t originNs, int64_t nowNs, Tempo tempo = {}) {
+        tempo_ = tempo;
         target_ = originNs;
         lastNowNs_ = nowNs;
         origin_.store(originNs, std::memory_order_release);
@@ -33,7 +35,7 @@ public:
     // below `stillUntil` both before and after: the song time up to which a jump is fine. A song passes its first
     // tile's time, as its tiles stand still until then
     void snap(int64_t shownNs, double stillUntil) {
-        const double after = static_cast<double>(shownNs - target_) / 1e9 * speed_;
+        const double after = tempo_.songAt(static_cast<double>(shownNs - target_) / 1e9);
         if (at(shownNs) < stillUntil && after < stillUntil) origin_.store(target_, std::memory_order_release);
     }
 
@@ -48,12 +50,12 @@ public:
 
     // Song time at a moment on the computer's clock. Safe from any thread.
     double at(int64_t ns) const {
-        return static_cast<double>(ns - origin_.load(std::memory_order_acquire)) / 1e9 * speed_;
+        return tempo_.songAt(static_cast<double>(ns - origin_.load(std::memory_order_acquire)) / 1e9);
     }
 
 private:
     std::atomic<int64_t> origin_{0};
-    double speed_ = 1.0;  // set in `start` before the origin is published
+    Tempo tempo_;  // set in `start` before the origin is published
     int64_t target_ = 0;
     int64_t lastNowNs_ = 0;
 };

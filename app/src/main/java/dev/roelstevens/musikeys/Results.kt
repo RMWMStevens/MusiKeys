@@ -1,7 +1,7 @@
 package dev.roelstevens.musikeys
 
 /** Why a song stopped, with the same numbers as in the C++ rules. */
-enum class Reason { None, Missed, TooEarly, TooLate, WrongColumn, Stopped, Finished }
+enum class Reason { None, Missed, TooEarly, TooLate, WrongColumn, Stopped, LetGo, Finished }
 
 fun starsFor(hits: Int, total: Int): Int = when {
     total <= 0 -> 0

@@ -37,3 +37,56 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** "too early" happened too often when Roel's partner played. **Undo:** easy, one number.
+
+## 5. What does the speed-up option do, and when is there a faster round?
+
+**Decision:** the song gets faster bit by bit, 15% by its end; "Great job!" with a faster round comes after every whole song, also with the option off (Roel, 2026-12-26).
+
+**Alternatives**
+- **Gradual, and rounds always (chosen):** the option only changes the speed inside one song.
+- All behind the option: off, the result screen as before.
+- Only per round: a round keeps one speed, and the option turns the rounds on.
+
+**Why:** not said. **Undo:** easy.
+
+## 6. How fast may a song get?
+
+**Decision:** each song has its own top speed, 1.5 to 2 times Normal, set so the screen never flashes too fast (Roel, 2026-12-26).
+
+**Alternatives**
+- **A top per song (chosen):** slow songs can go faster than busy ones.
+- 1.5 times for all: simpler, but slow songs stay easy.
+
+**Why:** not said. **Undo:** easy, a number per song.
+
+## 7. What if you let go of a long note too early?
+
+**Decision:** the song stops, like every other mistake; the last 0.3 seconds are free (Roel, 2026-12-26).
+
+**Alternatives**
+- **The song stops (chosen):** holding matters as much as tapping.
+- The song goes on and the tile does not count: no 100% or 3 stars in that play.
+
+**Why:** not said. **Undo:** easy.
+
+## 8. Which notes do you hold, and is that on at first?
+
+**Decision:** notes of 1 second or longer, and holding is on for everyone, with a switch to turn it off (Roel, 2026-12-26).
+
+**Alternatives**
+- **From 1 second, on (chosen):** some notes in 18 of 23 songs.
+- From 0.75 seconds: every note of Gymnopédie No. 1 becomes a long one.
+- Off until you turn it on.
+
+**Why:** not said. **Undo:** easy.
+
+## 9. Where does Quit go, and is your best round kept?
+
+**Decision:** Quit goes to the result screen, and the best round is kept for each song (Roel, 2026-12-26).
+
+**Alternatives**
+- **Result screen, kept (chosen):** you see how far you got and can play again.
+- The result screen, without keeping the round.
+- The song list, keeping the round.
+
+**Why:** not said. **Undo:** easy.

@@ -1,5 +1,6 @@
 #include "renderer.h"
 #include "core/game.h"
+#include "core/light.h"
 
 #include <android/log.h>
 #include <malloc.h>
@@ -25,6 +26,7 @@ constexpr int64_t kPeriodNs = 8'333'333;  // 120 frames a second
 constexpr float kFadeSeconds = 0.55f;     // how long a hit tile takes to fade away
 constexpr uint32_t kRail = 0x37433f;
 constexpr uint32_t kGold = 0xf2c95c;
+constexpr uint32_t kHoldLine = 0x8c6414;  // the brass line along a tile to hold
 
 constexpr const char* kVertex = R"(#version 300 es
 uniform vec2 screen;
@@ -158,7 +160,7 @@ void Renderer::run() {
         }
         const int64_t now = monotonicNs();
         const Scene scene = scenes_.scene(now, predictShown(now));
-        draw(scene);
+        const bool popping = draw(scene);
         if (nextFrameId_) {
             EGLuint64KHR id = 0;
             if (nextFrameId_(display_, surface_, &id)) queued_[queuedAt_++ % 8] = {id, now};
@@ -173,7 +175,7 @@ void Renderer::run() {
             mallopt(M_PURGE, 0);
         }
         measure();
-        moving = scene.moving;
+        moving = scene.moving || popping;
     }
 }
 
@@ -271,6 +273,12 @@ void Renderer::upload() {
     }
     nextPictures_.clear();
     nextPictures_.shrink_to_fit();
+    // The two lights, after Kotlin's pictures: kSpark and kBeam
+    constexpr int kSparkPixels = 64, kBeamRows = 256;
+    textures_.push_back(texture(kSparkPixels, kSparkPixels, sparkPicture(kSparkPixels).data()));
+    sizes_.emplace_back(kSparkPixels, kSparkPixels);
+    textures_.push_back(texture(1, kBeamRows, beamPicture(kBeamRows).data()));
+    sizes_.emplace_back(1, kBeamRows);
     warmUp_ = true;
 }
 
@@ -320,17 +328,18 @@ void Renderer::tile(int picture, float x, float y, float height, float alpha) {
     part(picture, left, top + whole - layout_.capBottom, width, layout_.capBottom, rows - layout_.capBottom, rows, alpha);
 }
 
-void Renderer::box(float x, float y, float width, float height, float radius, uint32_t rgb) {
+void Renderer::box(float x, float y, float width, float height, float radius, uint32_t rgb, float alpha) {
     glBindTexture(GL_TEXTURE_2D, white_);
     glUniform4f(rectAt_, x, y, width, height);
     glUniform2f(sourceAt_, 0, 1);
-    glUniform4f(tintAt_, static_cast<float>(rgb >> 16 & 255) / 255, static_cast<float>(rgb >> 8 & 255) / 255,
-                static_cast<float>(rgb & 255) / 255, 1);
+    // Premultiplied, as the blending takes it
+    glUniform4f(tintAt_, static_cast<float>(rgb >> 16 & 255) / 255 * alpha,
+                static_cast<float>(rgb >> 8 & 255) / 255 * alpha, static_cast<float>(rgb & 255) / 255 * alpha, alpha);
     glUniform3f(radiusAt_, radius, width, height);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
 }
 
-void Renderer::draw(const Scene& scene) {
+bool Renderer::draw(const Scene& scene) {
     glViewport(0, 0, width_, height_);
     glUseProgram(program_);
     glUniform2f(screenAt_, static_cast<float>(width_), static_cast<float>(height_));
@@ -352,6 +361,14 @@ void Renderer::draw(const Scene& scene) {
     static const std::vector<Tile> none;
     const auto& tiles = scene.tiles ? *scene.tiles : none;
     const bool animations = layout_.animations > 0;
+    // The column of a held tile lights up, under the tiles
+    for (int i = 0; i < std::min(scene.hits, static_cast<int>(tiles.size())); ++i) {
+        const Tile& tile = tiles[static_cast<size_t>(i)];
+        if (!animations || !tile.hold || scene.reason != 0 || scene.songTime >= tile.start + tile.length) continue;
+        part(kBeam, static_cast<float>(tile.column) * columnWidth, 0, columnWidth, static_cast<float>(height_), 0,
+             static_cast<float>(sizes_[kBeam].second), 1);
+    }
+
     for (size_t i = 0; i < tiles.size(); ++i) {
         const Tile& tile = tiles[i];
         const float bottom = layout_.lineY - static_cast<float>(tile.start - scene.songTime) * layout_.pixelsPerSecond;
@@ -364,36 +381,72 @@ void Renderer::draw(const Scene& scene) {
         } else if (static_cast<int>(i) == scene.wrong) {
             state = 2;
         } else if (static_cast<int>(i) < scene.hits) {
-            state = 1;
-            const float fade = static_cast<float>(scene.songTime - tile.hitTime) / kFadeSeconds;
+            state = tile.hold ? 3 : 1;
+            // A held tile stays until its note ends, then fades like a tapped one
+            const double from = tile.hold ? std::max<double>(tile.hitTime, tile.start + tile.length) : tile.hitTime;
+            const float fade = static_cast<float>(scene.songTime - from) / kFadeSeconds;
             if (animations) alpha = 1 - std::clamp(fade, 0.0f, 1.0f);
             if (scene.reason != 0) alpha *= 0.4f;
         } else if (scene.reason != 0) {
             alpha = 0.4f;
         }
         if (alpha <= 0) continue;
-        this->tile(kTiles + state, static_cast<float>(tile.column) * columnWidth + layout_.tilePad - layout_.tileMargin,
-                   top - layout_.tileMargin, bottom - top + 2 * layout_.tileMargin, alpha);
+        const float left = static_cast<float>(tile.column) * columnWidth;
+        this->tile(kTiles + state, left + layout_.tilePad - layout_.tileMargin, top - layout_.tileMargin,
+                   bottom - top + 2 * layout_.tileMargin, alpha);
+        const float length = bottom - top - 32 * layout_.dp;
+        if (tile.hold && length > 0) {
+            box(std::round(left + columnWidth / 2 - 3 * layout_.dp), top + 16 * layout_.dp, 6 * layout_.dp, length,
+                3 * layout_.dp, kHoldLine, alpha);
+        }
     }
 
     quad(kLine, 0, layout_.lineY, 1);
-    if (scene.bare) return;  // Timing and red line height: Kotlin draws the top bar and panel over the field
+    // A tap lights the line in its column for a moment
+    for (int i = std::min(scene.hits, static_cast<int>(tiles.size())) - 1; animations && !scene.bare && i >= 0; --i) {
+        const Tile& tile = tiles[static_cast<size_t>(i)];
+        const float age = static_cast<float>(scene.songTime - tile.hitTime);
+        if (age >= kSparkSeconds) break;  // and every tile before it
+        if (age < 0 || scene.reason != 0) continue;
+        const float height = kSparkHeight * layout_.dp;
+        part(kSpark, static_cast<float>(tile.column) * columnWidth, layout_.lineY + 8 * layout_.dp - height / 2,
+             columnWidth, height, 0, static_cast<float>(sizes_[kSpark].second),
+             kSparkAlpha * (1 - age / kSparkSeconds));
+    }
+    if (scene.bare) return false;  // Timing and red line height: Kotlin draws the top bar and panel over the field
     quad(scene.waiting ? kHudWaiting : kHudPlaying, 0, 0, 1);
 
     const int total = static_cast<int>(tiles.size());
     const float trackWidth = layout_.trackRight - layout_.trackLeft;
-    const float done = total ? static_cast<float>(scene.hits) / static_cast<float>(total) : 0;
+    const float done = total ? static_cast<float>(scene.counted) / static_cast<float>(total) : 0;
     box(layout_.trackLeft, layout_.trackTop, trackWidth, layout_.trackHeight, layout_.trackHeight / 2, kRail);
     if (done > 0) {
         box(layout_.trackLeft, layout_.trackTop, std::max(trackWidth * done, layout_.trackHeight), layout_.trackHeight,
             layout_.trackHeight / 2, kGold);
     }
-    const int percent = percentFor(scene.hits, total);
-    for (const int mark : {25, 65, 100}) {
-        const int star = percent >= mark ? kStarOn : kStarOff;
-        const auto index = static_cast<size_t>(star);
-        quad(star, layout_.trackLeft + trackWidth * static_cast<float>(mark) / 100 - static_cast<float>(sizes_[index].first) / 2,
-             layout_.trackTop + layout_.trackHeight / 2 - static_cast<float>(sizes_[index].second) / 2, 1);
+    const int percent = percentFor(scene.counted, total);
+    const int64_t now = monotonicNs();
+    bool popping = false;
+    constexpr int kMarks[] = {25, 65, 100};
+    for (int k = 0; k < 3; ++k) {
+        const int mark = kMarks[k];
+        const bool earned = percent >= mark;
+        // An earned star pops once
+        if (!earned) popNs_[k] = 0;
+        else if (popNs_[k] == 0) popNs_[k] = now;
+        const float age = earned ? static_cast<float>(now - popNs_[k]) / 1e9f : kPopSeconds;
+        float scale = 1;
+        if (animations && age < kPopSeconds) {
+            scale = kPopScale - (kPopScale - 1) * age / kPopSeconds;
+            popping = true;
+        }
+        const int star = earned ? kStarOn : kStarOff;
+        const auto& size = sizes_[static_cast<size_t>(star)];
+        const float width = static_cast<float>(size.first) * scale;
+        const float height = static_cast<float>(size.second) * scale;
+        part(star, std::round(layout_.trackLeft + trackWidth * static_cast<float>(mark) / 100 - width / 2),
+             std::round(layout_.trackTop + layout_.trackHeight / 2 - height / 2), width, height, 0,
+             static_cast<float>(size.second), 1);
     }
 
     // The percentage, from its right edge leftwards
@@ -410,12 +463,13 @@ void Renderer::draw(const Scene& scene) {
         rest /= 10;
     } while (rest > 0);
 
-    // Why the song stopped. A finished song (6) needs no label.
-    if (scene.reason >= 1 && scene.reason <= 5) {
+    // Why the song stopped. A finished song needs no label.
+    if (scene.reason >= 1 && scene.reason < static_cast<int>(Reason::Finished)) {
         const int label = kLabel + scene.reason - 1;
         quad(label, (static_cast<float>(width_) - static_cast<float>(sizes_[static_cast<size_t>(label)].first)) / 2,
              layout_.labelTop, 1);
     }
+    return popping;
 }
 
 }  // namespace musikeys

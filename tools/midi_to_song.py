@@ -46,6 +46,7 @@ class Song:
     pedal: bool = True         # each note rings at least a second
     licence: str = "public domain"  # of the MIDI file, as the song file says it
     tune: tuple = ()           # (from, to) in quarter notes of the file, where the left hand has the tune
+    top: int = 200             # the top speed in percent; a busy song flashes over the limit above it
 
 
 def at_speed(speed, *ranges):
@@ -63,7 +64,7 @@ SONGS = [
     # The opening theme with its written repeats (A A B B, ending on A), slower than the score's 72
     Song("fur_elise", "Für Elise, Ludwig van Beethoven", 931, "fur_Elise_WoO59.mid", 0.25,
          at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25)),
-         tune=((18.5, 22),)),  # the hands take turns on the high-low part
+         tune=((18.5, 22),), top=150),  # the hands take turns on the high-low part
     Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117)),
          melody_only=True),
     Song("the_entertainer", "The Entertainer, Scott Joplin", 263, "entertainer.mid", 0.25, at_speed(60, (0, 71.25)),
@@ -73,9 +74,9 @@ SONGS = [
          "Dans_l_antre_du_roi_de_la_montagne.mid", 0.5,
          [(20, 36, 88), (52, 68, 92), (100, 116, 96), (116, 132, 100), (132, 148, 104), (148, 164, 108),
           (164, 180, 112), (180, 196, 116), (276, 292, 120), (300, 308, 120)],
-         melody_only=True, pedal=False),
+         melody_only=True, pedal=False, top=150),
     Song("rondo_alla_turca", "Rondo alla Turca, Wolfgang Amadeus Mozart", 108, "KV331_3_RondoAllaTurca.mid", 0.5,
-         at_speed(120, (0, 128)), pedal=False),
+         at_speed(120, (0, 128)), pedal=False, top=150),
     # The opening, then the end of the piece: the two join on the same bar
     Song("clair_de_lune", "Clair de lune, Claude Debussy", 1778, "debussy_Ste_Bergamesq_Clair.mid", 0.25,
          at_speed(75, (0, 36), (261, 322.5))),
@@ -83,7 +84,7 @@ SONGS = [
     Song("prelude_in_c_every", "Prelude in C, every note, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.25,
          at_speed(60, (0, 76), (136, 140)), left_first=True),
     Song("rondo_alla_turca_every", "Rondo alla Turca, every note, Wolfgang Amadeus Mozart", 108,
-         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False),
+         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False, top=150),
     # The songs to earn. Lullaby: both verses, without the two bars before the voice starts
     Song("lullaby", "Lullaby, Johannes Brahms", 1037, "Wiegenlied.mid", 0.5,
          at_speed(72, (5.5, 53.5), (5.5, 53.5))),
@@ -102,7 +103,7 @@ SONGS = [
     # intro, A with its first ending, A again with the second ending, B likewise, then the coda
     Song("arabesque", "Arabesque, Friedrich Burgmüller", 203, "25EF-02.mid", 0.5,
          at_speed(100, (0, 20), (4, 18), (20, 22), (22, 54), (22, 52), (54, 56), (56, 66)),
-         pedal=False),
+         pedal=False, top=160),
     # Pathétique: the opening theme (bars 1-16), the F minor part (17-28) and the return (29-36)
     Song("pathetique_slow", "Pathétique Sonata, slow part, Ludwig van Beethoven", 295, "pathetique-2.mid", 0.5,
          at_speed(60, (0, 72))),
@@ -119,14 +120,14 @@ SONGS = [
     # after the second ending (the file's bar grid sits half a beat after the print's)
     Song("maple_leaf_rag", "Maple Leaf Rag, Scott Joplin", 23, "maple.mid", 0.5,
          at_speed(100, (0, 128.5)), pedal=False,
-         tune=((12.5, 15), (44.5, 47))),  # the rising run is in the left hand alone
+         tune=((12.5, 15), (44.5, 47)), top=160),  # the rising run is in the left hand alone
     # Arabesque No. 1: the opening (bars 1-32)
     Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
          at_speed(110, (0, 128))),
     # Minute Waltz: the A section with its written repeat. The file holds the repeat written out,
     # so this plays to the chord of the second ending, where the print has Fine
     Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
-         at_speed(140, (0, 155)), pedal=False),
+         at_speed(140, (0, 155)), pedal=False, top=170),
     # Fantaisie-Impromptu: the allegro opening (bars 4-40), from one bar before the right hand starts
     Song("fantaisie_impromptu", "Fantaisie-Impromptu, Frédéric Chopin", 1693, "chopin_fantaisie-impromptu.mid", 1,
          at_speed(120, (12, 160)), pedal=False),
@@ -452,6 +453,8 @@ def convert(song):
             "# start length pitch column (1-4: a tile; L: plays by itself)"]
     if not song.pedal:
         text.append("pedal off")
+    if song.top != 200:
+        text.append(f"top {song.top}")
     # Notes of one tile must have the same start in the file too
     for note in sorted(right + left, key=lambda note: (round(note.start, 4), note.column == "L")):
         start = round(note.start, 4)

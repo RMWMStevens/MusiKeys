@@ -33,11 +33,13 @@ public:
     struct Loaded {
         Song song;
         std::vector<Tile> tiles;  // as they are drawn
+        std::vector<Tile> held;   // as they are drawn with long notes to hold
     };
     // All songs are loaded once, and the song itself never changes: the sound and draw threads can always read
     // the old one
     std::vector<Loaded> songs;
     std::atomic<int> chosen{0};
+    std::atomic<bool> holds{false};  // long notes are tiles to hold
     Mixer mixer;
     Audio audio{mixer, piano};
     Game game;
@@ -84,7 +86,10 @@ public:
             Loaded& next = songs.emplace_back();
             for (const SongTile& tile : song.tiles) {
                 next.tiles.push_back(
-                    {static_cast<float>(tile.start), static_cast<float>(tile.length), tile.column, 1e9f});
+                    {static_cast<float>(tile.start), static_cast<float>(tile.length), tile.column, 1e9f, false});
+                const double length = tile.isLong() ? tile.full : tile.length;
+                next.held.push_back(
+                    {static_cast<float>(tile.start), static_cast<float>(length), tile.column, 1e9f, tile.isLong()});
             }
             next.song = std::move(song);
         }
@@ -93,10 +98,11 @@ public:
     }
 
     // Shows the screen before a song. Not while one plays
-    void choose(int index) {
+    void choose(int index, bool hold) {
         if (phase == Phase::Playing) return;
         phase = Phase::Waiting;
         chosen = index;
+        holds = hold;
         renderer.redraw();
     }
 
@@ -109,14 +115,22 @@ public:
         renderer.redraw();
     }
 
-    bool play(int speedPercent, int timingMs, bool automatic) {
+    // The top speed of the chosen song in percent, 200 while the songs load
+    int top() {
+        const Loaded* loaded = chosenSong();
+        return loaded ? static_cast<int>(std::lround(loaded->song.top * 100)) : 200;
+    }
+
+    // The speed rises from `speedPercent` to `endPercent` by the last tile; the same number keeps it still
+    bool play(int speedPercent, int endPercent, bool hold, int timingMs, bool automatic) {
         const Loaded* next = chosenSong();
         if (!next || phase == Phase::Timing) return false;
-        const double speed = speedPercent / 100.0;
-        if (!game.reset(&next->song, speed)) return false;
+        const Tempo speed(speedPercent / 100.0, endPercent / 100.0, next->song.tiles.back().start);
+        if (!game.reset(&next->song, speed, hold)) return false;
+        holds = hold;
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
         automaticAtStart = automatic;
-        songSpeed = speed;
+        tempo = speed;
         running = false;
         mixer.startSong(&next->song, Mixer::kAtFirstTap, speed,
                         automatic ? SongMode::Automatic : SongMode::Play);
@@ -175,18 +189,27 @@ public:
         renderer.redraw();
     }
 
-    // Packs a reason and the number of tiles hit for Kotlin, or -1 when this call did not end the song
+    // Packs a reason and the number of tiles that count for Kotlin, or -1 when this call did not end the song
     jint claimEnd() {
         const Game::State state = game.state();
         if (state.reason == Reason::None || reported.exchange(true)) return -1;
         if (state.reason != Reason::Finished) mixer.stop();
-        return static_cast<jint>(state.reason) | state.next << 8;
+        return static_cast<jint>(state.reason) | state.hits() << 8;
     }
 
-    jint tap(int column, int64_t ns) {
+    // A finger lifted, or its touch was cancelled
+    jint lift(int finger, int64_t ns) {
+        const Loaded* playing = chosenSong();
+        if (phase != Phase::Playing || !playing || !game.lift(finger, songTime(ns, firstTime(playing->song)))) return -1;
+        const jint end = claimEnd();
+        if (end >= 0) renderer.redraw();
+        return end;
+    }
+
+    jint tap(int column, int finger, int64_t ns) {
         const Loaded* playing = chosenSong();
         if (phase != Phase::Playing || !playing) return -1;
-        const int tile = game.tap(column, songTime(ns, firstTime(playing->song)));
+        const int tile = game.tap(column, songTime(ns, firstTime(playing->song)), finger);
         if (tile >= 0) {
             // In Bluetooth mode the note already plays by itself: the tap only gets checked. Not the first
             // tile's: its tap starts the song
@@ -212,7 +235,7 @@ public:
         Loaded* loaded = chosenSong();
         if (!loaded) return scene;
         const Song& playing = loaded->song;
-        std::vector<Tile>& list = loaded->tiles;
+        std::vector<Tile>& list = holds ? loaded->held : loaded->tiles;
         scene.tiles = &list;
         const double first = firstTime(playing);
         if (current == Phase::Waiting) {
@@ -226,7 +249,7 @@ public:
             if (!running) {
                 const int64_t start = mixer.startFrame();
                 if (start != Mixer::kAtFirstTap) {
-                    startClock(start, songSpeed);
+                    startClock(start, tempo);
                     running.store(true, std::memory_order_release);
                 }
             }
@@ -259,6 +282,7 @@ public:
         const Game::State state = game.state();
         scene.songTime = frozen;
         scene.hits = state.next;
+        scene.counted = state.hits();
         scene.reason = static_cast<int>(state.reason);
         scene.wrong = state.wrong;
         scene.moving = current == Phase::Playing && !ended;
@@ -311,17 +335,17 @@ public:
             const int64_t now = monotonicNs();
             const int64_t origin = SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate);
             // In real seconds: the clock's song time against what the timestamp says
-            difference = (clock.at(now) / songSpeed - static_cast<double>(now - origin) / 1e9) * 1000;
+            difference = (tempo.realAt(clock.at(now)) - static_cast<double>(now - origin) / 1e9) * 1000;
         }
         std::snprintf(out, size,
                       "song end: song %d, tiles %d/%d, dropouts %d, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
-                      "frame lead %.1f ms, speed %.0f%%, timing %d ms, bluetooth %s",
-                      chosen.load(), game.state().next, game.total(), audio.xruns() - xrunsAtStart,
+                      "frame lead %.1f ms, speed %.0f%% to %.0f%%, timing %d ms, bluetooth %s, hold %s",
+                      chosen.load(), game.state().hits(), game.total(), audio.xruns() - xrunsAtStart,
                       audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
-                      at(0.95), at(1.0), difference, renderer.leadMillis(), songSpeed * 100,
+                      at(0.95), at(1.0), difference, renderer.leadMillis(), tempo.from * 100, tempo.to * 100,
                       static_cast<int>(offsetNs.load(std::memory_order_relaxed) / 1'000'000),
-                      automaticAtStart ? "mode" : "off");
+                      automaticAtStart ? "mode" : "off", holds ? "on" : "off");
     }
 
 private:
@@ -344,7 +368,7 @@ private:
     }
 
     // Starts the clock at the sound frame where song time is 0
-    void startClock(int64_t frame, double speed) {
+    void startClock(int64_t frame, Tempo speed) {
         const int64_t now = monotonicNs();
         startFrame = frame;
         // Without a timestamp, a frame counts as heard when it is written
@@ -376,9 +400,9 @@ private:
         // The stream was lost and opened again: Kotlin starts the notes again
         if (audio.takeDisconnect()) soundLost();
         if (timingStarts.exchange(false)) {
-            startClock(audio.framesWritten() + static_cast<int64_t>((1.0 - kTimingLead) * audio.sampleRate()), 1.0);
+            startClock(audio.framesWritten() + static_cast<int64_t>((1.0 - kTimingLead) * audio.sampleRate()), {});
             scheduledBeats = 1;  // beat 0 is scheduled here
-            mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
+            mixer.startSong(&timingSong, startFrame, {}, SongMode::Automatic);
         }
         followSound(now);
         // These tiles already move, so the first one may jump once: better than seconds out of step
@@ -387,7 +411,7 @@ private:
         // Each beat's note is scheduled once the previous one has sounded
         const int rate = audio.sampleRate();
         while (startFrame + static_cast<int64_t>(scheduledBeats - 1) * rate < audio.framesWritten()) {
-            mixer.startSong(&timingSong, startFrame + static_cast<int64_t>(scheduledBeats) * rate, 1.0,
+            mixer.startSong(&timingSong, startFrame + static_cast<int64_t>(scheduledBeats) * rate, {},
                             SongMode::Automatic);
             ++scheduledBeats;
         }
@@ -403,7 +427,7 @@ private:
         const int first = std::max(0, beat - 2);
         for (int k = first; k < first + 6; ++k) {
             timingTiles.push_back(
-                {static_cast<float>(k), 0.25f, 1 + (k & 1), songNow >= k ? static_cast<float>(k) : 1e9f});
+                {static_cast<float>(k), 0.25f, 1 + (k & 1), songNow >= k ? static_cast<float>(k) : 1e9f, false});
         }
         scene.tiles = &timingTiles;
         scene.songTime = songNow;
@@ -426,7 +450,7 @@ private:
     int64_t startFrame = 0;
     int64_t lastStamp = 0;
     double frozen = 0;
-    double songSpeed = 1.0;  // of the song playing now
+    Tempo tempo;  // of the song playing now
     int xrunsAtStart = 0;
 };
 
@@ -491,12 +515,13 @@ NATIVE(jboolean, load)(JNIEnv* env, jobject, jobject assets, jobjectArray files)
     return app().load(AAssetManager_fromJava(env, assets), names);
 }
 
-NATIVE(void, choose)(JNIEnv*, jobject, jint index) { app().choose(index); }
+NATIVE(void, choose)(JNIEnv*, jobject, jint index, jboolean hold) { app().choose(index, hold); }
+NATIVE(jint, top)(JNIEnv*, jobject) { return app().top(); }
 
 NATIVE(void, setArt)(JNIEnv* env, jobject, jfloatArray layoutValues, jobjectArray bitmaps) {
     musikeys::Layout layout{};
-    static_assert(sizeof(layout) == 16 * sizeof(float), "GameArt.kt sends 16 numbers");
-    env->GetFloatArrayRegion(layoutValues, 0, 16, reinterpret_cast<float*>(&layout));
+    static_assert(sizeof(layout) == 17 * sizeof(float), "GameArt.kt sends 17 numbers");
+    env->GetFloatArrayRegion(layoutValues, 0, 17, reinterpret_cast<float*>(&layout));
     std::vector<musikeys::Picture> pictures(static_cast<size_t>(env->GetArrayLength(bitmaps)));
     for (size_t i = 0; i < pictures.size(); ++i) {
         jobject bitmap = env->GetObjectArrayElement(bitmaps, static_cast<jsize>(i));
@@ -525,8 +550,9 @@ NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
 
 NATIVE(jboolean, openSound)(JNIEnv*, jobject) { return app().audio.open(); }
 NATIVE(void, closeSound)(JNIEnv*, jobject) { app().audio.close(); }
-NATIVE(jboolean, play)(JNIEnv*, jobject, jint speedPercent, jint timingMs, jboolean automatic) {
-    return app().play(speedPercent, timingMs, automatic);
+NATIVE(jboolean, play)(JNIEnv*, jobject, jint speedPercent, jint endPercent, jboolean hold, jint timingMs,
+                       jboolean automatic) {
+    return app().play(speedPercent, endPercent, hold, timingMs, automatic);
 }
 NATIVE(void, reset)(JNIEnv*, jobject) { app().reset(); }
 NATIVE(jboolean, listen)(JNIEnv*, jobject, jint index, jint speedPercent) {
@@ -534,7 +560,8 @@ NATIVE(jboolean, listen)(JNIEnv*, jobject, jint index, jint speedPercent) {
 }
 NATIVE(jboolean, listening)(JNIEnv*, jobject) { return app().listening(); }
 NATIVE(void, stopListening)(JNIEnv*, jobject) { app().mixer.stop(); }
-NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jlong ns) { return app().tap(column, ns); }
+NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jint finger, jlong ns) { return app().tap(column, finger, ns); }
+NATIVE(jint, lift)(JNIEnv*, jobject, jint finger, jlong ns) { return app().lift(finger, ns); }
 NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
 NATIVE(jint, total)(JNIEnv*, jobject) { return app().game.total(); }
 NATIVE(jint, soundDeviceId)(JNIEnv*, jobject) { return app().audio.deviceId(); }
