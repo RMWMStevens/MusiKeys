@@ -231,6 +231,7 @@ private:
         const double step = std::pow(2.0, (pitch - sample->pitch) / 12.0) * sample->rate / rate_;
         // With the pedal of the score a note rings for at least a second; without it, notes must not blur.
         // At a higher speed the note rings shorter, so the mix stays as clean as at 100%.
+        // loudness.h predicts each song's level from these same hold and fade times
         const int64_t held = std::llround(std::max(pedal_ ? 1.0 : 0.3, length) * rate_ / speedNow_);
         const double fade = pedal_ ? 0.5 : 0.2;
         // Above 100% more notes sound at once, and a short sample still rings its full natural length:

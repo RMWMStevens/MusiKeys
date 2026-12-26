@@ -1,6 +1,5 @@
 # Prelude in E minor, Frédéric Chopin. From Mutopia 921 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
-gain 0.35
 0.0000 0.6250 59 4
 0.6250 0.2083 71 2
 0.8333 2.5000 71 L

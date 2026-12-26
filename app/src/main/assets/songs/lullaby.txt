@@ -1,6 +1,5 @@
 # Lullaby, Johannes Brahms. From Mutopia 1037 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
-gain 0.45
 0.0000 0.4167 67 4
 0.0000 0.8333 46 L
 0.4167 0.4167 67 4

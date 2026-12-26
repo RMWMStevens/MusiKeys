@@ -4,7 +4,8 @@
 
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
-all. The lines `pedal off` and `gain 0.4` change how the song sounds (default: pedal on, gain 0.6).
+all. The line `pedal off` changes how the song sounds (default: pedal on). The app sets each song's level
+from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
 and the left hand play by themselves. Where the right hand has no tile for over 3 s, chords of the left hand
@@ -36,7 +37,6 @@ class Song:
     melody_only: bool = False  # no tile below a longer note that still sounds
     left_first: bool = False   # the file's first track is the left hand
     pedal: bool = True         # each note rings at least a second
-    gain: float = 0.6          # keeps the limiter below 0.5% of the samples
     licence: str = "public domain"  # of the MIDI file, as the song file says it
 
 
@@ -47,47 +47,47 @@ def at_speed(speed, *ranges):
 SONGS = [
     # The second half is repeated
     Song("ode_to_joy", "Ode to Joy, Ludwig van Beethoven", 528, "ode.mid", 0.5, at_speed(88, (0, 64), (32, 64)),
-         melody_only=True, pedal=False, gain=0.4),
+         melody_only=True, pedal=False),
     Song("minuet_in_g", "Minuet in G, Christian Petzold", 75, "anna-magdalena-04.mid", 0.5, at_speed(96, (0, 96)),
-         pedal=False, gain=0.55),
+         pedal=False),
     Song("prelude_in_c", "Prelude in C, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.5,
          at_speed(66, (0, 76), (136, 140)), left_first=True),
     # The opening theme with its written repeats (A A B B, ending on A), slower than the score's 72
     Song("fur_elise", "Für Elise, Ludwig van Beethoven", 931, "fur_Elise_WoO59.mid", 0.25,
          at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25))),
     Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117)),
-         melody_only=True, gain=0.5),
+         melody_only=True),
     Song("the_entertainer", "The Entertainer, Scott Joplin", 263, "entertainer.mid", 0.25, at_speed(60, (0, 71.25)),
-         pedal=False, gain=0.35),
+         pedal=False),
     # Faster per part, as the piece does
     Song("mountain_king", "In the Hall of the Mountain King, Edvard Grieg", 1888,
          "Dans_l_antre_du_roi_de_la_montagne.mid", 0.5,
          [(20, 36, 88), (52, 68, 92), (100, 116, 96), (116, 132, 100), (132, 148, 104), (148, 164, 108),
           (164, 180, 112), (180, 196, 116), (276, 292, 120), (300, 308, 120)],
-         melody_only=True, pedal=False, gain=0.45),
+         melody_only=True, pedal=False),
     Song("rondo_alla_turca", "Rondo alla Turca, Wolfgang Amadeus Mozart", 108, "KV331_3_RondoAllaTurca.mid", 0.5,
-         at_speed(120, (0, 128)), pedal=False, gain=0.35),
+         at_speed(120, (0, 128)), pedal=False),
     # The opening, then the end of the piece: the two join on the same bar
     Song("clair_de_lune", "Clair de lune, Claude Debussy", 1778, "debussy_Ste_Bergamesq_Clair.mid", 0.25,
-         at_speed(75, (0, 36), (261, 322.5)), gain=0.5),
+         at_speed(75, (0, 36), (261, 322.5))),
     # With "Tap every note" on: slower, so each note of the melody can be a tile
     Song("prelude_in_c_every", "Prelude in C, every note, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.25,
          at_speed(60, (0, 76), (136, 140)), left_first=True),
     Song("rondo_alla_turca_every", "Rondo alla Turca, every note, Wolfgang Amadeus Mozart", 108,
-         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False, gain=0.35),
+         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False),
     # The songs to earn. Lullaby: both verses, without the two bars before the voice starts
     Song("lullaby", "Lullaby, Johannes Brahms", 1037, "Wiegenlied.mid", 0.5,
-         at_speed(72, (5.5, 53.5), (5.5, 53.5)), gain=0.45),
+         at_speed(72, (5.5, 53.5), (5.5, 53.5))),
     # From the entry of the first violin to the end of the well-known high part, then the last two bars
     Song("canon_in_d", "Canon in D, Johann Pachelbel", 2047, "canon_per_3_violini_e_basso.mid", 0.5,
-         at_speed(63, (8, 72), (216, 225)), pedal=False, gain=0.4,
+         at_speed(63, (8, 72), (216, 225)), pedal=False,
          licence="CC BY 4.0, Michael Fischer v. Mollard, changed"),
     Song("traumerei", "Träumerei, Robert Schumann", 504, "SchumannOp15No07.mid", 0.5, at_speed(72, (0, 97)),
-         melody_only=True, gain=0.4),
+         melody_only=True),
     Song("prelude_in_e_minor", "Prelude in E minor, Frédéric Chopin", 921, "Chop-28-4a.mid", 0.25,
-         at_speed(72, (0, 103)), gain=0.35),
+         at_speed(72, (0, 103))),
     Song("waltz_in_a_flat", "Waltz in A-flat, Johannes Brahms", 794, "waltz-op39-15.mid", 0.5,
-         at_speed(108, (0, 131)), gain=0.3),
+         at_speed(108, (0, 131))),
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
@@ -301,8 +301,6 @@ def convert(song):
             "# start length pitch column (1-4: a tile; L: plays by itself)"]
     if not song.pedal:
         text.append("pedal off")
-    if song.gain != 0.6:
-        text.append(f"gain {song.gain}")
     # Notes of one tile must have the same start in the file too
     for note in sorted(right + left, key=lambda note: (round(note.start, 4), note.column == "L")):
         start = round(note.start, 4)

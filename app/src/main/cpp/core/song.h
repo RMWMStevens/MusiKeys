@@ -29,11 +29,12 @@ struct Song {
     std::vector<SongTile> tiles;
     std::vector<Note> left;  // play by themselves
     bool pedal = true;       // each note rings for at least a second
-    float gain = 0.6f;       // of each note: lower for songs with big chords
+    float gain = 0.6f;       // of each note: Loudness sets it from the notes at load; the default serves
+                             // songs built in code, such as the Timing metronome
 };
 
-// Returns the song of a text file with "start length pitch column" lines and, before them, optional
-// "pedal off" and "gain 0.4" lines; an empty song when a line is wrong.
+// Returns the song of a text file with "start length pitch column" lines and, before them, an optional
+// "pedal off" line; an empty song when a line is wrong. The level is not in the file: Loudness computes it.
 inline Song parseSong(const std::string& text) {
     struct Tapped {
         Note note;
@@ -52,11 +53,6 @@ inline Song parseSong(const std::string& text) {
             fields >> word >> value;
             if (value != "on" && value != "off") return {};
             song.pedal = value == "on";
-            continue;
-        }
-        if (line.rfind("gain ", 0) == 0) {
-            std::string word;
-            if (!(fields >> word >> song.gain) || song.gain <= 0 || song.gain > 1) return {};
             continue;
         }
         Note note{};
