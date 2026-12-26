@@ -27,5 +27,5 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261225-songs.md](20261225-songs.md) | Which songs come first and which you earn first, how the song screens look, what you tap when a melody is too fast, listening to and opening a song |
 | [20261225-progress.md](20261225-progress.md) | How your progress is kept when you lose your phone |
 | [20261225-settings.md](20261225-settings.md) | The settings: song speed, timing, Bluetooth mode, less motion, repeated notes, licences |
-| [20261226-releases.md](20261226-releases.md) | How MusiKeys gets on Roel's phone |
+| [20261226-releases.md](20261226-releases.md) | How MusiKeys gets on Roel's phone, and its app ID |
 | [20261226-equal-loudness.md](20261226-equal-loudness.md) | Whether every song plays at about the same loudness |

@@ -143,6 +143,9 @@ public:
         const uint32_t generation = generation_.load(std::memory_order_acquire);
         if (stops != seenStops_) {
             seenStops_ = stops;
+            // A tap that waits came before the stop (a right and a wrong finger at once): start it first, so
+            // the stop fades it too
+            startTaps(firstFrame);
             for (auto& voice : voices_) release(voice);
             left_ = nullptr;
         }
@@ -159,12 +162,7 @@ public:
                 pedal_ = left_->pedal;
             }
         }
-        Tap tapped{};
-        while (taps_.pop(tapped)) {
-            play(*tapped.tile, 0);
-            if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
-        }
-        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+        startTaps(firstFrame);
         // The frame within this block at which a note of the song starts, or -1 when it comes later
         const auto delayOf = [this, firstFrame, frames](double start) {
             const int64_t frame = leftStart_ + std::llround(start * rate_ / speedNow_);
@@ -205,6 +203,16 @@ private:
         float fade = 0;       // gain lost per frame once released
         uint64_t age = 0;
     };
+
+    // Starts the tiles tapped since the last block, at its first frame
+    void startTaps(int64_t firstFrame) {
+        Tap tapped{};
+        while (taps_.pop(tapped)) {
+            play(*tapped.tile, 0);
+            if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
+        }
+        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+    }
 
     void release(Voice& voice) {
         if (!voice.sample) return;

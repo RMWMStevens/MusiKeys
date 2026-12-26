@@ -124,6 +124,7 @@
                     android:layout_height="wrap_content"
                     android:paddingBottom="8dp"
                     android:text="@string/song_speed_text"
+                    android:fontFeatureSettings="lnum"
                     android:textColor="@color/quiet"
                     android:textSize="17sp"
                     android:visibility="gone" />
@@ -494,6 +495,7 @@
                     android:layout_height="wrap_content"
                     android:paddingBottom="8dp"
                     android:text="@string/licences_text"
+                    android:fontFeatureSettings="lnum"
                     android:textColor="@color/quiet"
                     android:textSize="17sp"
                     android:visibility="gone" />

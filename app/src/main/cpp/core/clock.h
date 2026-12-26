@@ -28,6 +28,13 @@ public:
     // A new measurement of the origin. `advance` moves toward it.
     void observe(int64_t originNs) { target_ = originNs; }
 
+    // Takes the last measurement at once while the tiles stand still: when song time at `shownNs`, the moment
+    // the next frame is seen, is below `stillUntil` both before and after, so nothing moves on the screen
+    void snap(int64_t shownNs, double stillUntil) {
+        const double after = static_cast<double>(shownNs - target_) / 1e9 * speed_;
+        if (at(shownNs) < stillUntil && after < stillUntil) origin_.store(target_, std::memory_order_release);
+    }
+
     // Called each frame: eases toward the measured origin by at most 2% of the time that passed, so song
     // time still runs forward when the sound turns out slower.
     void advance(int64_t nowNs) {

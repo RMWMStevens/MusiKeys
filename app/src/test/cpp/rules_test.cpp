@@ -9,6 +9,7 @@
 
 #include "core/clock.h"
 #include "core/game.h"
+#include "core/java_thread.h"
 #include "core/loudness.h"
 #include "core/mixer.h"
 #include "piano_files.h"
@@ -668,7 +669,89 @@ static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
     }
 }
 
+// A right and a wrong finger at once: the tap and the stop wait for the same block, and the note must fade
+static void render_tapAndStopInOneBlock_fadesTheNote() {
+    Piano piano;
+    Sample sample;
+    sample.rate = 1000;
+    sample.pitch = 60;
+    sample.data.assign(20000, 8000);
+    piano.samples.push_back(sample);
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    const SongTile one = tileOf({60});
+    mixer.tap(one, 42);
+    mixer.stop();
+    std::vector<float> block(100);
+    mixer.render(block.data(), 100, 0);
+    mixer.render(block.data(), 100, 100);
+    CHECK(mixer.sounding() == 0);
+}
+
+// No sound timestamp when a song starts: the first one is taken at once while the tiles stand still
+static void snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill() {
+    constexpr int64_t second = 1'000'000'000, delay = 200'000'000;
+    const int64_t origin = 5 * second;
+    SongClock clock;
+    clock.start(origin, 3 * second);  // song time -2 now, as the tiles stand still
+    clock.observe(origin + delay);
+    clock.snap(3 * second + second / 2, Game::kLead);
+    CHECK(std::fabs(clock.at(origin + delay)) < 1e-9);
+
+    // Once the tiles move, a measurement only eases in
+    clock.observe(origin + 2 * delay);
+    clock.snap(origin + delay, Game::kLead);
+    CHECK(std::fabs(clock.at(origin + delay)) < 1e-9);
+
+    // A measurement that would put the tiles past the still point eases in too
+    SongClock early;
+    early.start(origin, 3 * second);
+    early.observe(origin - 2 * second);
+    early.snap(3 * second + second / 2, Game::kLead);
+    CHECK(std::fabs(early.at(origin)) < 1e-9);
+}
+
+struct FakeEnv {};
+// Stands in for the Java machine: counts what a thread does
+struct FakeVm {
+    bool attached = false;
+    int attaches = 0, detaches = 0;
+    FakeEnv env;
+    int GetEnv(void** out, int) {
+        if (!attached) return -2;  // JNI_EDETACHED
+        *out = &env;
+        return 0;
+    }
+    int AttachCurrentThread(FakeEnv** out, void*) {
+        attached = true;
+        ++attaches;
+        *out = &env;
+        return 0;
+    }
+    int DetachCurrentThread() {
+        attached = false;
+        ++detaches;
+        return 0;
+    }
+};
+
+static void withJavaThread_unattachedThread_isDetachedAfterTheCall() {
+    int calls = 0;
+    FakeVm fresh;
+    withJavaThread<FakeEnv>(fresh, 1, [&](FakeEnv*) { ++calls; });
+    CHECK(fresh.attaches == 1 && fresh.detaches == 1 && !fresh.attached);
+
+    FakeVm own;  // a thread Java already knows stays attached
+    own.attached = true;
+    withJavaThread<FakeEnv>(own, 1, [&](FakeEnv*) { ++calls; });
+    CHECK(own.attaches == 0 && own.detaches == 0 && own.attached);
+    CHECK(calls == 2);
+}
+
 int main() {
+    render_tapAndStopInOneBlock_fadesTheNote();
+    snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill();
+    withJavaThread_unattachedThread_isDetachedAfterTheCall();
     parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
     parseSong_notesAtOnce_areOneTile();
     tap_inTime_hitsTheTile();

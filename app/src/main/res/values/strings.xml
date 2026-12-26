@@ -53,7 +53,8 @@
     <string name="timing_row">Timing, %1$d ms</string>
     <string name="timing_value">%1$d ms</string>
     <string name="back_to_settings">Back to the settings</string>
-    <string name="timing_help">Press − or + until you hear each note as its tile touches the red line.</string>
+    <!-- Short: at 200% text on a narrow screen a third line would hide the red line -->
+    <string name="timing_help">Set − or + so notes sound on the red line.</string>
     <string name="timing_earlier">10 milliseconds earlier</string>
     <string name="timing_later">10 milliseconds later</string>
     <string name="minus">−</string>
@@ -65,7 +66,7 @@
     <string name="about_less_motion">About less motion</string>
     <string name="less_motion_text">No glow, and tiles do not fade after a tap.</string>
     <string name="music_licences">Music and licences</string>
-    <string name="licences_text">Music: Ludwig van Beethoven, Christian Petzold, Johann Sebastian Bach, Erik Satie, Scott Joplin, Edvard Grieg, Wolfgang Amadeus Mozart, Claude Debussy, Johannes Brahms, Johann Pachelbel, Robert Schumann, Frédéric Chopin, typeset for the Mutopia Project. Canon in D: score by Michael Fischer v. Mollard, changed, CC BY 4.0 (creativecommons.org/licenses/by/4.0). Piano: Upright Piano KW by the FreePats project, CC0. Letters: Marcellus by Brian J. Bonislawsky (Astigmatic), Alegreya Sans by the Alegreya Sans Project Authors, OFL 1.1. Code: Oboe by Google, Frame Pacing by Google and the Android Open Source Project, Kotlin by JetBrains, Apache 2.0; libc++ by the LLVM Project, Apache 2.0 with LLVM exception; dr_flac by David Reid, public domain.</string>
+    <string name="licences_text">Music: Ludwig van Beethoven, Christian Petzold, Johann Sebastian Bach, Erik Satie, Scott Joplin, Edvard Grieg, Wolfgang Amadeus Mozart, Claude Debussy, Johannes Brahms, Johann Pachelbel, Robert Schumann, Frédéric Chopin, typeset for the Mutopia Project. Canon in D: score by Michael Fischer v. Mollard, changed, CC BY 4.0 (creativecommons.org/licenses/by/4.0). Piano: Upright Piano KW by the FreePats project, CC0. Letters: Marcellus by Brian J. Bonislawsky (Astigmatic), Alegreya Sans by the Alegreya Sans Project Authors, OFL 1.1. Code: Oboe by Google, Frame Pacing by Google and the Android Open Source Project, Kotlin by JetBrains, Apache 2.0; libc++ by the LLVM Project, Apache 2.0 with LLVM exception; dr_flac by David Reid, public domain. Licence texts and every source: github.com/RMWMStevens/MusiKeys</string>
 
     <string name="ask">Tap when a tile touches the red line.</string>
     <string name="play">Play</string>
