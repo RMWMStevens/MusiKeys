@@ -122,6 +122,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/michael_row_the_boat_ashore.txt` | Michael, Row the Boat Ashore | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Michael,_Row_the_Boat_Ashore) |
 | `songs/minuet_in_g_minor.txt` | Minuet in G minor | Christian Petzold; typeset for the Mutopia Project | Public domain | [Mutopia piece 76](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76), [print](https://archive.org/details/31761108662891) |
 | `songs/mo_li_hua.txt` | Jasmine Flower (Mo Li Hua) | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Mo_Li_Hua) |
+| `songs/moment_musical_no_3.txt` | Moment musical No. 3 (Op. 94), bars 1-34 | Franz Schubert; typeset for the Mutopia Project | Public domain | [Mutopia piece 1023](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1023), [print](https://archive.org/details/momentsmusicauxf00schu) |
 | `songs/morning_has_broken.txt` | Morning Has Broken | Traditional | Public domain | [print](https://archive.org/details/songshymnsofgael00macb/page/n79) |
 | `songs/morning_mood.txt` | Morning Mood | Edvard Grieg | Public domain | [print](https://archive.org/details/PeerGyntSuiteNo.1Op.46morningMood) |
 | `songs/musette_in_d.txt` | Musette in D (BWV Anh. 126), from the Notebook for Anna Magdalena Bach | Anonymous; typeset for the Mutopia Project | Public domain | [Mutopia piece 79](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79), [print](https://archive.org/details/31761108662891) |
@@ -139,6 +140,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/old_french_song.txt` | Old French Song | Pyotr Ilyich Tchaikovsky; typeset for the Mutopia Project | Public domain | [Mutopia piece 2080](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080), [print](https://archive.org/details/albumforyoungtwe00tcha) |
 | `songs/old_macdonald_had_a_farm.txt` | Old MacDonald Had a Farm | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm) |
 | `songs/oranges_and_lemons.txt` | Oranges and Lemons | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/oranges.xml) |
+| `songs/pathetique_rondo.txt` | Pathétique Sonata, rondo (Op. 13), bars 1-43 | Ludwig van Beethoven; typeset for the Mutopia Project | Public domain | [Mutopia piece 296](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=296), [print](https://archive.org/details/b10012382) |
 | `songs/pavane.txt` | Pavane | Gabriel Fauré | Public domain | [print](https://www.mutopiaproject.org/ftp/FaureG/O50/GF_pavane50/GF_pavane50-lys.zip) |
 | `songs/peter_and_the_wolf.txt` | Peter and the Wolf | Sergei Prokofiev | Public domain | [print](https://en.wikipedia.org/wiki/Peter_and_the_Wolf) |
 | `songs/piet_hein.txt` | De Zilvervloot (Piet Hein) | J. J. Viotta | Public domain | [print](https://commons.wikimedia.org/wiki/File:16_De_Zilvervloot,_pagina_20_%26_21.jpg) |
@@ -146,6 +148,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/pomp_and_circumstance.txt` | Pomp and Circumstance | Edward Elgar | Public domain | [print](https://archive.org/details/SM002155) |
 | `songs/pop_goes_the_weasel.txt` | Pop Goes the Weasel | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Pop_Goes_the_Weasel) |
 | `songs/prelude_in_a.txt` | Prelude in A | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 470](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=470), [print](https://archive.org/details/31761086240850) |
+| `songs/prelude_in_b_minor.txt` | Prelude in B minor (Op. 28 No. 6) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 469](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=469), [print](https://archive.org/details/chopinpreludes00unse) |
 | `songs/queen_of_the_night.txt` | Queen of the Night | Wolfgang Amadeus Mozart | Public domain | [print](https://www.mutopiaproject.org/ftp/MozartWA/KV620/magicflute-14-aria/magicflute-14-aria-lys.zip) |
 | `songs/radetzky_march.txt` | Radetzky March | Johann Strauss I | Public domain | [print](https://archive.org/details/gml-us1850s-45-strau-radet) |
 | `songs/red_river_valley.txt` | Red River Valley | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Red_River_Valley_%28song%29) |

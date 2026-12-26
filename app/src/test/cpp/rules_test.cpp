@@ -188,6 +188,7 @@ static constexpr Expected kSongs[] = {
     {"merck_toch_hoe_sterck", 60.0, 116, false},
     {"michael_row_the_boat_ashore", 57.6, 69, false},
     {"mo_li_hua", 64.0, 134, true},
+    {"moment_musical_no_3", 87.0, 168, false},
     {"morning_has_broken", 86.4, 80, true},
     {"morning_mood", 64.0, 176, true},
     {"musette_in_d", 49.1, 125, false},
@@ -204,12 +205,14 @@ static constexpr Expected kSongs[] = {
     {"oh_susanna", 54.9, 146, false},
     {"old_macdonald_had_a_farm", 68.6, 118, false},
     {"oranges_and_lemons", 74.5, 140, false},
+    {"pathetique_rondo", 85.2, 196, false},
     {"pavane", 46.8, 56, true},
     {"peter_and_the_wolf", 52.2, 105, false},
     {"piet_hein", 52.2, 130, false},
     {"polly_put_the_kettle_on", 57.6, 153, false},
     {"pomp_and_circumstance", 57.1, 64, false},
     {"pop_goes_the_weasel", 60.0, 135, false},
+    {"prelude_in_b_minor", 87.7, 128, true},
     {"queen_of_the_night", 67.0, 130, false},
     {"radetzky_march", 72.0, 179, false},
     {"red_river_valley", 57.6, 114, false},
@@ -931,7 +934,7 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
               "la_cucaracha la_donna_e_mobile o_du_lieber_augustin polly_put_the_kettle_on queen_of_the_night "
               "radetzky_march shell_be_coming_round_the_mountain shenandoah skip_to_my_lou sonatina_in_c spring "
               "sugar_plum_fairy trepak when_johnny_comes_marching_home william_tell fantasia_in_d_minor "
-              "invention_no_13"},
+              "invention_no_13 moment_musical_no_3 pathetique_rondo"},
         {160, "arabesque maple_leaf_rag alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein "
               "hava_nagila jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley invention_no_8"},
         {170, "minute_waltz carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
