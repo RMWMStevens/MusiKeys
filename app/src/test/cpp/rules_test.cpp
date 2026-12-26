@@ -9,6 +9,7 @@
 
 #include "core/clock.h"
 #include "core/game.h"
+#include "core/loudness.h"
 #include "core/mixer.h"
 #include "piano_files.h"
 
@@ -31,11 +32,24 @@ static int failures = 0;
         }                                                                                    \
     } while (false)
 
+// The piano of the app, loaded once, and the level model over it, as loadAssets builds them
+static const Piano& realPiano() {
+    static const Piano piano = loadPiano(std::filesystem::path(ASSETS) / "piano");
+    return piano;
+}
+
+static const Loudness& loudness() {
+    static const Loudness model(realPiano());
+    return model;
+}
+
 static Song loadSong(const std::string& name) {
     std::ifstream file(std::filesystem::path(ASSETS) / "songs" / (name + ".txt"), std::ios::binary);
     std::stringstream text;
     text << file.rdbuf();
-    return parseSong(text.str());
+    Song song = parseSong(text.str());
+    song.gain = loudness().gainFor(song);  // as loadAssets does
+    return song;
 }
 
 // What every song file must hold: length in seconds, tiles, and whether the pedal is on
@@ -44,26 +58,25 @@ struct Expected {
     double length;
     size_t tiles;
     bool pedal;
-    float gain;
 };
 
 static constexpr Expected kSongs[] = {
-    {"ode_to_joy", 65.5, 94, false, 0.4f},
-    {"minuet_in_g", 60.0, 126, false, 0.55f},
-    {"prelude_in_c", 72.7, 115, true, 0.6f},
-    {"fur_elise", 65.0, 186, true, 0.6f},
-    {"gymnopedie_1", 82.9, 70, true, 0.5f},
-    {"the_entertainer", 71.2, 170, false, 0.35f},
-    {"mountain_king", 87.9, 241, false, 0.45f},
-    {"rondo_alla_turca", 64.0, 235, false, 0.35f},
-    {"clair_de_lune", 78.0, 86, true, 0.5f},
-    {"prelude_in_c_every", 80.0, 229, true, 0.6f},
-    {"rondo_alla_turca_every", 64.0, 142, false, 0.35f},
-    {"lullaby", 80.0, 102, true, 0.45f},
-    {"canon_in_d", 69.5, 115, false, 0.4f},
-    {"traumerei", 80.8, 121, true, 0.4f},
-    {"prelude_in_e_minor", 85.8, 74, true, 0.35f},
-    {"waltz_in_a_flat", 72.8, 163, true, 0.3f},
+    {"ode_to_joy", 65.5, 94, false},
+    {"minuet_in_g", 60.0, 126, false},
+    {"prelude_in_c", 72.7, 115, true},
+    {"fur_elise", 65.0, 186, true},
+    {"gymnopedie_1", 82.9, 70, true},
+    {"the_entertainer", 71.2, 170, false},
+    {"mountain_king", 87.9, 241, false},
+    {"rondo_alla_turca", 64.0, 235, false},
+    {"clair_de_lune", 78.0, 86, true},
+    {"prelude_in_c_every", 80.0, 229, true},
+    {"rondo_alla_turca_every", 64.0, 142, false},
+    {"lullaby", 80.0, 102, true},
+    {"canon_in_d", 69.5, 115, false},
+    {"traumerei", 80.8, 121, true},
+    {"prelude_in_e_minor", 85.8, 74, true},
+    {"waltz_in_a_flat", 72.8, 163, true},
 };
 
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
@@ -80,10 +93,10 @@ static void parseSong_songText_givesTilesAndNotesThatPlayByThemselves() {
     CHECK(parseSong("0 1 60 5").tiles.empty());
     CHECK(parseSong("0 1 sixty 1").tiles.empty());
     CHECK(parseSong("pedal maybe\n0 1 60 1").tiles.empty());
-    CHECK(parseSong("gain 2\n0 1 60 1").tiles.empty());
+    CHECK(parseSong("gain 0.4\n0 1 60 1").tiles.empty());  // the level is not in the file
 
-    const Song quiet = parseSong("pedal off\ngain 0.4\n0 1 60 1");
-    CHECK(!quiet.pedal && quiet.gain == 0.4f);
+    const Song quiet = parseSong("pedal off\n0 1 60 1");
+    CHECK(!quiet.pedal);
 }
 
 static void parseSong_notesAtOnce_areOneTile() {
@@ -343,7 +356,6 @@ static void parseSong_everySong_asksNoImpossibleTap() {
         const Song song = loadSong(name);
         CHECK_SONG(song.tiles.size() == expected.tiles, name);
         CHECK_SONG(song.pedal == expected.pedal, name);
-        CHECK_SONG(song.gain == expected.gain, name);
         if (song.tiles.empty()) continue;
         double last = 0;
         for (const Note& note : song.left) last = std::max(last, note.start);
@@ -373,7 +385,7 @@ static void parseSong_everySong_asksNoImpossibleTap() {
 // The whole song through the mixer at every speed, every tile tapped on time: the limiter rarely bends the
 // sound, and no note is cut off to make room
 static void render_everySong_atEverySpeed_staysClean() {
-    const Piano piano = loadPiano(std::filesystem::path(ASSETS) / "piano");
+    const Piano& piano = realPiano();
     CHECK(piano.samples.size() == 26);
     if (piano.samples.empty()) return;
     constexpr int rate = 48000, block = 96;
@@ -406,6 +418,53 @@ static void render_everySong_atEverySpeed_staysClean() {
             CHECK_SONG(mixer.cutOff() == 0, expected.name);
         }
     }
+}
+
+// Every song renders at about the same loudness at 100% speed, measured on the rendered audio: the whole
+// song and its loudest 3 s each stay within 2 dB from the softest to the loudest song
+static void render_everySong_equalLoudness_staysWithin2Db() {
+    constexpr int rate = 48000, block = 96;
+    const auto meanSquare = [](const float* data, size_t count) {
+        double sum = 0;
+        for (size_t i = 0; i < count; ++i) sum += static_cast<double>(data[i]) * data[i];
+        return count ? sum / static_cast<double>(count) : 0.0;
+    };
+    std::vector<double> wholes, peaks;
+    for (const Expected& expected : kSongs) {
+        const Song song = loadSong(expected.name);
+        if (song.tiles.empty()) continue;
+        const double end = loudness().soundingEnd(song);
+        Mixer mixer;
+        mixer.prepare(&realPiano(), rate);
+        mixer.startSong(&song, 0, 1.0, SongMode::Automatic);
+        std::vector<float> out;
+        std::vector<float> part(block);
+        const int64_t frames = std::llround(end * rate);
+        for (int64_t frame = 0; frame < frames; frame += block) {
+            mixer.render(part.data(), block, frame);
+            out.insert(out.end(), part.begin(), part.end());
+        }
+        out.resize(static_cast<size_t>(frames));
+        const double whole = 10.0 * std::log10(meanSquare(out.data(), out.size()) + 1e-12);
+        const size_t window = std::min(static_cast<size_t>(kPeakSeconds * rate), out.size());
+        const size_t step = static_cast<size_t>(kPeakStep * rate);
+        double peak = 0;
+        for (size_t start = 0; start + window <= out.size(); start += step)
+            peak = std::max(peak, meanSquare(out.data() + start, window));
+        const double peakDb = 10.0 * std::log10(peak + 1e-12);
+        std::printf("%-24s gain %.3f  whole %6.2f dB  loudest 3 s %6.2f dB\n", expected.name, song.gain, whole,
+                    peakDb);
+        wholes.push_back(whole);
+        peaks.push_back(peakDb);
+    }
+    const auto spread = [](const std::vector<double>& values) {
+        const auto [low, high] = std::minmax_element(values.begin(), values.end());
+        return *high - *low;
+    };
+    const double wholeSpread = spread(wholes), peakSpread = spread(peaks);
+    std::printf("whole-song spread %.2f dB, loudest 3 s spread %.2f dB (limit 2)\n", wholeSpread, peakSpread);
+    CHECK(wholeSpread <= 2.0);
+    CHECK(peakSpread <= 2.0);
 }
 
 static void soundStart_leadingSilence_isSkipped() {
@@ -624,6 +683,7 @@ int main() {
     render_mistake_playsNoneOfTheTile();
     parseSong_everySong_asksNoImpossibleTap();
     render_everySong_atEverySpeed_staysClean();
+    render_everySong_equalLoudness_staysWithin2Db();
     soundStart_leadingSilence_isSkipped();
     tap_atEverySpeed_countsWithin120msReal();
     play_atEverySpeed_sameHitsAndStars();

@@ -1,7 +1,6 @@
 # Canon in D, Johann Pachelbel. From Mutopia 2047 (CC BY 4.0, Michael Fischer v. Mollard, changed) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
-gain 0.4
 0.0000 0.9524 78 4
 0.0000 0.9524 50 L
 0.9524 0.9524 76 3
