@@ -2,9 +2,17 @@
 
 A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the rest plays by itself.
 
+I made it for myself and my friends. It's an original game: the look, the levels and the note patterns are our own, so nothing in it comes from Piano Tiles or another game.
+
 Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 5; you can listen to each of them first. No internet permission, no ads, no payments.
 
-Best results and opened songs go into Google's backup, only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
+Best results and opened songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
+
+## Install and update
+
+Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, opened songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
+
+The releases come from `.github/workflows/release.yml`, started by hand on `main` only (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job runs in the `release` environment, which holds the signing secrets and runs no build code, so a bad plugin can't reach the key. It signs the APK, checks the certificate against the repo variable `MUSIKEYS_CERT_SHA256`, and attaches `musikeys-{version}.apk`, `mapping.txt` (R8's name mapping) and `native-debug-symbols.zip` (the C++ symbols), both for readable crash reports, to a GitHub release. The version code is the workflow's run number, the version name `0.1.{version code}`.
 
 ## How a song goes
 
@@ -12,18 +20,12 @@ Best results and opened songs go into Google's backup, only from a phone that ca
 - A tile with a chord plays all its notes with one tap.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
-- "Tap every note" in the settings (off at first): Prelude in C and Rondo alla Turca play slower, with each note of the melody tapped. Both versions share one best result.
+- "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
 - The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves and your taps only judge.
 - Less motion takes away the glow and the fading of the tiles during a song.
-
-## Install and update
-
-Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, opened songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
-
-The releases come from `.github/workflows/release.yml`, started by hand on `main` only (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job runs in the `release` environment, which holds the signing secrets and runs no build code: it signs the APK, checks the certificate against the repo variable `MUSIKEYS_CERT_SHA256`, and attaches `musikeys-{version}.apk`, `mapping.txt` (R8's name mapping) and `native-debug-symbols.zip` (the C++ symbols), both for readable crash reports, to a GitHub release. The version code is the workflow's run number, the version name `0.1.{version code}`.
 
 ## Build
 
@@ -41,11 +43,11 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 |---|---|---|
 | Rules, clock, mixer | `app/src/main/cpp/core/` | Plain C++, also built and tested on a computer |
 | Sound | `app/src/main/cpp/audio.cpp` | One [Oboe](https://github.com/google/oboe) stream, open while the app is in front |
-| Drawing | `app/src/main/cpp/renderer.cpp` | OpenGL ES 3 on its own thread, at 120 frames a second |
+| Drawing | `app/src/main/cpp/renderer.cpp` | OpenGL ES 3 on its own thread, asking the screen for 120 frames a second |
 | Joins the two | `app/src/main/cpp/app.cpp` | What Kotlin calls |
 | Touch, menus, pictures | `app/src/main/java/` | A single Activity; Kotlin draws the pictures before a song starts, C++ moves them |
 
-The sound callback takes no locks, allocates nothing and logs nothing. The same holds for the drawing loop while a song plays.
+The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but it tries the sound's lock at most every 250 ms, to read its clock, and never waits for it.
 
 The song files are made from the MIDI files in `tools/midi/` by `python tools/midi_to_song.py`.
 
