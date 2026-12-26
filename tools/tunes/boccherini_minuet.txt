@@ -1,0 +1,12 @@
+title: Minuet
+by: Luigi Boccherini
+print: https://en.wikipedia.org/wiki/String_Quintet_in_E_major,_Op._11,_No._5_(Boccherini)
+speed: 102
+meter: 3/4
+play: waltz, broken, waltz, broken
+pedal: off
+top: 180
+---
+g5:0.25 f#5:0.25 g5:0.25 a5:0.25 |
+[G] g5:0.5 g4 b4 d5:0.5 | [D7] d5:0.5 c5:0.5 c5 c5:0.25 b4:0.25 c5:0.25 d5:0.25 | c5:0.5 d4 a4 c5:0.5 | [G] c5:0.5 b4:0.5 b4 g5:0.76 e5:0.24 |
+[A7] d5:0.5 c#5:0.5 c#5:0.5 c#5:0.5 g5:0.76 e5:0.24 | d5:0.5 c#5:0.5 c#5:0.5 c#5:0.5 g5:0.76 e5:0.24 | [D] f#5:0.5 d5:0.5 [G] b4:0.5 g5:0.5 [A7] e5 | [D] d5 d4:0.5 r:0.5 |

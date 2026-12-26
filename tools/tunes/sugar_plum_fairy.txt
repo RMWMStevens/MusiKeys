@@ -1,0 +1,20 @@
+title: Dance of the Sugar Plum Fairy
+by: Tchaikovsky
+print: https://archive.org/details/nutcrackersuiteo00tcha
+speed: 60
+meter: 2/4
+play: oompah, broken, oompah
+top: 150
+---
+[Am] r:0.5 c5:0.25 a4:0.25 [Bdim] c5:0.5 b4:0.5 |
+[D#dim7] g#4:0.5 a4:0.5 [A7] g4:0.25 g4:0.25 g4:0.5 |
+[F#dim7] f#4:0.25 f#4:0.25 f#4:0.5 [G#dim7] f4:0.25 f4:0.25 f4:0.5 |
+[Am] e4:0.25 a4:0.25 [Dm] f4:0.25 a4:0.25 [Am] e4:0.5 r:0.5 |
+[F7] r:0.5 c5:0.25 a4:0.25 [E7] c5:0.5 b4:0.5 |
+[Am] f5:0.5 e5:0.5 [B7] c6:0.25 c6:0.25 c6:0.5 |
+[E7] b5:0.25 b5:0.25 b5:0.5 [B7] a5:0.25 a5:0.25 a5:0.5 |
+[E] g#5:0.25 b5:0.25 [Dm/F] a5:0.25 b5:0.25 [E] g#5:0.5 r:0.5 |
+[Am] r:0.5 c5:0.25 a4:0.25 [Bdim] c5:0.5 b4:0.5 |
+[D#dim7] g#4:0.5 a4:0.5 [A7] g4:0.25 g4:0.25 g4:0.5 |
+[F#dim7] f#4:0.25 f#4:0.25 f#4:0.5 [G#dim7] f4:0.25 f4:0.25 f4:0.5 |
+[Am] e4:0.25 a4:0.25 [Dm] f4:0.25 a4:0.25 [Am] e4:0.5 r:0.5 |

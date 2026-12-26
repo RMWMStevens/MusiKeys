@@ -1,0 +1,12 @@
+title: Au clair de la lune
+by: Traditional
+print: https://fr.wikipedia.org/wiki/Au_clair_de_la_lune
+speed: 108
+meter: 4/4
+play: broken, oompah+12
+pedal: off
+---
+[F] f4 f4 f4 [C7] g4 | [F] a4:2 [C7] g4:2 | [F] f4 a4 [C7] g4 g4 | [F] f4:4 |
+[F] f4 f4 f4 [C7] g4 | [F] a4:2 [C7] g4:2 | [F] f4 a4 [C7] g4 g4 | [F] f4:4 |
+[C7] g4 g4 g4 g4 | [Dm] d4:2 d4:2 | [G7] g4 f4 e4 d4 | [C7] c4:4 |
+[F] f4 f4 f4 [C7] g4 | [F] a4:2 [C7] g4:2 | [F] f4 a4 [C7] g4 g4 | [F] f4:4 |

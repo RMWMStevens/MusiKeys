@@ -1,0 +1,24 @@
+title: Bridal Chorus
+by: Wagner
+print: https://archive.org/details/bridal-chorus-from-lohengrin
+speed: 80
+meter: 2/4
+play: block, broken
+pedal: on
+---
+[Bb] f4 bb4:0.76 bb4:0.24 |
+bb4:2 |
+[F7] f4 c5:0.76 a4:0.24 |
+[Bb] bb4:2 |
+f4 bb4:0.76 eb5:0.24 |
+[Eb] eb5 [Bb] d5:0.76 c5:0.24 |
+bb4 [C7] a4:0.76 bb4:0.24 |
+[F] c5:2 |
+[Bb] f4 bb4:0.76 bb4:0.24 |
+bb4:2 |
+[F7] f4 c5:0.76 a4:0.24 |
+[Bb] bb4:2 |
+f4 bb4:0.5 d5:0.5 |
+f5 d5:0.76 bb4:0.24 |
+[Eb] g4 [F7] c5:0.76 d5:0.24 |
+[Bb] bb4:2 |

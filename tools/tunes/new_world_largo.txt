@@ -1,0 +1,20 @@
+title: New World Symphony, Largo
+by: Dvořák
+print: https://fr.wikipedia.org/wiki/Symphonie_no_9_de_Dvo%C5%99%C3%A1k
+speed: 48
+meter: 4/4
+play: broken
+pedal: on
+---
+[F] a4:0.75 c5:0.25 c5 a4:0.75 g4:0.25 f4 |
+g4:0.75 a4:0.25 c5:0.75 a4:0.25 [C] g4:2 |
+[F] a4:0.75 c5:0.25 c5 a4:0.75 g4:0.25 f4 |
+[C7] g4:0.5 a4:0.5 g4:0.75 f4:0.25 [F] f4:2 |
+[Dm] d5:0.75 f5:0.25 f5 [C] e5:0.5 c5:0.5 [Dm] d5 |
+d5:0.5 f5:0.5 [C] e5:0.5 c5:0.5 [Dm] d5:2 |
+d5:0.75 f5:0.25 f5 [C] e5:0.5 c5:0.5 [Dm] d5 |
+d5:0.5 f5:0.5 [C] e5:0.5 c5:0.5 [Dm] d5:2 |
+[F] a4:0.75 c5:0.25 c5 a4:0.75 g4:0.25 f4 |
+g4:0.75 a4:0.25 c5:0.75 a4:0.25 [C] g4:2 |
+[F] a4:0.75 c5:0.25 c5 f5:0.75 g5:0.25 a5 |
+[C7] g5:0.75 f5:0.25 [Bb] g5:0.5 d5:0.5 [F] f5:2 |

@@ -1,0 +1,11 @@
+title: Lavender's Blue
+by: Traditional
+print: https://www.gutenberg.org/files/25418/25418-h/music/lavender.xml
+speed: 110
+meter: 3/4
+play: waltz, waltz, block, waltz, waltz
+pedal: off
+top: 190
+---
+[G] g4 d5 d5 | d5 c5:0.5 b4:0.5 a4:0.5 g4:0.5 | [C] g4 e5 e5 | e5:3 |
+[G] g4 d5 d5 | d5 c5:0.5 b4:0.5 a4:0.5 g4:0.5 | [C] c5 [G] b4 [D7] a4 | [G] g4:3 |

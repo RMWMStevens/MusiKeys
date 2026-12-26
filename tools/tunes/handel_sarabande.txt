@@ -1,0 +1,24 @@
+title: Sarabande
+by: Handel
+print: https://archive.org/details/imslp-con-variazioni-thme-de-hndel-halvorsen-johan
+speed: 80
+meter: 3/2
+play: block
+pedal: on
+---
+[Dm] f4:2 [Dm] f4:2 [Dm] r g4 |
+[A] e4:2 [A] e4:2 [A] r:2 |
+[Dm] a4:2 [Dm] a4:2 [Dm] r bb4 |
+[C] g4:2 [C] g4:2 r [D7] a4 |
+[Gm] bb4:2 [Gm] bb4:2 r [C7] c5 |
+[F] a4:2 [F] a4:2 [F] r a4 |
+[Dm] d5:2 [Dm] d5:2 [Dm] r e5 |
+[A] c#5:2 [A] c#5:2 [A] r:2 |
+[Dm] f4:2 [Dm] f4:2 [Dm] r g4 |
+[A] e4:2 [A] e4:2 [A] r:2 |
+[F] a4:2 [F] a4:2 [F] r bb4 |
+[C] g4:2 [C] g4:2 r [D7] a4 |
+[Gm] bb4:2 [Gm] bb4:2 r [C7] c5 |
+[F] a4:3 a4 [Dm] d5 [A7] c#5 |
+[Gm] d5 e5 [Dm] f5:2 [A7] e5 d5 |
+[Dm] d5:2 [Dm] d5:2 r:2 |

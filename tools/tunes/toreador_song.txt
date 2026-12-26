@@ -1,0 +1,14 @@
+title: Toreador Song
+by: Bizet
+print: https://www.mutopiaproject.org/ftp/BizetG/prelude/prelude.ly
+speed: 104
+meter: 2/4
+play: oompah, broken
+pedal: off
+top: 190
+---
+[F] c5 d5:0.75 c5:0.25 | a4 a4 | a4:0.75 g4:0.25 a4:0.75 bb4:0.25 | a4:1.5 r:0.5 |
+[Gm] bb4 [C7] g4:0.75 c5:0.25 | [F] a4:1.5 r:0.5 | [F] f4 [G7] d4:0.75 g4:0.25 | [C] c4:1.5 r:0.5 |
+[C7] g4:2 | r:0.5 d5:0.5 c5:0.5 bb4:0.5 | a4:0.5 g4:0.5 a4:0.5 bb4:0.5 | [F] a4:1.5 r:0.5 |
+[Am] e4 a4 | [E7] a4 g#4:0.75 b4:0.25 | e5:2 | [Am] r:2 |
+[G7] e5:0.5 d5:0.1667 e5:0.1667 d5:0.1666 c5:0.5 d5:0.5 | [Bb] g4:0.5 a4:0.5 bb4 | [C7] r:0.5 a4:0.1667 bb4:0.1667 a4:0.1666 f4:0.5 d5:0.5 | [F] c5:1.5 r:0.5 |

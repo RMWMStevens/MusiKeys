@@ -1,0 +1,13 @@
+title: Go Down, Moses
+by: Traditional
+print: https://de.wikipedia.org/wiki/Go_down_Moses
+speed: 84
+meter: 4/4
+play: block
+pedal: on
+---
+e4 |
+[Am] c5 c5 [E7] b4 b4 | [Am] c5 c5 a4:2 | [E7] e4 e4 g#4:0.5 g#4:1.5 | [Am] a4:2 r e4 |
+[Am] c5 c5 [E7] b4 b4 | [Am] c5 c5 a4:2 | [E7] e4 e4 g#4:0.5 g#4:1.5 | [Am] a4:4 |
+[Am] a4:0.5 a4:3.5 | [Dm] d5:0.5 d5:3.5 | [E7] e5:1.5 d5:0.5 e5:1.5 d5:0.5 | [E7] e5 e5 [Am] d5:0.25 c5:0.25 a4:1.5 |
+[Am] c5:0.5 a4:1.5 a4:0.5 c5:1.5 | [Am] a4:0.5 g4:0.5 e4:2.5 e4:0.5 | [E7] e4:0.5 e4:1.5 g#4:0.5 g#4:1.5 | [Am] a4:2 |

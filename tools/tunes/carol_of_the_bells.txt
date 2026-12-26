@@ -1,0 +1,19 @@
+title: Carol of the Bells
+by: Mykola Leontovych
+print: https://en.wikipedia.org/wiki/Shchedryk_(song)
+speed: 136
+meter: 3/4
+play: block
+pedal: off
+top: 170
+---
+[Am] c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 |
+[Am] c5 b4:0.5 c5:0.5 a4 | [Am/G] c5 b4:0.5 c5:0.5 a4 | [F] c5 b4:0.5 c5:0.5 a4 | [Am/E] c5 b4:0.5 c5:0.5 a4 |
+[Am] c5 b4:0.5 c5:0.5 a4 | [Am/G] c5 b4:0.5 c5:0.5 a4 | [F] c5 b4:0.5 c5:0.5 a4 | [Am/E] c5 b4:0.5 c5:0.5 a4 |
+[Am] c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 |
+[C] e5 d5:0.5 e5:0.5 c5 | e5 d5:0.5 e5:0.5 c5 | e5 d5:0.5 e5:0.5 c5 | e5 d5:0.5 e5:0.5 c5 |
+[F] a5 a5:0.5 a5:0.5 g5:0.5 f5:0.5 | [Am] e5 e5:0.5 e5:0.5 d5:0.5 c5:0.5 | [Dm] d5 d5:0.5 d5:0.5 e5:0.5 d5:0.5 | [Am] a4 a4:0.5 a4:0.5 a4 |
+[E] e4:0.5 f#4:0.5 g#4:0.5 a4:0.5 b4:0.5 c5:0.5 | [Am] d5:0.5 e5:0.5 d5 c5 | [E] e4:0.5 f#4:0.5 g#4:0.5 a4:0.5 b4:0.5 c5:0.5 | [Am] d5:0.5 e5:0.5 d5 c5 |
+[Am] c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 | c5 b4:0.5 c5:0.5 a4 |
+[Am/G] c5 b4:0.5 c5:0.5 a4 | [F] c5 b4:0.5 c5:0.5 a4 | [Am/E] c5 b4:0.5 c5:0.5 a4 | [Am] c5 b4:0.5 c5:0.5 a4 |
+[Am] a4:3 |

@@ -1,0 +1,4 @@
+{"title": "Old French Song, Pyotr Ilyich Tchaikovsky", "mutopia": 2080, "midi": "16OldFrenchSong.mid", "grid": 0.5,
+ "parts": [[0, 64.5, 66]], "melody_only": true, "left_first": false, "pedal": false, "licence": "public domain",
+ "tune": [], "fixes": [["left", 35.5, 60, 58], ["left", 36, 63, 62]],
+ "print": "https://archive.org/details/albumforyoungtwe00tcha"}

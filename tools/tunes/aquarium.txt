@@ -1,0 +1,10 @@
+title: Aquarium
+by: Camille Saint-Saëns
+print: https://commons.wikimedia.org/wiki/File:Orchesterwerke_Romantik_Themen.pdf
+speed: 72
+meter: 4/4
+play: broken, block
+pedal: on
+---
+[Am] e5 d#5 e5 d5 | e5 a4:3 | e5 d#5 e5 d5 | e5 a4:3 |
+[Am] e5 d#5 e5 [F] f5 | [Dm] d5 c#5 d5 e5 | [Am] c5 b4 [F] c5 d5 | [E] b4:4 |

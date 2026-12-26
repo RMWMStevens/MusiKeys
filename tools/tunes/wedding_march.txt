@@ -1,0 +1,28 @@
+title: Wedding March
+by: Mendelssohn
+print: https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.ly
+speed: 108
+meter: 4/4
+play: oompah
+---
+r:2 r c4:0.3333 c4:0.3333 c4:0.3334 |
+[C] c4:2 r c4:0.3333 c4:0.3333 c4:0.3334 |
+c4:2 r c4:0.3333 c4:0.3333 c4:0.3334 |
+e4 e4:0.3333 e4:0.3333 e4:0.3334 e4 e4:0.3333 e4:0.3333 e4:0.3334 |
+g4 g4:0.3333 g4:0.3333 g4:0.3334 g4 r |
+[F#dim/C] c6:2 [B7] b5:1.5 b5:0.5 |
+a5 [Em] g5 [Dm/F] f5 [G7] d5 |
+[C/G] c5:2 [G7] d5 g4:0.75 d5:0.25 |
+[C] e5 r r:0.5 c5:0.5 e5:0.5 g5:0.5 |
+[F#dim/C] c6:2 [B7] b5:1.5 b5:0.5 |
+a5 [Em] g5 [Dm/F] f5 [G7] d5 |
+[C] c5:2 e5 [G7] d5:0.75 e5:0.25 |
+d5:2 [C] c5 r |
+[F#dim/C] c6:2 [B7] b5:1.5 b5:0.5 |
+a5 [Em] g5 [Dm/F] f5 [G7] d5 |
+[C/G] c5:2 [G7] d5 g4:0.75 d5:0.25 |
+[C] e5 r r:0.5 c5:0.5 e5:0.5 g5:0.5 |
+[F#dim/C] c6:2 [B7] b5:1.5 b5:0.5 |
+a5 [Em] g5 [Dm/F] f5 [G7] d5 |
+[C] c5:2 e5 [G7] d5:0.75 e5:0.25 |
+d5:2 [C] c5 r |

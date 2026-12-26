@@ -2,8 +2,9 @@
 #pragma once
 
 #include <algorithm>
-#include <sstream>
+#include <cstdlib>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace musikeys {
@@ -48,30 +49,48 @@ inline Song parseSong(const std::string& text) {
     };
     Song song;
     std::vector<Tapped> tapped;
-    std::istringstream lines(text);
-    std::string line;
-    while (std::getline(lines, line)) {
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        if (line.empty() || line.front() == '#') continue;
-        std::istringstream fields(line);
-        if (line.rfind("pedal ", 0) == 0) {
-            std::string word, value;
-            fields >> word >> value;
+    // Read by hand: with a stream for every line, hundreds of songs keep Play waiting
+    const char* at = text.c_str();
+    const char* const end = at + text.size();
+    const char* stop = at;  // the end of the line being read
+    const auto space = [](char c) { return c == ' ' || c == '\t' || c == '\r'; };
+    const auto word = [&] {
+        while (at < stop && space(*at)) ++at;
+        const char* from = at;
+        while (at < stop && !space(*at)) ++at;
+        return std::string_view(from, static_cast<size_t>(at - from));
+    };
+    // False when the line holds no number here: strtod would else go on to the next line
+    const auto number = [&](double& value) {
+        char* after = nullptr;
+        value = std::strtod(at, &after);
+        const bool found = after != at && after <= stop;
+        at = after;
+        return found;
+    };
+    for (; at < end; at = stop + 1) {
+        stop = std::find(at, end, '\n');
+        if (*at == '#' || at == stop || (*at == '\r' && at + 1 == stop)) continue;
+        if (std::string_view(at, static_cast<size_t>(stop - at)).rfind("pedal ", 0) == 0) {
+            at += 6;
+            const std::string_view value = word();
             if (value != "on" && value != "off") return {};
             song.pedal = value == "on";
             continue;
         }
-        if (line.rfind("top ", 0) == 0) {
-            std::string word;
-            int percent = 0;
-            fields >> word >> percent;
-            if (percent < 100 || percent > 200) return {};
+        if (std::string_view(at, static_cast<size_t>(stop - at)).rfind("top ", 0) == 0) {
+            at += 4;
+            double percent = 0;
+            if (!number(percent) || percent < 100 || percent > 200) return {};
             song.top = percent / 100.0;
             continue;
         }
         Note note{};
-        std::string column;
-        if (!(fields >> note.start >> note.length >> note.pitch >> column)) return {};
+        double pitch = 0;
+        if (!number(note.start) || !number(note.length) || !number(pitch)) return {};
+        note.pitch = static_cast<int>(pitch);
+        if (note.pitch != pitch) return {};
+        const std::string_view column = word();
         if (column == "L") {
             song.left.push_back(note);
         } else if (column.size() == 1 && column[0] >= '1' && column[0] <= '4') {

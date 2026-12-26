@@ -1,0 +1,13 @@
+title: Clementine
+by: Traditional
+print: https://archive.org/details/scottishstudents00scot_0/page/n283
+speed: 116
+meter: 3/4
+play: waltz, broken
+pedal: off
+---
+g4:0.76 g4:0.24 |
+[G] g4 d4 b4:0.76 b4:0.24 | b4 g4 g4:0.76 b4:0.24 | d5 d5 c5:0.5 b4:0.5 | [D7] a4:2 a4:0.76 b4:0.24 |
+c5 c5 b4:0.76 a4:0.24 | [G] b4 g4 g4:0.76 b4:0.24 | [D7] a4 d4 f#4:0.76 a4:0.24 | [G] g4:2 g4:0.76 g4:0.24 |
+[G] g4 d4 b4:0.76 b4:0.24 | b4 g4 g4:0.76 b4:0.24 | d5 d5 c5:0.5 b4:0.5 | [D7] a4:2 a4:0.76 b4:0.24 |
+c5 c5 b4:0.76 a4:0.24 | [G] b4 g4 g4:0.76 b4:0.24 | [D7] a4 d4 f#4:0.76 a4:0.24 | [G] g4:2 |

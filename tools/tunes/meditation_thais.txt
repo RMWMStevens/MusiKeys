@@ -1,0 +1,11 @@
+title: Meditation from Thaïs
+by: Jules Massenet
+print: https://archive.org/details/thaismditationre00mass_0
+speed: 56
+meter: 4/4
+play: broken
+pedal: on
+---
+[C] e5:2.5 c5:0.5 g4:0.3333 c5:0.3333 e5:0.3334 | [F] a5:2 [G7] b5 [C] c6 | [Am] c5:1.5 d5:0.5 [C] e5:0.2 f5:0.2 e5:0.2 d5:0.2 e5:0.2 g5:0.5 g4:0.5 | [F] a4:3 [G7] b4:0.5 c5:0.5 |
+[C] e5:0.5 d5:0.5 [G7] f5:2 c#5:0.5 d5:0.5 | [C] e5:0.5 f5:0.5 g5:0.5 [F] a5:0.5 a5 a4 | [G] b4:2 [C] c5 d5:0.25 c5:0.25 b4:0.25 c5:0.25 | [G] d5:2 [Ab] eb5:2 |
+[C] e5:2.5 c5:0.5 g4:0.3333 c5:0.3333 e5:0.3334 | [F] a5:2 [G7] b5 [C] c6 | [C] e5:2.75 c5:0.25 g4:0.25 c5:0.25 e5:0.25 g5:0.25 |

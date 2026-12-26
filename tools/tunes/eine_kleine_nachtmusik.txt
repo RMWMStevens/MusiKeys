@@ -1,0 +1,25 @@
+title: Eine kleine Nachtmusik
+by: Mozart
+print: https://www.mutopiaproject.org/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1-lys.zip
+speed: 132
+meter: 4/4
+play: oompah, broken
+---
+[F] f5 r:0.5 c5:0.5 f5 r:0.5 c5:0.5 |
+f5:0.5 c5:0.5 f5:0.5 a5:0.5 c6 r |
+[C7] a#5 r:0.5 g5:0.5 a#5 r:0.5 g5:0.5 |
+a#5:0.5 g5:0.5 e5:0.5 g5:0.5 c5 r |
+[F] f5:0.5 r:0.5 f5:1.5 a5:0.5 g5:0.5 f5:0.5 |
+[C7] f5:0.5 e5:0.5 e5:1.5 g5:0.5 a#5:0.5 e5:0.5 |
+[F] g5:0.5 f5:0.5 f5:1.5 a5:0.5 g5:0.5 f5:0.5 |
+[C7] f5:0.5 e5:0.5 e5:1.5 g5:0.5 a#5:0.5 e5:0.5 |
+[F] f5:0.5 f5:0.5 [C] e5:0.5 d5:0.25 e5:0.25 [F] f5:0.5 f5:0.5 [C7] g5:0.5 f5:0.25 g5:0.25 |
+[F] a5:0.5 a5:0.5 [Bb] a#5:0.5 a5:0.25 a#5:0.25 [F] c6 r |
+c5:2 [Bb] d5:2 |
+a#4 a#4 [F] a4 a4 |
+[C7] g4 g4 [C] f4:0.5 e4:0.5 d4:0.5 e4:0.5 |
+[F] f4:0.5 r:0.5 g4:0.5 r:0.5 a4:0.5 r:0.5 r |
+c5:2 [Bb] d5:2 |
+c5:0.5 a#4:0.5 a#4:0.5 a#4:0.5 [F] a#4:0.5 a4:0.5 a4:0.5 a4:0.5 |
+[C7] a4:0.5 g4:0.5 g4:0.5 g4:0.5 [C] f4:0.5 e4:0.5 d4:0.5 e4:0.5 |
+[F] f4:2 |

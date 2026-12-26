@@ -1,0 +1,11 @@
+title: The Holly and the Ivy
+by: Traditional
+print: https://www.mutopiaproject.org/ftp/Traditional/thehollyandtheivy/thehollyandtheivy.ly
+speed: 108
+meter: 3/4
+play: waltz, block, waltz
+---
+[F] f4 | f4:0.5 f4:0.5 f4 [Bb] d5 | [F] c5 a4:1.5 f4:0.5 | f4:0.5 f4:0.5 f4 [Bb] d5 | [F] c5:2 [C7] c5:0.5 a#4:0.5 |
+[F] a4:0.5 g4:0.5 f4 a4:0.5 a4:0.5 | [Bb] d4:0.5 d4:0.5 [C] c4 [F] f4:0.5 g4:0.5 | [F] a4:0.5 a#4:0.5 a4 [C7] g4 | [F] f4:2 f4 |
+[F] f4:0.5 f4:0.5 f4 [Bb] d5 | [F] c5 a4:1.5 f4:0.5 | f4:0.5 f4:0.5 f4 [Bb] d5 | [F] c5:2 [C7] c5:0.5 a#4:0.5 |
+[F] a4:0.5 g4:0.5 f4 a4 | [Bb] d4:0.5 d4:0.5 [C] c4 [F] f4:0.5 g4:0.5 | [F] a4:0.5 a#4:0.5 a4 [C7] g4 | [F] f4:2 |

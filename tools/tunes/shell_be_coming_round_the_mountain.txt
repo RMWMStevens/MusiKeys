@@ -1,0 +1,14 @@
+title: She'll Be Coming Round the Mountain
+by: Traditional
+print: https://archive.org/details/americansongbag029895mbp/page/n399
+speed: 86
+meter: 2/4
+play: oompah, broken, oompah
+pedal: off
+top: 150
+---
+g4:0.5 a4:0.5 |
+[C] c5:0.5 c5:0.5 c5:0.5 c5:0.5 | a4:0.5 g4:0.5 e4:0.5 g4:0.5 | c5:2 | r c5:0.5 d5:0.5 |
+e5:0.5 e5:0.5 e5:0.5 e5:0.5 | g5:0.5 e5:0.5 d5:0.5 c5:0.5 | [G7] d5:2 | r g5:0.5 g5:0.5 |
+[C] e5:0.5 e5:0.5 e5:0.5 e5:0.5 | [C7] d5:0.5 c5:0.5 c5:0.5 c5:0.5 | [F] f4:0.5 f4:0.5 f4:0.5 f4:0.5 | d5:0.5 c5:0.5 [G7] b4:0.5 a4:0.5 |
+[C] g4:0.5 g4:0.5 g4:0.5 g4:0.5 | e5:0.5 d5:0.5 [G7] a4:0.5 b4:0.5 | [C] c5:2 |

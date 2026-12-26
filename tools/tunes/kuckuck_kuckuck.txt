@@ -1,0 +1,11 @@
+title: Kuckuck, Kuckuck
+by: Traditional
+print: https://de.wikipedia.org/wiki/Kuckuck%2C_Kuckuck%2C_ruft%E2%80%99s_aus_dem_Wald
+speed: 112
+meter: 3/4
+play: waltz, waltz+12, block, waltz
+pedal: off
+---
+[C] g4 e4 r | g4 e4 r | [G7] d4 c4 d4 | [C] c4:3 |
+[G7] d4 d4 e4 | f4:2 d4 | [C] e4 e4 f4 | g4:2 e4 |
+[C] g4:2 e4 | g4:2 e4 | [G7] f4 e4 d4 | [C] c4:3 |

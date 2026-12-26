@@ -1,0 +1,12 @@
+title: Nearer, My God, to Thee
+by: Lowell Mason
+print: https://openhymnal.org/Abc/Nearer_My_God_To_Thee-Bethany.abc
+speed: 112
+meter: 6/4
+play: broken
+pedal: on
+---
+[G] b4:3 a4:2 g4 | [C] g4:2 e4 e4:3 | [G] d4:3 g4:2 b4 | [D] a4:5 r |
+[G] b4:3 a4:2 g4 | [C] g4:2 e4 e4:3 | [G/D] d4:2 g4 [D7] f#4:2 a4 | [G] g4:5 r |
+[G] d5:3 [C/G] e5:2 d5 | [G] d5:2 b4 d5:3 | [G] d5:3 [C] e5:2 [G] d5 | [D7/F#] d5:2 [G] b4 [D] a4:3 |
+[G] b4:3 a4:2 g4 | [C] g4:2 e4 e4:3 | [G/D] d4:2 g4 [D7] f#4:2 a4 | [G] g4:5 r |

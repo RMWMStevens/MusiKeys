@@ -1,0 +1,13 @@
+title: Loch Lomond
+by: Traditional
+print: https://archive.org/details/heartsongs0000vari_d0q8/page/n425
+speed: 84
+meter: 4/4
+play: broken
+pedal: on
+---
+c4:0.5 e4:0.5 |
+[F] f4 f4:0.5 g4:0.5 a4 g4:0.76 f4:0.24 | [Gm] g4 g4:0.5 f4:0.5 [Bb] d4 [C7] c4:0.5 e4:0.5 | [F] f4 f4:0.5 f4:0.5 f4 a4:0.5 c5:0.5 | [Bb] d5:2 [F] c5 c5:0.5 c5:0.5 |
+[Bb] d5:0.5 d5:0.5 d5:0.5 c5:0.5 [F] a4:1.5 c5:0.5 | [Gm] bb4:0.5 a4:0.5 g4:0.5 f4:0.5 [Dm] d4 [C7] c4:0.5 e4:0.5 | [F] f4:0.25 f4:0.75 a4:0.25 c5:0.75 [Bb] d5 [F] c5:0.5 a4:0.5 | [C7] g4:2 [F] f4 [C7] c4 |
+[F] f4 f4:0.5 g4:0.5 a4 a4:0.5 g4:0.5 | [F] f4 f4:0.5 d4:0.5 [C7] c4 c4:0.5 e4:0.5 | [F] f4 f4:0.5 f4:0.5 f4:0.5 a4 c5:0.5 | [Bb] d5:2 [F] c5 c5 |
+[Bb] d5 d5:0.5 c5:0.5 [F] a4 a4:0.5 c5:0.5 | [Gm] bb4:0.5 a4:0.5 g4:0.5 f4:0.5 [Dm] d4 [C7] c4:0.5 e4:0.5 | [F] f4:0.25 f4:0.75 a4:0.25 c5:0.75 [Bb] d5 [F] c5:0.5 a4:0.5 | [C7] g4:2 [F] f4:2 |

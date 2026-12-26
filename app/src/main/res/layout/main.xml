@@ -300,14 +300,27 @@
         </LinearLayout>
     </ScrollView>
 
-    <ScrollView
+    <FrameLayout
         android:id="@+id/songs"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:accessibilityPaneTitle="@string/songs"
-        android:fillViewport="true">
+        android:accessibilityPaneTitle="@string/songs">
 
+        <ListView
+            android:id="@+id/song_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:cacheColorHint="@android:color/transparent"
+            android:clipToPadding="false"
+            android:divider="@drawable/rule_list"
+            android:dividerHeight="1dp"
+            android:headerDividersEnabled="false"
+            android:listSelector="@android:color/transparent"
+            android:paddingBottom="24dp" />
+
+        <!-- What stands above the songs: MainActivity moves it into the list -->
         <FrameLayout
+            android:id="@+id/songs_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -323,7 +336,7 @@
                 android:paddingStart="16dp"
                 android:paddingTop="40dp"
                 android:paddingEnd="16dp"
-                android:paddingBottom="24dp">
+                android:paddingBottom="8dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -405,37 +418,9 @@
                     android:layout_marginBottom="6dp"
                     android:text="@string/choose_a_song"
                     android:visibility="gone" />
-
-                <LinearLayout
-                    android:id="@+id/list"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:divider="@drawable/rule"
-                    android:orientation="vertical"
-                    android:showDividers="middle" />
-
-                <TextView
-                    android:id="@+id/to_earn_title"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:layout_marginBottom="8dp"
-                    android:accessibilityHeading="true"
-                    android:text="@string/to_earn"
-                    android:textColor="@color/ink"
-                    android:textSize="26sp" />
-
-                <LinearLayout
-                    android:id="@+id/to_earn_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:divider="@drawable/rule"
-                    android:orientation="vertical"
-                    android:showDividers="middle" />
             </LinearLayout>
         </FrameLayout>
-    </ScrollView>
+    </FrameLayout>
 
     <LinearLayout
         android:id="@+id/earn"
@@ -444,13 +429,26 @@
         android:orientation="vertical"
         android:visibility="gone">
 
-        <ScrollView
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:fillViewport="true">
+            android:layout_weight="1">
 
+            <ListView
+                android:id="@+id/pick_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:cacheColorHint="@android:color/transparent"
+                android:clipToPadding="false"
+                android:divider="@drawable/rule_list"
+                android:dividerHeight="1dp"
+                android:headerDividersEnabled="false"
+                android:listSelector="@android:color/transparent"
+                android:paddingBottom="16dp" />
+
+            <!-- What stands above the songs: SongsToEarn moves it into the list -->
             <FrameLayout
+                android:id="@+id/earn_header"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
 
@@ -462,49 +460,33 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
                     android:paddingStart="16dp"
                     android:paddingTop="40dp"
                     android:paddingEnd="16dp"
-                    android:paddingBottom="16dp">
+                    android:paddingBottom="95dp">
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                    <ImageButton
+                        android:id="@+id/earn_back"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/press"
+                        android:contentDescription="@string/back_to_songs"
+                        android:src="@drawable/icon_back" />
+
+                    <TextView
+                        android:id="@+id/earn_title"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:minHeight="48dp"
-                        android:orientation="horizontal">
-
-                        <ImageButton
-                            android:id="@+id/earn_back"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/press"
-                            android:contentDescription="@string/back_to_songs"
-                            android:src="@drawable/icon_back" />
-
-                        <TextView
-                            android:id="@+id/earn_title"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:layout_weight="1"
-                            android:accessibilityHeading="true"
-                            android:textColor="@color/ink"
-                            android:textSize="32sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/pick_list"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="95dp"
-                        android:divider="@drawable/rule"
-                        android:orientation="vertical"
-                        android:showDividers="middle" />
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:accessibilityHeading="true"
+                        android:textColor="@color/ink"
+                        android:textSize="32sp" />
                 </LinearLayout>
             </FrameLayout>
-        </ScrollView>
+        </FrameLayout>
 
         <View
             android:layout_width="match_parent"

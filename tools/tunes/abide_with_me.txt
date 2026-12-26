@@ -1,0 +1,12 @@
+title: Abide with Me
+by: William Henry Monk
+print: https://openhymnal.org/Abc/Abide_With_Me-Eventide.abc
+speed: 76
+meter: 4/4
+play: broken
+pedal: on
+---
+[F] a4:2 [C] a4 [C7] g4 | [Dm] f4:2 [F/A] c5:2 | [Bb] d5 [C] c5 [Dm] c5 [C7/E] bb4 | [F] a4:4 |
+[F] a4:2 [Bb/D] bb4 [F/C] c5 | [Bb] d5:2 [F] c5:2 | [Gm7] bb4 [C] g4 [F] a4 [G7/D] b4 | [C] c5:4 |
+[F] a4:2 [C] a4 [C7] g4 | [Dm] f4:2 [F/A] c5:2 | [Bb] c5 bb4 bb4 [D7] a4 | [Gm] g4:4 |
+[C7] g4:2 [F/A] a4 [C7] bb4 | [F] a4 [C] g4 [Dm] f4 [Bb] bb4 | [F/C] a4:2 [C7] g4:2 | [F] f4:4 |

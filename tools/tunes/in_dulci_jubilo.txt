@@ -1,0 +1,16 @@
+title: In dulci jubilo
+by: Traditional
+print: https://archive.org/details/carolsoldcarolsn00hutc
+speed: 132
+meter: 3/4
+play: waltz, block
+pedal: off
+---
+f4 | [F] f4:2 f4 | a4:2 a#4 | c5:2 d5 | [C] c5:2 [F] c5 |
+[F] f4:2 f4 | a4:2 a#4 | c5:2 d5 | [C] c5:3 |
+[F] c5:2 d5 | [C7] c5:2 a#4 | [F] a4:3 | [Dm] f4:2 f4 |
+[Bb] g4:2 g4 | [F] a4:2 [C] g4 | [F] f4:2 g4 | a4:2 a4 |
+[F] c5:2 d5 | [C7] c5:2 a#4 | [F] a4:3 | [Dm] f4:2 f4 |
+[Bb] g4:2 g4 | [F] a4:2 [C] g4 | [F] f4:2 g4 | a4:3 |
+[Dm] d4:2 d4 | [C] e4:2 [A] e4 | [Dm] f4:3 | [C] c5:3 |
+[F] a4:2 a#4 | [C] g4:2 g4 | [F] f4:2 |

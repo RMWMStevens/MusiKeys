@@ -1,0 +1,14 @@
+title: All Things Bright and Beautiful
+by: William Henry Monk
+print: https://archive.org/details/hymnsancientmode0000unse_s5f3/page/n500
+speed: 100
+meter: 4/4
+play: oompah
+pedal: off
+---
+[D] d5 f#4 [G] g4 b4 | [D/F#] a4:1.5 f#4:0.5 [Bm] d4 f#4 | [A] e4 c#5 c#5 [E7] b4 | [A] a4:4 |
+[D] d5 f#4 [A7] g4 b4 | [D/F#] a4:1.5 f#4:0.5 [Bm] d4 [Em7] b4 | [D/F#] a4 [Bm] d5 [D/A] f#4:1.5 [A7] e4:0.5 | [D] d4:3 f#4 |
+[A/C#] e4 [A] a4 [Bm] a4:1.5 [E] g#4:0.5 | [A] a4:2 a4 [D] f#4 | [A/C#] e4 [F#m] a4 [A/E] a4:1.5 [E7] g#4:0.5 | [A] a4:3 [F#7] a#4 |
+[Bm] b4:1.5 c#5:0.5 d5 b4 | [E] g#4:2 [F#m] a4 [D] f#4 | [A/E] e4:1.5 f#4:0.5 [E7] g#4 b4 | [A7] a4:4 |
+[D] d5 f#4 [G] g4 b4 | [D/F#] a4:1.5 f#4:0.5 [Bm] d4 f#4 | [A] e4 c#5 c#5 [E7] b4 | [A] a4:4 |
+[D] d5 f#4 [A7] g4 b4 | [D/F#] a4:1.5 f#4:0.5 [Bm] d4 [Em7] b4 | [D/F#] a4 [Bm] d5 [D/A] f#4:1.5 [A7] e4:0.5 | [D] d4:3 |

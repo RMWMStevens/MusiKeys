@@ -1,0 +1,39 @@
+title: Symphony No. 40
+by: Mozart
+print: https://it.wikipedia.org/wiki/Sinfonia_n._40_%28Mozart%29
+speed: 160
+meter: 4/4
+play: broken
+---
+d#5:0.5 d5:0.5 |
+[Gm] d5 d#5:0.5 d5:0.5 d5 d#5:0.5 d5:0.5 |
+d5 a#5 r a#5:0.5 a5:0.5 |
+g5 g5:0.5 f5:0.5 [Cm] d#5 d#5:0.5 d5:0.5 |
+[Adim] c5 c5 r d5:0.5 c5:0.5 |
+c5 d5:0.5 c5:0.5 c5 d5:0.5 c5:0.5 |
+[D7] c5 a5 r a5:0.5 g5:0.5 |
+f#5 f#5:0.5 d#5:0.5 d5 d5:0.5 c5:0.5 |
+[Gm] a#4 a#4 r a#5:0.5 a5:0.5 |
+[D7] a5 c6 f#5 a5 |
+[Gm] g5 d5 r [D7] a#5:0.5 a5:0.5 |
+a5 c6 f#5 a5 |
+[Gm] g5 a#5 [Cm] a5:0.5 g5:0.5 f5:0.5 d#5:0.5 |
+[Gm/D] d5:4 |
+[C#dim7] c#5:4 |
+[D] d5:2 r d4:0.5 d4:0.5 |
+d4:2 r d4:0.5 d4:0.5 |
+d4:2 r d4:0.5 d4:0.5 |
+d4 d4:0.5 d4:0.5 d4 d4:0.5 d4:0.5 |
+[D7] d4:2 r d#5:0.5 d5:0.5 |
+[Gm] d5 d#5:0.5 d5:0.5 d5 d#5:0.5 d5:0.5 |
+d5 a#5 r a#5:0.5 a5:0.5 |
+g5 g5:0.5 f5:0.5 [Cm] d#5 d#5:0.5 d5:0.5 |
+[Adim] c5 c5 r d5:0.5 c5:0.5 |
+c5 d5:0.5 c5:0.5 c5 d5:0.5 c5:0.5 |
+[D7] c5 a5 r a5:0.5 g5:0.5 |
+f#5 f#5:0.5 d#5:0.5 d5 d5:0.5 c5:0.5 |
+[Gm] a#4 a#4 r a#5:0.5 a5:0.5 |
+[D7] a5 c6 f#5 a5 |
+[Gm] g5 d5 r [D7] a#5:0.5 a5:0.5 |
+a5 c6 f#5 a5 |
+[Gm] g5:2 |

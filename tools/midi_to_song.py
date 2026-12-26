@@ -1,6 +1,10 @@
-"""Writes the song files of the app from the Mutopia MIDI files in tools/midi/.
+"""Writes the song files of the app.
 
-    python tools/midi_to_song.py
+    python tools/midi_to_song.py                  all songs
+    python tools/midi_to_song.py {id} {id} ...    only these
+
+A song comes from one of three places: a Mutopia MIDI file in tools/midi/ (`SONGS` below), such a file with its
+settings in tools/pieces/, or our own arrangement in tools/tunes/ (see tunes.py).
 
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
@@ -9,29 +13,39 @@ top speed in percent (default: 200): a song that fails the flash test in `rules_
 The app sets each song's level from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
-and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile.
+and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile. In a
+tune file, so does a note on the beat that comes that soon after a note between the beats.
 Where the right hand has no tile for over 3 s, chords of the left hand on the grid become tiles too. So do the
 left hand's notes on the grid where the song's `tune` says the tune goes on there. The first moment of a song
 is always a tile.
-The right hand is the first track of the file and all other tracks count as the left hand, unless `left_first`
-is set.
+In a MIDI file the right hand is the first track and all other tracks count as the left hand, unless
+`left_first` is set.
 
 The columns are chosen over the whole song: a higher note goes right and a lower one left as often as 4
 columns allow.
 """
+import json
 import struct
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tunes import read_tune
+
 ROOT = Path(__file__).resolve().parent.parent
 MIDI = ROOT / "tools/midi"
+PIECES = ROOT / "tools/pieces"
+TUNES = ROOT / "tools/tunes"
 SONGS_FOLDER = ROOT / "app/src/main/assets/songs"
 
 GAP = 0.25     # seconds: the shortest time between two tiles
 QUIET = 3.0    # seconds without a tile after which the left hand's chords become tiles
 JUMP = 3       # semitones from which a tile moves two columns where it can
 LONG = 0.4     # seconds from which a note twice as long as the tile just before it takes that tile's place
+TAIL = 1.5     # seconds after the last tile at which the app ends a song (kTail in core/game.h)
+RING_OUT = 0.5  # and seconds after the end of a long last tile that is held (kRingOut in core/game.h)
+LONG_TILE = 1.0 - 1e-6  # seconds from which a tile can be held (kLongTile in core/song.h)
+CROWD = 1.5    # seconds within which a 4th tile of one column flashes too often at 150% speed
 
 
 @dataclass
@@ -47,6 +61,8 @@ class Song:
     pedal: bool = True         # each note rings at least a second
     licence: str = "public domain"  # of the MIDI file, as the song file says it
     tune: tuple = ()           # (from, to) in quarter notes of the file, where the left hand has the tune
+    hands: tuple = ()          # the right and left hand of a tune file, instead of a MIDI file
+    beats: frozenset = frozenset()  # of a tune file: the places on a beat
     top: int = 200             # the top speed in percent; a busy song flashes over the limit above it
 
 
@@ -338,13 +354,16 @@ def tiles_of(song, right, left):
         top, short = (max(notes, key=lambda note: note.pitch) for notes in (group, before))
         return top.pitch >= short.pitch and top.length >= max(LONG, 2 * short.length) - 1e-3
 
+    def on_beat(group):
+        return round(group[0].place, 3) in song.beats
+
     tiles, last = {}, -9.0
     for start, group in moments(right):
         if not wanted(start, group):
             continue
         if start - last < GAP - 1e-3:
             # The first tile stays: add_tune_and_start would add it again, too close to the long note
-            if len(tiles) < 2 or not outlasts(group, tiles[last]):
+            if len(tiles) < 2 or not (outlasts(group, tiles[last]) or on_beat(group) and not on_beat(tiles[last])):
                 continue
             del tiles[last]
         tiles[start] = group
@@ -368,10 +387,11 @@ def add_tune_and_start(song, tiles, right, left):
     tiles.setdefault(*moments(right + left)[0])
 
 
-def columns(tops, held):
+def columns(tops, held, starts=None):
     """Returns a column, 0 to 3, for each tile: the best choice over the whole song. In order of weight:
     - the fewest moves against the melody (a higher note goes right, a lower one left);
     - the fewest jumps of JUMP semitones or more that move only one column;
+    - with `starts`, the time of each tile: the fewest tiles that are the 4th of their column within CROWD seconds;
     - every other move as small as it can be: 1 column, 2 for a jump;
     - tiles near the middle.
     The same note again keeps its column. A run of 4 or more of one note alternates between two columns, so
@@ -384,8 +404,19 @@ def columns(tops, held):
         else:
             runs.append((pitch, 1))
 
-    # By the column the last run ends in: (cost, columns)
-    best = {None: ((0, 0, 0, 0), [])}
+    def crowded(path, first):
+        """Returns how many tiles of the path, from `first` on, have 3 of their column just before them."""
+        count = 0
+        for i in range(first, len(path)):
+            near, j = 0, i - 1
+            while j >= 0 and starts[i] - starts[j] < CROWD:
+                near += path[j] == path[i]
+                j -= 1
+            count += near >= 3
+        return count
+
+    # By the column the last run ends in, or with `starts` by the last three columns: (cost, columns)
+    best = {None: ((0, 0, 0, 0, 0), [])}
     previous = None
     for pitch, count in runs:
         options = [[first] * count for first in range(4)]
@@ -393,13 +424,13 @@ def columns(tops, held):
             options = [[(first, second)[i % 2] for i in range(count)]
                        for first in range(4) for second in range(4) if first != second]
         following = {}
-        for end, (cost, path) in best.items():
+        for cost, path in best.values():
             for option in options:
                 if any(held.get(len(path) + i, column) != column for i, column in enumerate(option)):
                     continue
-                wrong, short, wide, side = cost
+                wrong, short, crowd, wide, side = cost
                 if previous is not None:
-                    move = option[0] - end
+                    move = option[0] - path[-1]
                     if move == 0:
                         continue
                     jump = abs(pitch - previous) >= JUMP
@@ -412,9 +443,13 @@ def columns(tops, held):
                 # The second column of a run is the nearest one where that costs nothing else
                 wide += abs(option[1] - option[0]) - 1 if count >= 4 else 0
                 side += sum(abs(2 * column - 3) for column in option)
-                total = (wrong, short, wide, side)
-                if option[-1] not in following or total < following[option[-1]][0]:
-                    following[option[-1]] = (total, path + option)
+                new = path + option
+                if starts:
+                    crowd += crowded(new, len(path))
+                total = (wrong, short, crowd, wide, side)
+                key = tuple(new[-3:]) if starts else new[-1]
+                if key not in following or total < following[key][0]:
+                    following[key] = (total, new)
         best, previous = following, pitch
     return min(best.values())[1]
 
@@ -426,22 +461,61 @@ COLUMN_MOVES = {("fur_elise", 30.5): 3, ("rondo_alla_turca", 10.5): 1, ("rondo_a
                 ("rondo_alla_turca", 33.5): 2}
 
 
-def convert(song):
-    """Returns the text of a song file, and the number of tiles."""
+def tune_song(path):
+    """Returns the song of a tune file, see tunes.py."""
+    header, right, left = read_tune(path)
+    speed = float(header["speed"])
+    return Song(path.stem, f"{header['title']}, {header['by']}", 0, "", 0.25, at_speed(speed, (0, header["end"])),
+                pedal=header.get("pedal") == "on", hands=(right, left), beats=frozenset(header["beats"]),
+                top=int(header.get("top", 200)))
+
+
+def piece(path):
+    """Returns the song of a file in tools/pieces/: a `Song` as JSON, with its fixes and the print checked."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data.pop("print")
+    fixes = [tuple(fix) for fix in data.pop("fixes", [])]
+    if fixes:
+        FIXES[data["midi"]] = fixes
+    data["parts"] = [tuple(part) for part in data["parts"]]
+    data["tune"] = tuple(tuple(span) for span in data.get("tune", ()))
+    return Song(path.stem, **data)
+
+
+def all_songs(wanted):
+    """Returns every song, or only the ones named: then no other file is read."""
+    def named(name):
+        return not wanted or name in wanted
+
+    known = {song.name for song in SONGS} | {path.stem for path in [*PIECES.glob("*.json"), *TUNES.glob("*.txt")]}
+    unknown = sorted(set(wanted) - known)
+    if unknown:
+        sys.exit(f"No song, piece or tune is called: {', '.join(unknown)}")
+    return ([song for song in SONGS if named(song.name)]
+            + [piece(path) for path in sorted(PIECES.glob("*.json")) if named(path.stem)]
+            + [tune_song(path) for path in sorted(TUNES.glob("*.txt")) if named(path.stem)])
+
+
+def midi_hands(song):
     hands = read_tracks((MIDI / song.midi).read_bytes())
     if song.left_first:
         hands.reverse()
     first, *others = hands
     hands = [first, sorted(note for track in others for note in track)]
     fix(hands, FIXES.get(song.midi, []))
-    right, left = (cut(hand, song.parts) for hand in hands)
+    return hands
+
+
+def convert(song):
+    """Returns the text of a song file, and the number of tiles."""
+    right, left = (cut(hand, song.parts) for hand in song.hands or midi_hands(song))
     tiles = tiles_of(song, right, left)
     add_tune_and_start(song, tiles, right, left)
     starts = sorted(tiles)
     tops = [max(note.pitch for note in tiles[start]) for start in starts]
     held = {i: COLUMN_MOVES[song.name, round(start, 4)] - 1
             for i, start in enumerate(starts) if (song.name, round(start, 4)) in COLUMN_MOVES}
-    where = columns(tops, held)
+    where = columns(tops, held, starts if song.hands else None)
     if any(b - a < GAP - 1e-3 for a, b in zip(starts, starts[1:])):
         sys.exit(f"{song.name}: two tiles less than {GAP} s apart")
     if any(a != b and c == d for a, b, c, d in zip(tops, tops[1:], where, where[1:])):
@@ -450,14 +524,20 @@ def convert(song):
         for note in tiles[start]:
             note.column = str(column + 1)
 
-    text = [f"# {song.title}. From Mutopia {song.mutopia} ({song.licence}) by tools/midi_to_song.py.",
+    source = f"Our version of tools/tunes/{song.name}.txt" if song.hands else \
+        f"From Mutopia {song.mutopia} ({song.licence})"
+    text = [f"# {song.title}. {source} by tools/midi_to_song.py.",
             "# start length pitch column (1-4: a tile; L: plays by itself)"]
     if not song.pedal:
         text.append("pedal off")
     if song.top != 200:
         text.append(f"top {song.top}")
-    # Notes of one tile must have the same start in the file too
-    for note in sorted(right + left, key=lambda note: (round(note.start, 4), note.column == "L")):
+    # Notes of one tile must have the same start in the file too. What starts after the song has ended is left out.
+    # A long last tile that is held keeps the song going past TAIL, as `endsAt` in core/game.h does
+    held = max(tiles[starts[-1]], key=lambda note: note.pitch).length
+    end = starts[-1] + (max(TAIL, held + RING_OUT) if held >= LONG_TILE else TAIL)
+    heard = [note for note in right + left if note.start <= end]
+    for note in sorted(heard, key=lambda note: (round(note.start, 4), note.column == "L")):
         start = round(note.start, 4)
         if note.column != "L":
             start = min(starts, key=lambda tile: abs(tile - start))
@@ -466,11 +546,14 @@ def convert(song):
 
 
 def main():
+    """Writes every song, or only the ones named. Says per song its length in seconds, tiles and pedal."""
     SONGS_FOLDER.mkdir(parents=True, exist_ok=True)
-    for song in SONGS:
+    for song in all_songs(sys.argv[1:]):
         text, tiles = convert(song)
         (SONGS_FOLDER / f"{song.name}.txt").write_text(text, encoding="utf-8", newline="\n")
-        print(f"{song.name}: {tiles} tiles")
+        notes = [line.split() for line in text.splitlines() if line[0].isdigit()]
+        length = max(float(start) + float(long) for start, long, *_ in notes)
+        print(f'{{"{song.name}", {length:.1f}, {tiles}, {str(song.pedal).lower()}}},')
 
 
 if __name__ == "__main__":

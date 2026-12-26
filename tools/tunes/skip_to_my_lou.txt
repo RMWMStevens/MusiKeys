@@ -1,0 +1,12 @@
+title: Skip to My Lou
+by: Traditional
+print: https://archive.org/details/playpartyinindia00wolfiala/page/n95
+speed: 96
+meter: 2/4
+play: oompah, broken, oompah, block, oompah
+pedal: off
+top: 150
+---
+g4:0.5 |
+[G] b4:0.5 b4:0.25 b4:0.25 g4:0.25 g4:0.25 g4:0.5 | b4:0.5 b4:0.25 b4:0.25 d5 | [D7] a4:0.5 a4:0.25 a4:0.25 f#4:0.25 f#4:0.25 f#4:0.5 | a4:0.5 a4:0.25 a4:0.25 c5 |
+[G] b4:0.5 b4:0.25 b4:0.25 g4:0.25 g4:0.25 g4:0.5 | b4:0.5 b4:0.25 b4:0.25 d5 | [D7] a4:0.5 c5:0.25 c5:0.25 b4:0.5 a4:0.5 | [G] g4 g4 |

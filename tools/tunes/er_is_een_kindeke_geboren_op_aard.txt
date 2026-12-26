@@ -1,0 +1,11 @@
+title: Er is een kindeke geboren op aard
+by: Traditional
+print: https://archive.org/details/hetoudenederlan00duysgoog/page/n178
+speed: 120
+meter: 6/4
+play: waltz, block
+pedal: off
+---
+g4 b4:2 a4 |
+[G] g4:0.5 g4:0.5 g4 b4 d5 d5 [C] e5 | [G] d5:2 g4 b4:2 [D7] a4 | [G] g4:0.5 g4:0.5 g4 b4 d5 d5 [C] e5 | [G] d5:3 [C] c5 e5 c5 |
+[G] b4 d5 b4 [D7] a4 b4 c5 | [G] d5:3 [C] c5 e5 c5 | [G] b4 d5 b4 [D7] a4 b4 a4 | [G] g4:2 |

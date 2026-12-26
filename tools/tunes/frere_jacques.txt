@@ -1,0 +1,10 @@
+title: Frère Jacques
+by: Traditional
+print: https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques
+speed: 112
+meter: 4/4
+play: oompah, broken, block, oompah
+pedal: off
+---
+[F] f4 [C7] g4 [F] a4 f4 | f4 [C7] g4 [F] a4 f4 | a4 [C7] bb4 [F] c5:2 | a4 [C7] bb4 [F] c5:2 |
+[F] c5:0.5 d5:0.5 [C7] c5:0.5 bb4:0.5 [F] a4 f4 | c5:0.5 d5:0.5 [C7] c5:0.5 bb4:0.5 [F] a4 f4 | f4 [C7] c4 [F] f4:2 | f4 [C7] c4 [F] f4:2 |

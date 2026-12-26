@@ -1,0 +1,14 @@
+title: Air on the G String
+by: Bach
+print: https://www.mutopiaproject.org/ftp/BachJS/BWV1068/bach-air/bach-air-lys.zip
+speed: 36
+meter: 4/4
+play: oompah, oompah
+pedal: on
+---
+[C] e5:4 |
+[F] e5:0.5 a5:0.25 f5:0.25 [D7/F#] d5:0.25 c5:0.25 b4:0.25 c5:0.25 [G] b4 [G7/F] g4 |
+[C/E] g5:2.25 [C#dim7] e5:0.25 bb4:0.25 a4:0.25 [A7] d5:0.25 c#5:0.25 g5:0.25 f5:0.25 |
+[Dm] f5:2.25 [G7/B] d5:0.25 a4:0.25 g4:0.25 [G7] c5:0.25 b4:0.25 f5:0.25 e5:0.25 |
+[C] e5:1.5 [C/B] f#5:0.25 g5:0.25 [Am] c5:0.5 c5:0.125 d5:0.125 e5:0.5 [D7/F#] d5:0.25 d5:0.25 c5:0.25 |
+[G] b4:0.25 a4:0.25 a4:0.125 b4:0.125 c5:0.75 [D7] b4:0.25 a4:0.25 [G] g4:2 |

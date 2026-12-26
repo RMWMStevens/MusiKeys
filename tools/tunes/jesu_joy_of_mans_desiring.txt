@@ -1,0 +1,16 @@
+title: Jesu, Joy of Man's Desiring
+by: Bach
+print: https://archive.org/details/jesujoyofmansdes00bach
+speed: 96
+meter: 9/8
+play: lilt, block
+pedal: on
+---
+[G] r:0.5 g4:0.5 a4:0.5 b4:0.5 d5:0.5 c5:0.5 [C] c5:0.5 e5:0.5 d5:0.5 |
+[G/B] d5:0.5 g5:0.5 f#5:0.5 [Em] g5:0.5 d5:0.5 b4:0.5 g4:0.5 a4:0.5 b4:0.5 |
+[Am] c5:0.5 d5:0.5 e5:0.5 [G/B] d5:0.5 c5:0.5 b4:0.5 [C] a4:0.5 b4:0.5 g4:0.5 |
+[D] f#4:0.5 g4:0.5 a4:0.5 d4:0.5 f#4:0.5 a4:0.5 [D7] c5:0.5 b4:0.5 a4:0.5 |
+[G] b4:0.5 g4:0.5 a4:0.5 [Em] b4:0.5 d5:0.5 c5:0.5 [C] c5:0.5 e5:0.5 d5:0.5 |
+[G/B] d5:0.5 g5:0.5 f#5:0.5 [Em] g5:0.5 d5:0.5 b4:0.5 [G/D] g4:0.5 a4:0.5 b4:0.5 |
+[C] e4:0.5 d5:0.5 c5:0.5 [A7/C#] b4:0.5 a4:0.5 g4:0.5 [D7] d4:0.5 g4:0.5 f#4:0.5 |
+[G] g4:0.5 b4:0.5 d5:0.5 g5:0.5 d5:0.5 b4:0.5 g4:0.5 b4:0.5 d5:0.5 |

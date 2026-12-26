@@ -1,0 +1,13 @@
+title: My Bonnie Lies over the Ocean
+by: Traditional
+print: https://en.wikipedia.org/wiki/My_Bonnie_Lies_over_the_Ocean
+speed: 150
+meter: 3/4
+play: waltz, broken
+pedal: off
+---
+g4 |
+[C] e5 d5 c5 | [F] d5 c5 a4 | [C] g4 e4:2 | e4:2 g4 | [C] e5 d5 c5 | [D7] c5 b4 c5 | [G7] d5:3 | d5:2 g4 |
+[C] e5 d5 c5 | [F] d5 c5 a4 | [C] g4 e4:2 | e4:2 g4 | [F] a4 d5 c5 | [G7] b4 a4 b4 | [C] c5:3 | c5:2 r |
+[C] g4:3 | [C7] c5:3 | [F] a4:3 | [D7] d5:3 | [G7] b4 b4 b4 | b4 a4 b4 | [C] c5:2 d5 | e5:3 |
+[C] g4:3 | [C7] c5:3 | [F] a4:3 | [D7] d5:3 | [G7] b4 b4 b4 | b4 a4 b4 | [C] c5:3 | c5:2 |

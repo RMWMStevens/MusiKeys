@@ -5,7 +5,6 @@ import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.style.ImageSpan
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
@@ -17,7 +16,7 @@ import android.widget.TextView
 class SongsToEarn(
     private val activity: Activity,
     private val progress: Progress,
-    private val addRow: (ViewGroup, Song) -> View,
+    private val dressRow: (View) -> Unit,
     private val takeSound: () -> Boolean,
     private val giveSoundBack: () -> Unit,
     private val onOpen: (Song) -> Unit,
@@ -29,11 +28,11 @@ class SongsToEarn(
     private val listenButton: Button = activity.findViewById(R.id.listen)
     private val openButton: Button = activity.findViewById(R.id.open_song)
 
-    // Made when the screen is first shown, so the app does not start slower for them
-    private val rows by lazy {
-        val list = activity.findViewById<ViewGroup>(R.id.pick_list)
-        Song.all.filter { it.toEarn }.map { song -> song to addRow(list, song).also { dress(it, song) } }
-    }
+    /** What scrolls along above the songs. */
+    val header: View = activity.findViewById(R.id.earn_header)
+
+    // Made when the screen is first shown: by then every view above the songs has been looked up
+    private val list by lazy { SongList(activity.findViewById(R.id.pick_list), header, ::dress, ::bind) }
 
     private lateinit var picked: Song
     private var listening = false
@@ -67,21 +66,32 @@ class SongsToEarn(
         openButton.typeface = bold
     }
 
-    private fun dress(row: View, song: Song) {
+    private fun dress(row: View) {
+        dressRow(row)
         row.setBackgroundResource(R.drawable.row_pick)
-        // A little lower than in the song list, so all of them fit above the buttons
+        // A little lower than in the song list, so more of them show above the buttons
         row.minimumHeight = (62 * activity.resources.displayMetrics.density).toInt()
         row.findViewById<View>(R.id.row_stars).visibility = View.GONE
         row.findViewById<View>(R.id.row_check).visibility = View.VISIBLE
         row.findViewById<TextView>(R.id.row_title).setTextColor(activity.getColorStateList(R.color.pick_title))
         row.findViewById<TextView>(R.id.row_composer).setTextColor(activity.getColorStateList(R.color.pick_composer))
+    }
+
+    private fun bind(row: View, song: Song) {
         row.contentDescription = activity.getString(R.string.pick_row, song.title, song.composer)
         row.setOnClickListener { if (song != picked) pick(song) }
+        mark(row, song)
+    }
+
+    /** Shows whether [row] holds the picked song. Activated, not selected: a list takes "selected" away. */
+    private fun mark(row: View, song: Song) {
+        row.isActivated = song == picked
+        row.stateDescription = if (song == picked) activity.getString(R.string.picked) else null
     }
 
     /** Fills the screen with [song] picked. */
     fun show(song: Song) {
-        for ((entry, row) in rows) row.visibility = if (progress.isOpen(entry)) View.GONE else View.VISIBLE
+        list.show(progress.locked)
         val opening = progress.openings > 0
         title.setText(if (opening) R.string.open_one_song else R.string.songs_to_earn)
         screen.accessibilityPaneTitle = title.text
@@ -89,12 +99,13 @@ class SongsToEarn(
         need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
         openButton.visibility = if (opening) View.VISIBLE else View.GONE
         pick(song)
+        list.scrollTo(song)  // the picked song can stand far down
     }
 
     private fun pick(song: Song) {
         stopListening()
         picked = song
-        for ((entry, row) in rows) row.isSelected = entry == song
+        for ((row, entry) in list.rows()) mark(row, entry)
     }
 
     private fun listen() {

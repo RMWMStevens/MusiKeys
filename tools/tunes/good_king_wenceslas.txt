@@ -1,0 +1,11 @@
+title: Good King Wenceslas
+by: Traditional
+print: https://www.mutopiaproject.org/ftp/Anonymous/GoodKingWenceslas/GoodKingWenceslas.ly
+speed: 120
+meter: 4/4
+play: block, oompah
+---
+[G] g4 g4 g4 a4 | g4 g4 d4:2 | [C] e4 [G] d4 [C] e4 [D7] f#4 | [G] g4:2 g4:2 |
+[G] g4 g4 g4 a4 | g4 g4 d4:2 | [C] e4 [G] d4 [C] e4 [D7] f#4 | [G] g4:2 g4:2 |
+[G] d5 [Am] c5 [G] b4 [D] a4 | [G] b4 [D] a4 [G] g4:2 | [C] e4 [G] d4 [C] e4 [D7] f#4 | [G] g4:2 g4:2 |
+[G] d4 d4 [C] e4 [D7] f#4 | [G] g4 g4 [D] a4:2 | [G] d5 [Am] c5 [G] b4 [D] a4 | [G] g4:2 [C] c5:2 | [G] g4:4 |

@@ -1,0 +1,15 @@
+title: Sur le pont d'Avignon
+by: Traditional
+print: https://fr.wikipedia.org/wiki/Sur_le_pont_d%27Avignon
+speed: 112
+meter: 2/4
+play: oompah, broken, oompah+12
+pedal: off
+top: 180
+---
+f4:0.5 f4:0.5 |
+[F] f4 [C7] g4:0.5 g4:0.5 | g4 a4:0.5 bb4:0.5 | [F] c5:0.5 f4:0.5 [C7] e4:0.5 f4:0.5 | g4:0.5 c4:0.5 [F] f4:0.5 f4:0.5 |
+[F] f4 [C7] g4:0.5 g4:0.5 | g4 a4:0.5 bb4:0.5 | [F] c5:0.5 f4:0.5 [C7] g4:0.5 e4:0.5 | [F] f4 f4:0.5 f4:0.5 |
+[F] f4:0.5 f4:0.5 [C7] g4 | [F] f4 f4:0.5 f4:0.5 | f4:0.5 f4:0.5 [C7] g4 | [F] f4 f4:0.5 f4:0.5 |
+[F] f4 [C7] g4:0.5 g4:0.5 | g4 a4:0.5 bb4:0.5 | [F] c5:0.5 f4:0.5 [C7] e4:0.5 f4:0.5 | g4:0.5 c4:0.5 [F] f4:0.5 f4:0.5 |
+[F] f4 [C7] g4:0.5 g4:0.5 | g4 a4:0.5 bb4:0.5 | [F] c5:0.5 f4:0.5 [C7] g4:0.5 e4:0.5 | [F] f4 |

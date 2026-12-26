@@ -5,7 +5,7 @@
     <item>
         <selector>
             <!-- A ring for a keyboard or switch user -->
-            <item android:state_focused="true" android:state_selected="true">
+            <item android:state_focused="true" android:state_activated="true">
                 <shape>
                     <corners android:radius="8dp" />
                     <solid android:color="@color/ivory" />
@@ -18,7 +18,7 @@
                     <stroke android:width="3dp" android:color="@color/gold" />
                 </shape>
             </item>
-            <item android:state_selected="true">
+            <item android:state_activated="true">
                 <shape>
                     <corners android:radius="8dp" />
                     <solid android:color="@color/ivory" />

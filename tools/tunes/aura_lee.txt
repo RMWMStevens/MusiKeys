@@ -1,0 +1,10 @@
+title: Aura Lee
+by: George R. Poulton
+print: https://en.wikipedia.org/wiki/Aura_Lea
+speed: 76
+meter: 2/4
+play: block, broken, broken+12, block
+pedal: on
+---
+[G] d4:0.76 g4:0.24 f#4:0.5 g4:0.5 | [A7] a4:0.5 e4:0.5 a4 | [D7] g4:0.5 f#4:0.5 e4:0.5 f#4:0.5 | [G] g4:1.5 r:0.5 |
+[G] d4:0.76 g4:0.24 f#4:0.5 g4:0.5 | [A7] a4:0.5 e4:0.5 a4 | [D7] g4:0.5 f#4:0.5 e4:0.5 f#4:0.5 | [G] g4:2 |

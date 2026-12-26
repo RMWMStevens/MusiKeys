@@ -1,0 +1,12 @@
+title: What a Friend We Have in Jesus
+by: Charles Crozat Converse
+print: https://openhymnal.org/Abc/What_A_Friend_We_Have_In_Jesus-untitled.abc
+speed: 82
+meter: 4/4
+play: broken
+pedal: on
+---
+[F] c5:1.5 c5:0.5 d5:0.5 c5:0.5 a4:0.5 f4:0.5 | [Bb] f4:2 d4:2 | [F] c4:1.5 f4:0.5 a4:0.5 f4:0.5 c5:0.5 a4:0.5 | [C] g4:3 r |
+[F] c5:1.5 c5:0.5 d5:0.5 c5:0.5 a4:0.5 f4:0.5 | [Bb] f4:2 d4:2 | [F/C] c4:1.5 f4:0.5 a4:0.5 [C7] g4:0.5 f4:0.5 e4:0.5 | [F] f4:3 r |
+[C7] g4:1.5 f#4:0.5 g4:0.5 a4:0.5 bb4:0.5 g4:0.5 | [F] a4:2 c5:2 | [Bb] d5:1.5 d5:0.5 [F] c5:0.5 a4:0.5 bb4:0.5 a4:0.5 | [C] g4:3 r |
+[F] c5:1.5 c5:0.5 d5:0.5 c5:0.5 a4:0.5 f4:0.5 | [Bb] f4:2 d4:2 | [F/C] c4:1.5 f4:0.5 a4:0.5 [C7] g4:0.5 f4:0.5 e4:0.5 | [F] f4:3 r |

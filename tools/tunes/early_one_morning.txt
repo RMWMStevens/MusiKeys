@@ -1,0 +1,13 @@
+title: Early One Morning
+by: Traditional
+print: https://archive.org/details/nationalsongbook00stan_0/page/n34
+speed: 100
+meter: 2/4
+play: oompah, broken, oompah
+pedal: off
+top: 150
+---
+[F] f4 f4:0.5 f4:0.5 | f4:0.5 a4:0.5 c5:0.5 c5:0.5 | [Bb] d5:0.5 bb4:0.5 [Gm] g4:0.5 f4:0.5 | [C7] e4:0.5 g4:0.5 c4:0.5 c4:0.5 |
+[F] f4:0.76 f4:0.24 f4 | f4:0.5 a4:0.5 c5:0.5 c5:0.5 | [Bb] d5:0.5 bb4:0.5 [C7] g4:0.5 e4:0.5 | [F] f4:1.5 r:0.5 |
+[C7] g4 a4:0.5 bb4:0.5 | [F] c5:0.5 a4:0.5 f4 | [C7] g4 a4:0.5 bb4:0.5 | [F] c5:0.5 a4:0.5 f4 |
+[F] f4:0.5 a4:0.5 c5:0.5 f5:0.5 | [Bb] e5:0.5 d5:0.5 c5:0.5 bb4:0.5 | [F/C] a4:0.5 g4:0.5 [C7] f4:0.5 e4:0.5 | [F] f4:1.5 r:0.5 |

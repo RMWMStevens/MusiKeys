@@ -1,0 +1,14 @@
+title: Oranges and Lemons
+by: Traditional
+print: https://www.gutenberg.org/files/25418/25418-h/music/oranges.xml
+speed: 116
+meter: 3/4
+play: waltz, waltz
+pedal: off
+---
+[A] e5 c#5 e5 | c#5 a4 b4:0.5 c#5:0.5 | [E7] d5 b4 e5 | [A] c#5 a4:2 |
+[A] e5:0.5 e5:0.5 c#5 e5 | c#5 a4 b4:0.5 c#5:0.5 | [E7] d5 b4 e5 | [A] c#5 a4:2 |
+[E] b4 g#4 b4 | g#4 e4 f#4:0.5 g#4:0.5 | [Bm7] a4 f#4 b4 | [E] g#4 e4:2 |
+[E] b4 g#4 b4 | e4:2 f#4:0.5 g#4:0.5 | [Bm7] a4 f#4 b4 | [E] e4:3 |
+[A] c#5 a4 e5 | c#5 a4 b4:0.5 c#5:0.5 | [E7] b4 d5 g#4 | [A] a4:2 [E] b4 |
+[A] c#5 a4 e5 | c#5 a4 b4:0.5 c#5:0.5 | [D] d5 [A] c#5 [E7] b4 | [A] a4:3 |

@@ -1,0 +1,9 @@
+title: Peter and the Wolf
+by: Sergei Prokofiev
+print: https://en.wikipedia.org/wiki/Peter_and_the_Wolf
+speed: 92
+meter: 4/4
+play: oompah, broken, oompah, broken, oompah
+pedal: off
+---
+[C] g4 c5:0.76 e5:0.24 g5:0.5 a5:0.5 g5:0.76 e5:0.24 | g5:0.5 a5:0.5 [G7] b5:0.76 c6:0.24 [C] g5:0.5 e5:0.5 c5:0.5 [G7] d5:0.5 | [Eb] eb5 eb5:0.5 [B] b5:0.5 [Eb] eb5 eb5:0.5 [B] b5:0.5 | [Eb] eb5 [Bb] bb4 bb4 [G7] r |

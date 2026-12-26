@@ -1,0 +1,14 @@
+title: When Johnny Comes Marching Home
+by: Patrick Gilmore
+print: https://archive.org/details/heartsongs0000vari_d0q8/page/n503
+speed: 116
+meter: 6/8
+play: lilt, block
+pedal: off
+top: 150
+---
+a4:0.5 |
+[Am] e4:0.5 a4:0.5 a4:0.5 a4 b4:0.5 | c5 b4:0.5 c5 a4:0.5 | [C] g4:2.5 e4:0.5 | [G] g4:2.5 a4:0.5 |
+[Am] e4:0.5 a4:0.5 a4:0.5 a4 b4:0.5 | c5 b4:0.5 c5 d5:0.5 | [C] e5:2.5 c5:0.5 | [E] e5:2.5 c5:0.25 d5:0.25 |
+[C] e5 e5:0.5 e5:0.5 d5:0.5 c5:0.5 | [G] d5 d5:0.5 d5 b4:0.5 | [Am] c5 c5:0.5 c5:0.5 b4:0.5 a4:0.5 | [E] b4 b4:0.5 b4:0.5 c5:0.5 d5:0.5 |
+[C] e5:1.5 [Dm] d5:1.5 | [Am] c5:1.5 [E] b4:1.5 | [Am] e4:0.5 a4:0.5 a4:0.5 a4 [E7] g#4:0.5 | [Am] a4:2.5 |

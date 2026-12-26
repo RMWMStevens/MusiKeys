@@ -1,0 +1,11 @@
+title: Happy Birthday to You
+by: Mildred and Patty Hill
+print: https://en.wikipedia.org/wiki/Happy_Birthday_to_You
+speed: 100
+meter: 3/4
+play: waltz, waltz+12, broken, waltz
+pedal: off
+---
+c4:0.75 c4:0.25 |
+[F] d4 c4 f4 | [C7] e4:2 c4:0.75 c4:0.25 | d4 c4 g4 | [F] f4:2 c4:0.75 c4:0.25 |
+[F] c5 a4 f4 | [C7] e4 [Bb] d4 bb4:0.76 bb4:0.24 | [F] a4 f4 [C7] g4 | [F] f4:2 |

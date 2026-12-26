@@ -1,0 +1,16 @@
+title: Swan Lake
+by: Tchaikovsky
+print: https://ja.wikipedia.org/wiki/%E7%99%BD%E9%B3%A5%E3%81%AE%E6%B9%96
+speed: 84
+meter: 4/4
+play: broken, oompah
+pedal: off
+---
+[Am] e5:2 a4:0.5 b4:0.5 c5:0.5 d5:0.5 |
+e5:1.5 c5:0.5 e5:1.5 c5:0.5 |
+e5:1.5 a4:0.5 [F] c5:0.5 a4:0.5 f4:0.5 c5:0.5 |
+[Am] a4:2.5 [E7] d5:0.5 c5:0.5 b4:0.5 |
+[Am] e5:2 a4:0.5 b4:0.5 c5:0.5 d5:0.5 |
+e5:1.5 c5:0.5 e5:1.5 c5:0.5 |
+e5:1.5 a4:0.5 [F] c5:0.5 a4:0.5 f4:0.5 c5:0.5 |
+[Am] a4:3 r |

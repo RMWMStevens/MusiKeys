@@ -1,0 +1,12 @@
+title: Sakura
+by: Traditional
+print: https://commons.wikimedia.org/wiki/File:Sakura.song.png
+speed: 80
+meter: 4/4
+play: block, broken
+pedal: on
+---
+[Dm] d5 d5 [Am] e5:2 | [Dm] d5 d5 [Am] e5:2 | [Dm] d5 e5 f5 [Am] e5 | [Gm] d5 e5:0.5 d5:0.5 bb4:2 |
+[Dm] a4 f4 a4 [Gm] bb4 | [Dm] a4 a4:0.5 f4:0.5 [Am] e4:2 | [Dm] d5 e5 f5 [Am] e5 | [Gm] d5 e5:0.5 d5:0.5 bb4:2 |
+[Dm] a4 f4 a4 [Gm] bb4 | [Dm] a4 a4:0.5 f4:0.5 [Am] e4:2 | [Dm] d5 d5 [Am] e5:2 | [Dm] d5 d5 [Am] e5:2 |
+[Dm] a4 [Gm] bb4 e5:0.5 d5:0.5 bb4 | [Am] a4:2 r:2 |
