@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-`tools/midi_to_song.py` makes each file. The songs with a Mutopia link come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`tools/midi_to_song.py` makes each file. The songs whose source is a Mutopia piece come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|

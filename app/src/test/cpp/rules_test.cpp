@@ -301,6 +301,9 @@ static void parseSong_songText_givesTilesAndNotesThatPlayByThemselves() {
     CHECK(parseSong("0 1 sixty 1").tiles.empty());
     CHECK(parseSong("pedal maybe\n0 1 60 1").tiles.empty());
     CHECK(parseSong("gain 0.4\n0 1 60 1").tiles.empty());  // the level is not in the file
+    CHECK(parseSong("0 1\n60 1 62 1\n").tiles.empty());    // a short line takes nothing from the next
+    CHECK(parseSong("0 1 60.5 1\n").tiles.empty());
+    CHECK(parseSong("pedal off\r\n\r\n# x\r\n0 1 60 1\r\n").tiles.size() == 1);
 
     const Song quiet = parseSong("pedal off\n0 1 60 1");
     CHECK(!quiet.pedal);

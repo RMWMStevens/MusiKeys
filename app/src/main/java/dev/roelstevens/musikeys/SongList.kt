@@ -46,7 +46,8 @@ class SongList(
     fun scrollTo(song: Song) {
         val at = songs.indexOf(song)
         if (at < FIRST_IN_VIEW) list.setSelection(0)
-        else list.setSelectionFromTop(at + list.headerViewsCount, list.height / 3)
+        // A share of the screen: a list that was never shown has no height yet
+        else list.setSelectionFromTop(at + list.headerViewsCount, list.resources.displayMetrics.heightPixels / 4)
     }
 
     /** The rows made now, each with its song. */
