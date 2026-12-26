@@ -30,13 +30,21 @@ class ThirdPartyTest {
     }
 
     @Test
-    fun canonInD_isNotPublicDomain_namesItsMakerLicenceAndChange() {
-        val line = list.lines().single { "`songs/canon_in_d.txt`" in it }
-        for (part in listOf("Michael Fischer v. Mollard", "CC BY 4.0", CC_BY_4, "changed")) {
-            assertTrue("THIRD-PARTY.md does not say '$part' for Canon in D", part in line)
+    fun ccBySongs_areNotPublicDomain_nameTheirMakerLicenceAndChange() {
+        val songs = listOf(
+            Triple("canon_in_d", "4.0", "Michael Fischer v. Mollard"),
+            Triple("consolation_no_3", "3.0", "Ryan Prince"),
+            Triple("venetian_boat_song", "3.0", "Ryan Prince"),
+        )
+        for ((song, version, maker) in songs) {
+            val line = list.lines().single { "`songs/$song.txt`" in it }
+            val url = "https://creativecommons.org/licenses/by/$version/"
+            for (part in listOf(maker, "CC BY $version", url, "changed")) {
+                assertTrue("THIRD-PARTY.md does not say '$part' for $song", part in line)
+            }
+            val header = File(assets, "songs/$song.txt").useLines { it.first() }
+            assertTrue(header, "(CC BY $version, $maker, changed)" in header)
         }
-        val header = File(assets, "songs/canon_in_d.txt").useLines { it.first() }
-        assertTrue(header, "(CC BY 4.0, Michael Fischer v. Mollard, changed)" in header)
     }
 
     @Test
@@ -77,9 +85,5 @@ class ThirdPartyTest {
             }
         }
         return names
-    }
-
-    private companion object {
-        const val CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/"
     }
 }
