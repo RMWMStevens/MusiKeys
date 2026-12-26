@@ -1,0 +1,4 @@
+{"title": "Fantasia in D minor, Wolfgang Amadeus Mozart", "mutopia": 2034, "midi": "Fantasia.mid", "grid": 0.08333333333333333,
+ "parts": [[0, 44, 80], [44, 87, 60]], "melody_only": false, "left_first": false, "pedal": true, "licence": "public domain", "top": 150,
+ "tune": [[0, 1.5], [4, 5.5], [8, 9.5], [12, 13.5], [16, 17.5], [20, 21.5], [24, 33.5], [40, 42]],
+ "fixes": [["left", 68, 76, 74]], "print": "https://archive.org/details/sonatenundphanta12moza"}
