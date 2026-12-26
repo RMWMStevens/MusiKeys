@@ -30,3 +30,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261226-releases.md](20261226-releases.md) | How MusiKeys gets on Roel's phone, and its app ID |
 | [20261226-equal-loudness.md](20261226-equal-loudness.md) | Whether every song plays at about the same loudness |
 | [20261226-readme.md](20261226-readme.md) | How the README is written |
+| [20261226-logo.md](20261226-logo.md) | The logo, and the app icon |
