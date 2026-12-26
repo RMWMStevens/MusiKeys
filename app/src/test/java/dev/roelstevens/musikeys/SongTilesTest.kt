@@ -110,7 +110,8 @@ class SongTilesTest {
     fun tiles_fastRunInTheLeftHand_isTappedOnTheBeat() {
         assertTilesAt("maple_leaf_rag", 7.5, 7.8, 8.1, 8.4, 8.7, 9.0)
         assertTilesAt("maple_leaf_rag", 26.7, 27.0, 27.3, 27.6, 27.9, 28.2)
-        assertTilesAt("revolutionary_etude", 12.0, 12.375, 12.75, 13.125, 13.5, 13.875, 14.25, 14.625)
+        assertTilesAt("revolutionary_etude", 0.75, 1.125, 1.5, 1.875, 2.25, 2.625)
+        assertTilesAt("revolutionary_etude", 12.0,12.375, 12.75, 13.125, 13.5, 13.875, 14.25, 14.625)
         assertTilesAt("revolutionary_etude", 25.875, 26.25, 26.625, 27.0, 27.375, 27.75, 28.125)
     }
 

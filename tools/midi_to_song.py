@@ -133,7 +133,8 @@ SONGS = [
     # Revolutionary Étude: the opening (bars 1-40) at the printed tempo
     Song("revolutionary_etude", "Revolutionary Étude, Frédéric Chopin", 743, "op-10-12-wfi.mid", 1,
          at_speed(160, (0, 160)), pedal=False,
-         tune=((32, 39), (69, 79))),  # the left hand runs alone: tiles on the beat
+         # The left hand runs alone: tiles on the beat
+         tune=((2, 7), (10, 15), (32, 39), (69, 79), (108.5, 112), (138, 144))),
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
@@ -348,8 +349,12 @@ def tiles_of(song, right, left):
         last = start
     for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
         if after - before > QUIET:
-            tiles |= {start: group for start, group in moments(left)
-                      if before + GAP < start < after - GAP and len(group) > 1 and on_grid(song, group)}
+            # Added chords keep the same shortest gap between themselves as between tiles
+            added = before
+            for start, group in moments(left):
+                if added + GAP - 1e-3 <= start < after - GAP and len(group) > 1 and on_grid(song, group):
+                    tiles[start] = group
+                    added = start
     return tiles
 
 

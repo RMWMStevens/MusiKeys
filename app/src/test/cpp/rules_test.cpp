@@ -86,7 +86,7 @@ static constexpr Expected kSongs[] = {
     {"arabesque_1", 69.8, 109, true},
     {"minute_waltz", 66.4, 149, false},
     {"fantaisie_impromptu", 74.0, 135, false},
-    {"revolutionary_etude", 60.0, 94, false},
+    {"revolutionary_etude", 60.0, 113, false},
 };
 
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
