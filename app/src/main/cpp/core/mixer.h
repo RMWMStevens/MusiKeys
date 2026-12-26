@@ -101,6 +101,12 @@ public:
         listening_.store(0, std::memory_order_release);
     }
 
+    // As `startFrame`: the song waits for the first tap, which is the tap of its first tile
+    static constexpr int64_t kAtFirstTap = INT64_MIN;
+
+    // The frame at which song time is 0; kAtFirstTap until the block that takes the first tap
+    int64_t startFrame() const { return startFrame_.load(std::memory_order_acquire); }
+
     // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. At a
     // speed above 1 every note comes sooner and rings shorter, at the same pitch. The song must stay as
     // long as the mixer lives.
@@ -150,6 +156,7 @@ public:
             startTaps(firstFrame);
             for (auto& voice : voices_) release(voice);
             left_ = nullptr;
+            waiting_ = nullptr;
         }
         if (generation != seenGeneration_) {
             seenGeneration_ = generation;
@@ -163,6 +170,8 @@ public:
                 gain_ = left_->gain;
                 pedal_ = left_->pedal;
             }
+            waiting_ = nullptr;
+            if (leftStart_ == kAtFirstTap) std::swap(waiting_, left_);
         }
         startTaps(firstFrame);
         // The frame within this block at which a note of the song starts, or -1 when it comes later
@@ -210,10 +219,23 @@ private:
     void startTaps(int64_t firstFrame) {
         Tap tapped{};
         while (taps_.pop(tapped)) {
+            startWaiting(firstFrame);
             play(*tapped.tile, 0);
             if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
         }
-        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+        while (autoTaps_.pop(tapped)) {
+            startWaiting(firstFrame);
+            play(*tapped.tile, 0);
+        }
+    }
+
+    // The first tap of a song that waits: the rest of it runs from this block
+    void startWaiting(int64_t firstFrame) {
+        if (!waiting_) return;
+        left_ = std::exchange(waiting_, nullptr);
+        nextTile_ = 1;  // the first tile is the one tapped
+        leftStart_ = firstFrame - std::llround(left_->tiles.front().start * rate_ / speedNow_);
+        startFrame_.store(leftStart_, std::memory_order_release);
     }
 
     void release(Voice& voice) {
@@ -304,6 +326,7 @@ private:
     std::atomic<uint32_t> listening_{0};  // the generation listened to, 0 for none
     // Only the sound callback touches these
     const Song* left_ = nullptr;
+    const Song* waiting_ = nullptr;  // started with kAtFirstTap and not yet tapped
     int64_t leftStart_ = 0;
     double speedNow_ = 1.0;
     size_t nextLeft_ = 0;

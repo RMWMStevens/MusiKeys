@@ -116,14 +116,14 @@ public:
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
         automaticAtStart = automatic;
         songSpeed = speed;
-        startClock(speed);
-        mixer.startSong(&next->song, startFrame, speed,
+        running = false;
+        mixer.startSong(&next->song, Mixer::kAtFirstTap, speed,
                         automatic ? SongMode::Automatic : SongMode::Play);
         Started started{};
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.xruns();
         audio.takeDisconnect();
-        frozen = Game::kLead;
+        frozen = firstTime(next->song);
         reported = false;
         phase = Phase::Playing;
         renderer.redraw();
@@ -174,10 +174,11 @@ public:
     jint tap(int column, int64_t ns) {
         const Loaded* playing = chosenSong();
         if (phase != Phase::Playing || !playing) return -1;
-        const int tile = game.tap(column, clock.at(ns - offsetNs.load(std::memory_order_relaxed)));
+        const int tile = game.tap(column, songTime(ns, firstTime(playing->song)));
         if (tile >= 0) {
-            // In Bluetooth mode the note already plays by itself: the tap only gets checked
-            if (!automaticAtStart) mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
+            // In Bluetooth mode the note already plays by itself: the tap only gets checked. Not the first
+            // tile's: its tap starts the song
+            if (!automaticAtStart || tile == 0) mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
             return -1;
         }
         const jint end = claimEnd();
@@ -201,32 +202,44 @@ public:
         const Song& playing = loaded->song;
         std::vector<Tile>& list = loaded->tiles;
         scene.tiles = &list;
+        const double first = firstTime(playing);
         if (current == Phase::Waiting) {
-            scene.songTime = Game::kLead;
+            scene.songTime = first;
             return scene;
         }
         scene.waiting = false;
         bool ended = false;
         if (current == Phase::Playing) {
-            followSound(now);
             const int64_t offset = offsetNs.load(std::memory_order_relaxed);
-            clock.snap(shown - offset, Game::kLead);
-            clock.advance(now);
+            if (!running) {
+                const int64_t start = mixer.startFrame();
+                if (start != Mixer::kAtFirstTap) {
+                    startClock(start, songSpeed);
+                    running.store(true, std::memory_order_release);
+                }
+            }
+            if (running) {
+                followSound(now);
+                clock.snap(shown - offset, first);
+                clock.advance(now);
+            }
             if (audio.takeDisconnect()) game.stop();
-            const double songNow = clock.at(now - offset);
+            const double songNow = songTime(now, first);
             if (autoplay) {
                 const Game::State state = game.state();
                 if (state.reason == Reason::None && state.next < game.total() &&
                     songNow >= playing.tiles[static_cast<size_t>(state.next)].start) {
                     const int tile = game.tap(playing.tiles[static_cast<size_t>(state.next)].column, songNow);
-                    // In Bluetooth mode the note already plays by itself: the tap only gets checked
-                    if (tile >= 0 && !automaticAtStart) mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
+                    // As in `tap`
+                    if (tile == 0 || (tile > 0 && !automaticAtStart)) {
+                        mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
+                    }
                 }
             }
             game.update(songNow);
             ended = game.state().reason != Reason::None;
             // When the song stops, the tiles stay where the last frame drew them
-            if (!ended) frozen = std::max(Game::kLead, clock.at(shown - offset));
+            if (!ended) frozen = std::max(first, songTime(shown, first));
         }
         const Game::State state = game.state();
         scene.songTime = frozen;
@@ -279,7 +292,7 @@ public:
             return latencies[std::min(index, latencies.size() - 1)];
         };
         double difference = 0;
-        if (stamped) {
+        if (stamped && running) {
             const int64_t now = monotonicNs();
             const int64_t origin = SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate);
             // In real seconds: the clock's song time against what the timestamp says
@@ -306,18 +319,23 @@ private:
         });
     }
 
-    // Starts the clock and the sound together: song time 0 lies `delay` ahead. The tiles hold still for 1 s,
-    // and the first one reaches the line 0.75 s later (at 100% speed and timing 0)
-    void startClock(double speed) {
+    static double firstTime(const Song& song) { return song.tiles.front().start; }
+
+    // Song time at a moment, with the timing offset. It stands at the first tile until the clock runs
+    double songTime(int64_t ns, double first) const {
+        return running.load(std::memory_order_acquire)
+                   ? clock.at(ns - offsetNs.load(std::memory_order_relaxed))
+                   : first;
+    }
+
+    // Starts the clock at the sound frame where song time is 0
+    void startClock(int64_t frame, double speed) {
         const int64_t now = monotonicNs();
-        const int rate = audio.sampleRate();
-        const double delay = 1.0 - Game::kLead;
-        startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
-        Timestamp stamp{};
-        const int64_t origin = audio.timestamp(stamp)
-                                   ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
-                                   : now + static_cast<int64_t>(delay * 1e9);
-        clock.start(origin, now, speed);
+        startFrame = frame;
+        // Without a timestamp, a frame counts as heard when it is written
+        Timestamp stamp{audio.framesWritten(), now};
+        audio.timestamp(stamp);
+        clock.start(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()), now, speed);
         lastStamp = 0;
     }
 
@@ -337,13 +355,13 @@ private:
         // The stream was lost and opened again: Kotlin starts the notes again
         if (audio.takeDisconnect()) soundLost();
         if (timingStarts.exchange(false)) {
-            startClock(1.0);
+            startClock(audio.framesWritten() + static_cast<int64_t>((1.0 - kTimingLead) * audio.sampleRate()), 1.0);
             scheduledBeats = 1;  // beat 0 is scheduled here
             mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
         }
         followSound(now);
         // These tiles already move, so the first one may jump once: better than seconds out of step
-        clock.snap(shown - offsetNs.load(std::memory_order_relaxed), Game::kLead);
+        clock.snap(shown - offsetNs.load(std::memory_order_relaxed), kTimingLead);
         clock.advance(now);
         // Each beat's note is scheduled once the previous one has sounded
         const int rate = audio.sampleRate();
@@ -371,11 +389,15 @@ private:
         return scene;
     }
 
+    // The Timing screen's song time when its notes start: the first beat comes 1.75 s later
+    static constexpr double kTimingLead = -0.75;
+
     std::mutex loading;
     std::atomic<bool> timingStarts{false};  // the Timing screen's notes start in the next frame
+    std::atomic<bool> running{false};       // the song was tapped to life, and the clock runs
     int64_t startFrame = 0;
     int64_t lastStamp = 0;
-    double frozen = Game::kLead;
+    double frozen = 0;
     double songSpeed = 1.0;  // of the song playing now, for the stats line
     int xrunsAtStart = 0;
 };

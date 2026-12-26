@@ -19,7 +19,6 @@ class Game {
 public:
     static constexpr double kWindow = 0.120;    // a tap counts this long before and after its tile, in real seconds
     static constexpr double kGrace = 0.050;     // a tap made in time may arrive this much later, in real seconds
-    static constexpr double kLead = -0.75;      // the song time at which the tiles start to move
     static constexpr double kTail = 1.5;        // the last note rings this long before the song ends, in real seconds
     static constexpr int kMaxTiles = 4096;
 
@@ -48,13 +47,18 @@ public:
     double hitTime(int tile) const { return hitAt_[static_cast<size_t>(tile)].load(std::memory_order_relaxed); }
 
     // A finger down in a column at a song time. Returns the tile it hit, or -1 (ignored, or a mistake).
+    // The first tile starts the song: it waits for a tap in its column, at any time, and other taps do nothing.
     int tap(int column, double time) {
-        if (!song_ || time < kLead) return -1;
+        if (!song_) return -1;
         auto packed = state_.load(std::memory_order_acquire);
         while (true) {
             const State now = unpack(packed);
             if (now.reason != Reason::None || now.next >= total()) return -1;
             const SongTile& tile = song_->tiles[static_cast<size_t>(now.next)];
+            if (now.next == 0) {
+                if (column != tile.column) return -1;
+                time = tile.start;
+            }
             const double late = time - tile.start;
             State then = now;
             if (late > kWindow * speed_) {
@@ -82,7 +86,8 @@ public:
         auto packed = state_.load(std::memory_order_acquire);
         while (true) {
             const State now = unpack(packed);
-            if (now.reason != Reason::None) return;
+            // Nothing is missed before the first tile's tap
+            if (now.reason != Reason::None || now.next == 0) return;
             State then = now;
             if (now.next < total()) {
                 if (time <= song_->tiles[static_cast<size_t>(now.next)].start + (kWindow + kGrace) * speed_) return;

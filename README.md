@@ -16,6 +16,7 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 
 ## How a song goes
 
+- The song starts when you tap the first tile, which waits on the red line. Until then no tap or wait can end it.
 - Tap when a tile touches the red line, anywhere in its column. A tap counts when a tile there is due within 120 ms.
 - A tile with a chord plays all its notes with one tap.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
