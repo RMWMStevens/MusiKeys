@@ -77,8 +77,7 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1"
-                android:minHeight="320dp">
+                android:layout_weight="1">
 
                 <dev.roelstevens.musikeys.GrandPianoView
                     android:id="@+id/grand"
@@ -175,8 +174,7 @@
                     android:id="@+id/end_buttons"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:paddingBottom="24dp">
+                    android:orientation="vertical">
 
                     <Button
                         android:id="@+id/again"

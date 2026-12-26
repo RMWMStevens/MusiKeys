@@ -178,9 +178,9 @@ static void tap_mistake_endsTheSong() {
     Game game;
     game.reset(&song);
     game.tap(0, 0);
-    game.update(1.0 + Game::kWindow + Game::kGrace - 0.001);  // a tap made in time may still arrive
+    game.update(1.0 + Game::kLate + Game::kGrace - 0.001);  // a tap made in time may still arrive
     CHECK(game.state().reason == Reason::None);
-    game.update(1.0 + Game::kWindow + Game::kGrace + 0.001);
+    game.update(1.0 + Game::kLate + Game::kGrace + 0.001);
     CHECK(game.state().reason == Reason::Missed);
     CHECK(game.state().wrong == 1);
     CHECK(game.tap(2, 1.1) == -1);  // the first decision stands
@@ -538,12 +538,12 @@ static void tap_atEverySpeed_counts200msEarlyTo120msLateReal() {
         started(outsideLate);
         CHECK(outsideLate.tap(2, 1 + late + 0.001) == -1);
         CHECK(outsideLate.state().reason == Reason::TooLate);
-        // A missed tile is seen after the window plus the grace, in real time too
+        // A missed tile is seen after the late window plus the grace, in real time too
         Game missed;
         started(missed);
-        missed.update(1 + (Game::kWindow + Game::kGrace) * speed - 0.001);
+        missed.update(1 + (Game::kLate + Game::kGrace) * speed - 0.001);
         CHECK(missed.state().reason == Reason::None);
-        missed.update(1 + (Game::kWindow + Game::kGrace) * speed + 0.001);
+        missed.update(1 + (Game::kLate + Game::kGrace) * speed + 0.001);
         CHECK(missed.state().reason == Reason::Missed);
     }
 }
