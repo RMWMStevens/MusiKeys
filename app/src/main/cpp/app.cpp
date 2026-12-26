@@ -322,7 +322,7 @@ private:
     }
 
     // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it, and `snap`
-    // takes it at once before the tiles move
+    // takes it at once while song time is below its `stillUntil`
     void followSound(int64_t now) {
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};

@@ -1,7 +1,7 @@
 // Song time on the computer's clock. The sound hardware leads: its timestamps say when a sound frame is
-// heard, and the song time follows them in small steps, never backwards; only before a song's tiles move is
-// a measurement taken at once (`snap`). At a speed above 1 the song seconds run faster than the real ones;
-// the pitch of the sound does not change.
+// heard, and the song time follows them in small steps, never backwards; only while song time is below the
+// `stillUntil` given to `snap` is a measurement taken at once. At a speed above 1 the song seconds run faster
+// than the real ones; the pitch of the sound does not change.
 #pragma once
 
 #include <algorithm>
