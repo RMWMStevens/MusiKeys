@@ -688,6 +688,29 @@ static void render_tapAndStopInOneBlock_fadesTheNote() {
     CHECK(mixer.sounding() == 0);
 }
 
+// The Timing screen is left just as its next note is scheduled: nothing sounds. A start after a stop plays
+static void render_startAndStopInOneBlock_keepsTheOrder() {
+    Piano piano;
+    Sample sample;
+    sample.rate = 1000;
+    sample.pitch = 60;
+    sample.data.assign(20000, 8000);
+    piano.samples.push_back(sample);
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    Song song;
+    song.tiles.push_back(tileOf({60}));
+    std::vector<float> block(500);
+    mixer.startSong(&song, 300, 1.0, SongMode::Automatic);
+    mixer.stop();
+    mixer.render(block.data(), 500, 0);
+    CHECK(mixer.sounding() == 0);
+    mixer.stop();
+    mixer.startSong(&song, 800, 1.0, SongMode::Automatic);
+    mixer.render(block.data(), 500, 500);
+    CHECK(mixer.sounding() == 1);
+}
+
 // No sound timestamp when a song starts: the first one is taken at once while the tiles stand still
 static void snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill() {
     constexpr int64_t second = 1'000'000'000, delay = 200'000'000;
@@ -750,6 +773,7 @@ static void withJavaThread_unattachedThread_isDetachedAfterTheCall() {
 
 int main() {
     render_tapAndStopInOneBlock_fadesTheNote();
+    render_startAndStopInOneBlock_keepsTheOrder();
     snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill();
     withJavaThread_unattachedThread_isDetachedAfterTheCall();
     parseSong_songText_givesTilesAndNotesThatPlayByThemselves();

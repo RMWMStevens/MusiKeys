@@ -321,7 +321,8 @@ private:
         lastStamp = 0;
     }
 
-    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it
+    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it, and `snap`
+    // takes it at once before the tiles move
     void followSound(int64_t now) {
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};
@@ -341,6 +342,7 @@ private:
             mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
         }
         followSound(now);
+        // These tiles already move, so the first one may jump once: better than seconds out of step
         clock.snap(shown - offsetNs.load(std::memory_order_relaxed), Game::kLead);
         clock.advance(now);
         // Each beat's note is scheduled once the previous one has sounded

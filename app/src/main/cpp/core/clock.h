@@ -1,6 +1,7 @@
 // Song time on the computer's clock. The sound hardware leads: its timestamps say when a sound frame is
-// heard, and the song time follows them in small steps, never backwards. At a speed above 1 the song
-// seconds run faster than the real ones; the pitch of the sound does not change.
+// heard, and the song time follows them in small steps, never backwards; only before a song's tiles move is
+// a measurement taken at once (`snap`). At a speed above 1 the song seconds run faster than the real ones;
+// the pitch of the sound does not change.
 #pragma once
 
 #include <algorithm>
@@ -28,8 +29,8 @@ public:
     // A new measurement of the origin. `advance` moves toward it.
     void observe(int64_t originNs) { target_ = originNs; }
 
-    // Takes the last measurement at once while the tiles stand still: when song time at `shownNs`, the moment
-    // the next frame is seen, is below `stillUntil` both before and after, so nothing moves on the screen
+    // Takes the last measurement at once when song time at `shownNs`, the moment the next frame is seen, is
+    // below `stillUntil` both before and after. A song's tiles stand still until then, so nothing jumps
     void snap(int64_t shownNs, double stillUntil) {
         const double after = static_cast<double>(shownNs - target_) / 1e9 * speed_;
         if (at(shownNs) < stillUntil && after < stillUntil) origin_.store(target_, std::memory_order_release);

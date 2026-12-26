@@ -118,6 +118,8 @@ public:
 
     // Fades the sound out and drops the rest of the song.
     void stop() {
+        // Also drops a song started just before, which `render` has not taken yet
+        song_.store(nullptr, std::memory_order_release);
         stops_.fetch_add(1, std::memory_order_acq_rel);
         listening_.store(0, std::memory_order_release);
     }
