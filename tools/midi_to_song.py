@@ -9,8 +9,9 @@ from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
 and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile.
-Where the right hand has no tile for over 3 s, chords of the left hand become tiles too, and so do its notes
-where the song's `tune` says the tune goes on in the left hand. The first moment of a song is always a tile.
+Where the right hand has no tile for over 3 s, chords of the left hand on the grid become tiles too. So do the
+left hand's notes on the grid where the song's `tune` says the tune goes on there. The first moment of a song
+is always a tile.
 The right hand is the first track of the file and all other tracks count as the left hand, unless `left_first`
 is set.
 
@@ -106,7 +107,8 @@ SONGS = [
     Song("pathetique_slow", "Pathétique Sonata, slow part, Ludwig van Beethoven", 295, "pathetique-2.mid", 0.5,
          at_speed(60, (0, 72))),
     # Raindrop Prelude: the opening section (bars 1-27), ended where its half notes end (beat 2 of
-    # bar 27): the app ends a song 1.5 s after the last tile, so the print's final row alone cannot play
+    # bar 27): the app ends a song 1.5 s after the last tile, so the print's repeated A-flats after it
+    # would be cut off
     Song("raindrop_prelude", "Raindrop Prelude, Frédéric Chopin", 471, "Chop-28-15.mid", 0.5,
          at_speed(84, (0, 106))),
     # Toccata: the opening to the held chord at the start of bar 22, where the print begins a new
@@ -116,7 +118,8 @@ SONGS = [
     # Maple Leaf Rag: strains A and B with their written repeats, ending at the printed barline
     # after the second ending (the file's bar grid sits half a beat after the print's)
     Song("maple_leaf_rag", "Maple Leaf Rag, Scott Joplin", 23, "maple.mid", 0.5,
-         at_speed(100, (0, 128.5)), pedal=False),
+         at_speed(100, (0, 128.5)), pedal=False,
+         tune=((12.5, 15), (44.5, 47))),  # the rising run is in the left hand alone
     # Arabesque No. 1: the opening (bars 1-32)
     Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
          at_speed(110, (0, 128))),
@@ -129,7 +132,8 @@ SONGS = [
          at_speed(120, (12, 160)), pedal=False),
     # Revolutionary Étude: the opening (bars 1-40) at the printed tempo
     Song("revolutionary_etude", "Revolutionary Étude, Frédéric Chopin", 743, "op-10-12-wfi.mid", 1,
-         at_speed(160, (0, 160)), pedal=False),
+         at_speed(160, (0, 160)), pedal=False,
+         tune=((32, 39), (69, 79))),  # the left hand runs alone: tiles on the beat
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
@@ -140,8 +144,8 @@ FIXES = {
     # dotted eighth. The turns of bars 20-21 are not played out, as in the file
     "pathetique-2.mid": [("left", 56, 32, 32, 0.75)],
     # Against the Universal Edition (archive.org/details/31761086240850), printed page 23: the file
-    # puts left-hand chord tones in the right-hand track, cuts some tied A-flat3 and F3 notes short, and
-    # has one wrong pitch and one missing chord note
+    # puts left-hand chord tones in the right-hand track, cuts some tied notes and chords short, and has
+    # two wrong pitches, one doubled note and one missing chord note
     "Chop-28-15.mid": [
         ("right>left", 8, 66, 66), ("right>left", 8, 60, 60), ("right>left", 8.75, 68, 68),
         ("right>left", 9, 70, 70), ("right>left", 11, 61, 61), ("right>left", 11, 68, 68),
@@ -188,8 +192,10 @@ FIXES = {
     "op-10-12-wfi.mid": [
         ("left", 105.5, 67, 67, 0.25), ("left", 105.875, 65, None), ("left", 105.75, None, 65, 0.25)],
     # Against the Bach-Gesellschaft edition, volume 15, pages 267-268: the fermata chord of bar 12 has
-    # F3 and A3 too. The mordents, the trill and the rolled chord of bar 2 are as in the file
-    "ToccataFugue.mid": [("left", 44, None, 53, 1), ("left", 44, None, 57, 1)],
+    # F3 and A3 too. The mordents, the trill and the rolled chord of bar 2 are as in the file.
+    # The file puts four A3s of the tune in the left hand's track
+    "ToccataFugue.mid": [("left", 44, None, 53, 1), ("left", 44, None, 57, 1)]
+    + [("left>right", place, 57, 57) for place in (62, 63, 66, 67)],
     # Against G. Schirmer's Library vol. 205 (1899), archive.org/details/31761045200615
     "Dans_l_antre_du_roi_de_la_montagne.mid": [
         ("right", 105, 53, 54), ("right", 107, 52, 54), ("left", 123, 50, 48), ("right", 171, 65, 64),
@@ -310,10 +316,15 @@ def moments(notes):
     return sorted(groups.items())
 
 
+def on_grid(song, group):
+    place = group[0].place / song.grid
+    return abs(place - round(place)) <= 1e-3
+
+
 def tiles_of(song, right, left):
     def wanted(start, group):
-        place, top = group[0].place, max(note.pitch for note in group)
-        if abs(place / song.grid - round(place / song.grid)) > 1e-3:
+        top = max(note.pitch for note in group)
+        if not on_grid(song, group):
             return False
         return not (song.melody_only and any(
             other.start < start - 1e-3 and other.start + other.length > start + 1e-3 and other.pitch > top
@@ -337,19 +348,15 @@ def tiles_of(song, right, left):
         last = start
     for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
         if after - before > QUIET:
-            # Added chords keep the same shortest gap between themselves as between tiles
-            added = before
-            for start, group in moments(left):
-                if added + GAP - 1e-3 <= start < after - GAP and len(group) > 1:
-                    tiles[start] = group
-                    added = start
+            tiles |= {start: group for start, group in moments(left)
+                      if before + GAP < start < after - GAP and len(group) > 1 and on_grid(song, group)}
     return tiles
 
 
 def add_tune_and_start(song, tiles, right, left):
     """Adds the left hand's notes where it has the tune, and the song's first moment."""
     for start, group in moments(left):
-        if any(first - 1e-6 <= group[0].place < last - 1e-6 for first, last in song.tune):
+        if on_grid(song, group) and any(first - 1e-6 <= group[0].place < last - 1e-6 for first, last in song.tune):
             tiles.setdefault(start, group)
     tiles.setdefault(*moments(right + left)[0])
 
