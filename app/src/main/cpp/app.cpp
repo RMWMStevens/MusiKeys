@@ -199,7 +199,8 @@ public:
     // A finger lifted, or its touch was cancelled
     jint lift(int finger, int64_t ns) {
         const Loaded* playing = chosenSong();
-        if (phase != Phase::Playing || !playing || !game.lift(finger, songTime(ns, firstTime(playing->song)))) return -1;
+        if (phase != Phase::Playing || !playing) return -1;
+        if (!game.lift(finger, songTime(ns, firstTime(playing->song)))) return -1;
         const jint end = claimEnd();
         if (end >= 0) renderer.redraw();
         return end;
@@ -416,7 +417,7 @@ private:
         }
         // The screen was left while this frame ran: no note may sound after it
         if (phase != Phase::Timing) mixer.stop();
-        return fallingTiles(clock.at(shown - offsetNs.load(std::memory_order_relaxed)), scene);
+        return fallingTiles(clock.atWithOffset(shown, offsetNs.load(std::memory_order_relaxed)), scene);
     }
 
     // The tiles around `songNow`, one a second

@@ -21,8 +21,11 @@ constexpr float kPopScale = 1.5f;           // from this one
 
 // The light in one RGBA pixel with premultiplied alpha, red in the lowest byte
 inline uint32_t lightPixel(float alpha) {
-    const auto part = [alpha](uint32_t value) { return static_cast<uint32_t>(std::lround(static_cast<float>(value) * alpha)); };
-    return part(kLightRgb >> 16 & 255) | part(kLightRgb >> 8 & 255) << 8 | part(kLightRgb & 255) << 16 | part(255) << 24;
+    const auto part = [alpha](uint32_t value) {
+        return static_cast<uint32_t>(std::lround(static_cast<float>(value) * alpha));
+    };
+    return part(kLightRgb >> 16 & 255) | part(kLightRgb >> 8 & 255) << 8 | part(kLightRgb & 255) << 16 |
+           part(255) << 24;
 }
 
 // A round light, full in the middle and gone at the sides; stretched over the column it becomes an oval.
@@ -49,7 +52,8 @@ inline float beamAlpha(float down) {
 inline std::vector<uint32_t> beamPicture(int rows) {
     std::vector<uint32_t> pixels(static_cast<size_t>(rows));
     for (int row = 0; row < rows; ++row) {
-        pixels[static_cast<size_t>(row)] = lightPixel(beamAlpha((static_cast<float>(row) + 0.5f) / static_cast<float>(rows)));
+        const float down = (static_cast<float>(row) + 0.5f) / static_cast<float>(rows);
+        pixels[static_cast<size_t>(row)] = lightPixel(beamAlpha(down));
     }
     return pixels;
 }

@@ -813,11 +813,11 @@ static void lift_withAnOffset_usesTheSameClockAsATap() {
     const Song song = held();
     SongClock clock;
     clock.start(5 * second, 5 * second);
-    const int64_t releaseNs = 5 * second + offset + static_cast<int64_t>(1.2 * second);  // 0.3 s before the end
+    const int64_t releaseNs = 5 * second + offset + static_cast<int64_t>(1.201 * second);  // just in the last 0.3 s
     Game game;
     CHECK(game.reset(&song, {}, true));
     CHECK(game.tap(0, 0, 0) == 0);
-    CHECK(!game.lift(0, clock.atWithOffset(releaseNs, offset) + 0.001));
+    CHECK(!game.lift(0, clock.atWithOffset(releaseNs, offset)));
     CHECK(game.state().reason == Reason::None);
     // The offset counts: a release earlier by the offset is before the last 0.3 s
     Game early;
