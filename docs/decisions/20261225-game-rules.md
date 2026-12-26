@@ -29,3 +29,11 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 - After a wait of about 1 second: a press right after Play did nothing or ended the song.
 
 **Why:** "Now I press right after it does nothing, and I fail right away." **Undo:** easy.
+
+## 4. May a tap be a little early?
+
+**Decision:** yes, a little early counts as a hit (Roel, 2026-12-26). A tap now counts from 200 ms before the tile is due, was 120 ms, to 120 ms after it.
+
+**Alternatives:** not recorded, to fill in with Roel.
+
+**Why:** "too early" happened too often when Roel's partner played. **Undo:** easy, one number.
