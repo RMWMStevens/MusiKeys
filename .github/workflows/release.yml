@@ -1,0 +1,95 @@
+name: Release
+
+# By hand only: each run publishes a release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    # This image holds the NDK and CMake that the build pins, so nothing is installed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Test, lint and build
+        run: ./gradlew build -PversionCode=${{ github.run_number }}
+
+      - name: Collect the release files
+        run: |
+          mkdir -p release
+          cp app/build/outputs/apk/release/app-release-unsigned.apk release/
+          cp app/build/outputs/apk/release/output-metadata.json release/
+          cp app/build/outputs/mapping/release/mapping.txt release/
+
+      - name: Upload the unsigned APK, the mapping file and the version
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release
+          path: release/
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Holds the signing secrets and runs no build code, so a bad plugin cannot reach the key
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release
+          path: release
+
+      - name: Read the version and find apksigner
+        run: |
+          # Assigned first: inside echo, a failing jq would not stop the step
+          version=$(jq -er '.elements[0].versionName' release/output-metadata.json)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          # Same version as buildToolsVersion in app/build.gradle.kts
+          echo "APKSIGNER=$ANDROID_HOME/build-tools/37.0.0/apksigner" >> "$GITHUB_ENV"
+
+      - name: Sign the release APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MUSIKEYS_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MUSIKEYS_KEYSTORE_PASSWORD }}
+        run: |
+          : "${KEYSTORE_BASE64:?the secret MUSIKEYS_KEYSTORE_BASE64 is not set}"
+          : "${KEYSTORE_PASSWORD:?the secret MUSIKEYS_KEYSTORE_PASSWORD is not set}"
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          "$APKSIGNER" sign \
+            --ks "$RUNNER_TEMP/release.keystore" --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias musikeys \
+            --out "musikeys-$VERSION.apk" release/app-release-unsigned.apk
+
+      - name: Check the certificate
+        env:
+          CERTIFICATE_SHA256: ${{ vars.MUSIKEYS_CERT_SHA256 }}
+        run: bash .github/scripts/check-certificate.sh "musikeys-$VERSION.apk" "$CERTIFICATE_SHA256"
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "musikeys-$VERSION.apk" release/mapping.txt \
+            --target "$GITHUB_SHA" --title "MusiKeys $VERSION" --generate-notes

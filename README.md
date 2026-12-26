@@ -18,6 +18,12 @@ Best results and opened songs go into Google's backup, only from a phone that ca
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves and your taps only judge.
 - Less motion takes away the glow and the fading of the tiles during a song.
 
+## Install and update
+
+Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, opened songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
+
+The releases come from `.github/workflows/release.yml`, started by hand on `main` only (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job runs in the `release` environment, which holds the signing secrets and runs no build code: it signs the APK, checks the certificate against the repo variable `MUSIKEYS_CERT_SHA256`, and attaches `musikeys-{version}.apk` and `mapping.txt` (R8's name mapping, for readable crash reports) to a GitHub release. The version code is the workflow's run number, the version name `0.1.{version code}`.
+
 ## Build
 
 Needs JDK 21, the Android SDK (platform 37), NDK `30.0.16248370`, CMake `4.1.2`, and for the tests a C++ compiler on the computer itself.
