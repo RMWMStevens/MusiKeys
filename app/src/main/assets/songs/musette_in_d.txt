@@ -1,4 +1,4 @@
-# Musette in D, Johann Sebastian Bach. From Mutopia 79 (public domain) by tools/midi_to_song.py.
+# Musette in D, Anonymous. From Mutopia 79 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
 0.0000 0.6818 81 4

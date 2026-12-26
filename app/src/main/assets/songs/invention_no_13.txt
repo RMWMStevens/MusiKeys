@@ -1,4 +1,4 @@
-# Invention in A minor,Johann Sebastian Bach. From Mutopia 59 (public domain) by tools/midi_to_song.py.
+# Invention in A minor, Johann Sebastian Bach. From Mutopia 59 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
 top 150

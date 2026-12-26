@@ -191,7 +191,7 @@ static constexpr Expected kSongs[] = {
     {"morning_has_broken", 86.4, 80, true},
     {"morning_mood", 64.0, 176, true},
     {"musette_in_d", 49.1, 125, false},
-    {"my_bonnie_lies_over_the_ocean",76.8, 126, false},
+    {"my_bonnie_lies_over_the_ocean", 76.8, 126, false},
     {"nearer_my_god_to_thee", 51.4, 44, true},
     {"new_world_largo", 60.0, 66, true},
     {"nobody_knows_the_trouble_ive_seen", 48.0, 93, true},
