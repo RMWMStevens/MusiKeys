@@ -80,7 +80,8 @@ class ThirdPartyTest {
             for (part in cells[column].split(';', ',')) {
                 val name = part.trim()
                 if (name.isEmpty() || name.startsWith("changed")) continue
-                val stripped = name.removePrefix("typeset by ").removePrefix("typeset for the ")
+                val stripped =
+                    name.removePrefix("arranged by ").removePrefix("typeset by ").removePrefix("typeset for the ")
                 names += stripped.split(" for the ").map { it.trim() }.filter { it.isNotEmpty() }
             }
         }
