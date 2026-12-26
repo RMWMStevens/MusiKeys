@@ -47,7 +47,7 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 | Joins the two | `app/src/main/cpp/app.cpp` | What Kotlin calls |
 | Touch, menus, pictures | `app/src/main/java/` | A single Activity; Kotlin draws the pictures before a song starts, C++ moves them |
 
-The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but it tries the sound's lock at most every 250 ms, to read its clock, and never waits for it.
+The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms, trying the lock without ever waiting for it.
 
 The song files are made from the MIDI files in `tools/midi/` by `python tools/midi_to_song.py`.
 
