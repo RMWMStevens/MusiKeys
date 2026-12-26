@@ -114,9 +114,9 @@ SONGS = [
     Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
          at_speed(110, (0, 128))),
     # Minute Waltz: the A section with its written repeat. The file holds the repeat written out,
-    # so this plays to the end of the second ending (bar 53 of the file), where the print has Fine
+    # so this plays to the chord of the second ending, where the print has Fine
     Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
-         at_speed(140, (0, 162)), pedal=False),
+         at_speed(140, (0, 155)), pedal=False),
     # Fantaisie-Impromptu: the allegro opening (bars 1-40)
     Song("fantaisie_impromptu", "Fantaisie-Impromptu, Frédéric Chopin", 1693, "chopin_fantaisie-impromptu.mid", 1,
          at_speed(120, (0, 160)), pedal=False),
@@ -129,93 +129,61 @@ SONGS = [
 # pitch), and a length in quarter notes where that differs too. A pitch of None in the file adds the note; a
 # right pitch of None deletes it. A ">" in the hand or the place moves the note to the other hand or place
 FIXES = {
-    # Against the Schirmer edition of the sonatas (1923), pages 148-149: in bars 17-19 the print
-    # re-attacks the held note as a sixteenth at beat 1, which the file merges into the first
-    # note's length; bar 16's grace chord before the final C4 and the low E-flat of bar 36's
-    # closing octave are missing from the file
-    "pathetique-2.mid": [
-        ("right", 32, 72, 72, 1), ("right", 33, None, 72, 0.25),
-        ("right", 34, 84, 84, 1), ("right", 35, None, 84, 0.25),
-        ("right", 36, 72, 72, 1), ("right", 37, None, 72, 0.25),
-        ("right", 31.75, None, 72, 0.125), ("right", 31.75, None, 68, 0.125),
-        ("left", 71.5, None, 51, 0.5)],
-    # Against the Schirmer edition of the 25 studies (1903), plate 14104, page 3
-    "25EF-02.mid": [
-        ("right", 15, 74, 74, 1), ("right", 16, None, 74, 0.5),
-        ("right", 49, 76, 76, 1), ("right", 50, None, 76, 0.5)],
-    # Against the Cramer first edition (1848), archive.org/details/deuxvalsespourle00chop, pages 2-3:
-    # the file drops left-hand notes and has wrong chord pitches in bars 20-22; the fixes for the
-    # repeated bars cover the written-out repeat as well
-    "chopin_valse_op64_no1.mid": [
-        ("left", 31, None, 56, 1), ("left", 32, None, 56, 1),
-        ("left", 58, 66, 70),
-        ("left", 61, 63, 66), ("left", 62, 63, 66),
-        ("left", 64, 61, 63), ("left", 65, 61, 63),
-        ("left", 95, None, 51, 0.5), ("left", 98, None, 51, 0.5), ("left", 101, None, 51, 0.5),
-        ("right", 106, None, 72, 1), ("left", 107, None, 49, 1),
-        ("left", 109, 63, 66), ("left", 110, 63, 66),
-        ("left", 112, 61, 63), ("left", 113, 61, 63),
-        ("left", 143, None, 51, 0.5), ("left", 146, None, 51, 0.5), ("left", 149, None, 51, 0.5)],
+    # Against Peters's sonatas and the Schirmer edition (1923), pages 148-149: the low A-flat of bar 29 is a
+    # dotted eighth. The turns of bars 20-21 are not played out, as in the file
+    "pathetique-2.mid": [("left", 56, 32, 32, 0.75)],
     # Against the Universal Edition (archive.org/details/31761086240850), printed page 23: the file
-    # puts the left-hand chord tones of bars 3, 4, 7, 8, 22, 23, 26 and 27 in the right-hand track,
-    # drops seven A-flat3 row notes, holds three recapitulation chords a quarter too short, and has
-    # two wrong pitches and one missing melody note
+    # puts left-hand chord tones in the right-hand track, cuts some tied A-flat3 and F3 notes short, and
+    # has one wrong pitch and one missing chord note
     "Chop-28-15.mid": [
-        ("right>left", 8, 66, 66), ("right>left", 8, 60, 60), ("right>left", 9, 70, 70),
-        ("right>left", 11, 61, 61), ("right>left", 11, 68, 68),
-        ("right>left", 12, 60, 60), ("right>left", 13, 66, 66),
+        ("right>left", 8, 66, 66), ("right>left", 8, 60, 60), ("right>left", 8.75, 68, 68),
+        ("right>left", 9, 70, 70), ("right>left", 11, 61, 61), ("right>left", 11, 68, 68),
+        ("right>left", 12, 60, 60), ("right>left", 12, 68, 68), ("right>left", 13, 66, 66),
         ("right>left", 14, 61, 61), ("right>left", 14, 65, 65),
         ("right>left", 15, 60, 60), ("right>left", 15, 66, 66),
-        ("right>left", 24, 66, 66), ("right>left", 24, 60, 60), ("right>left", 25, 70, 70),
-        ("right>left", 27, 61, 61), ("right>left", 27, 68, 68),
-        ("right>left", 28, 68, 68), ("right>left", 28, 60, 60),
-        ("right>left", 84, 66, 66), ("right>left", 84, 60, 60),
-        ("right>left", 88, 60, 60), ("right>left", 88, 68, 68),
-        ("right>left", 89, 60, 60), ("right>left", 89, 66, 66),
+        ("right>left", 24, 66, 66), ("right>left", 24, 60, 60), ("right>left", 24.75, 68, 68),
+        ("right>left", 25, 70, 70), ("right>left", 27, 61, 61), ("right>left", 27, 68, 68),
+        ("right>left", 28, 68, 68), ("right>left", 28, 60, 60), ("right>left", 29, 63, 66),
+        ("right>left", 84, 66, 66), ("right>left", 84, 60, 60), ("right>left", 84.75, 68, 68),
+        ("right>left", 85, 70, 70), ("right>left", 87, 61, 61), ("right>left", 87, 68, 68),
+        ("right>left", 88, 60, 60, 2), ("right>left", 88, 68, 68),
+        ("right", 89, 60, None), ("right>left", 89, 66, 66),
         ("right>left", 90, 61, 61), ("right>left", 90, 65, 65),
         ("right>left", 91, 60, 60), ("right>left", 91, 66, 66),
-        ("right>left", 100, 66, 66), ("right>left", 100, 60, 60),
-        ("right>left", 103, 63, 63), ("right>left", 104, 66, 66),
-        ("left", 1, None, 56, 0.5), ("left", 4, None, 56, 0.5), ("left", 77, None, 56, 0.5),
-        ("left", 80, None, 56, 0.5), ("left", 93, None, 56, 0.5), ("left", 96, None, 56, 0.5),
-        ("left", 104, None, 56, 0.5),
+        ("right>left", 100, 66, 66), ("right>left", 100, 60, 60), ("right>left", 100.75, 68, 68),
+        ("right>left", 101, 70, 70), ("right>left", 103, 63, 63), ("right>left", 104, 66, 66),
+        ("left", 0.5, 56, 56, 1), ("left", 3.5, 56, 56, 1), ("left", 48.5, 56, 56, 1),
+        ("left", 71.5, 53, 53, 1), ("left", 76.5, 56, 56, 1), ("left", 79.5, 56, 56, 1),
+        ("left", 92.5, 56, 56, 1), ("left", 95.5, 56, 56, 1), ("left", 103.5, 56, 56, 1),
+        ("left", 8.5, 56, 56, 0.25), ("left", 24.5, 56, 56, 0.25), ("left", 84.5, 56, 56, 0.25),
+        ("left", 100.5, 56, 56, 0.25),
+        ("left", 33, None, 60, 0.5), ("left", 6, 58, 56),
         ("left", 80, 63, 63, 3), ("left", 80, 66, 66, 3),
         ("left", 93, 61, 61, 3), ("left", 93, 65, 65, 3),
-        ("left", 96, 63, 63, 3), ("left", 96, 66, 66, 3),
-        ("left", 6, 58, 56), ("right", 43.75, 71, 72),
-        ("right", 56, None, 77, 0.5)],
+        ("left", 96, 63, 63, 3), ("left", 96, 66, 66, 3)],
     # Against the Durand edition (1904), archive.org/details/deuxarabesquespo00debu, pages 1-2: the file
-    # doubles left-hand notes into the right-hand track, merges re-struck notes into one longer note,
-    # and has wrong pitches and lengths
+    # doubles left-hand notes into the right-hand track, has two wrong left-hand pitches and misses one
+    # melody note
     "debussy_Arabesque_1.mid": [
         ("right", 0, 61, None), ("right", 3.66667, 59, None),
         ("right", 4, 57, None), ("right", 7.66667, 56, None),
-        ("left", 8, 54, None),
-        ("right", 11, 73, 73, 1), ("right", 15, 81, 81, 1), ("right", 17, 81, 81, 2),
-        ("right", 19.33333, 80, 79),
         ("left", 27.5, 47, 49), ("left", 35.5, 47, 49),
-        ("left", 72, 55, 54), ("left", 76, 55, 54),
-        ("left", 84, 48, 47), ("left", 88, 48, 47),
-        ("right", 76, 75, 75, 2), ("right", 78, None, 75, 0.5),
-        ("right", 80, 71, 71, 2), ("right", 82, None, 71, 0.5),
-        ("right", 104, None, 61, 1),
-        ("right", 112, None, 66, 1), ("right", 112, None, 59, 2),
         ("right", 123, None, 69, 0.333333)],
     # Against the B. F. Wood edition (plate B.F.W. 5072-8), archive.org/details/31761108753419,
-    # pages 72-74: two wrong left-hand pitches in bar 16, one wrong right-hand pitch in bar 19,
-    # one wrong length in bar 28
+    # pages 72-74: two wrong left-hand pitches in bar 16, one wrong right-hand pitch in bar 19 and one
+    # wrong left-hand pitch in bar 34
     "chopin_fantaisie-impromptu.mid": [
         ("left", 60.333333, 54, 51), ("left", 61.66667, 54, 51),
         ("right", 72.25, 80, 76),
-        ("right", 111.75, 69, 69, 0.25)],
-    # Against the old Op. 10 edition (plate V. A. 95), pages 42-43: the file sustains the bar-17 chord
-    # where the print re-strikes it, misses the bar-26 downbeat chord, and has two wrong left-hand notes
-    "op-10-12-wfi.mid": [
-        ("right", 64, 64, 64, 3), ("right", 64, 72, 72, 3), ("right", 64, 76, 76, 3),
-        ("right", 67, None, 64, 0.75), ("right", 67, None, 72, 0.75), ("right", 67, None, 76, 0.75),
-        ("right", 100, None, 72, 1), ("right", 100, None, 68, 2),
-        ("left", 105.5, 67, 67, 0.25), ("left", "105.875>105.75", 65, 65, 0.25),
-        ("left", 126.5, 43, 42, 0.25)],
+        ("left", 132, 49, 52)],
+    # Against the old Op. 10 edition (plate V. A. 95), pages 42-43: in bar 27 the two left-hand notes are
+    # even sixteenths
+    "op-10-12-wfi.mid": [("left", 105.5, 67, 67, 0.25), ("left", "105.875>105.75", 65, 65, 0.25)],
+    # Against the Bach-Gesellschaft edition, volume 15, pages 267-268: the fermata chord of bar 12 has
+    # F3 and A3 too. The mordents, the trill and the rolled chord of bar 2 are as in the file
+    "ToccataFugue.mid": [("left", 44, None, 53, 1), ("left", 44, None, 57, 1)],
+    # Against the print's second ending of the second strain: its last eighth, an octave E-flat, is missing
+    "maple.mid": [("left", 128, None, 39, 0.5), ("left", 128, None, 51, 0.5)],
     # Against G. Schirmer's Library vol. 205 (1899), archive.org/details/31761045200615
     "Dans_l_antre_du_roi_de_la_montagne.mid": [
         ("right", 105, 53, 54), ("right", 107, 52, 54), ("left", 123, 50, 48), ("right", 171, 65, 64),
