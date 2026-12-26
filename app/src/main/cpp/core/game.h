@@ -17,7 +17,8 @@ inline int percentFor(int hits, int total) { return total <= 0 ? 0 : hits * 100 
 
 class Game {
 public:
-    static constexpr double kWindow = 0.120;    // a tap counts this long before and after its tile, in real seconds
+    static constexpr double kEarly = 0.200;     // a tap counts this long before its tile, in real seconds
+    static constexpr double kWindow = 0.120;    // and this long after it
     static constexpr double kGrace = 0.050;     // a tap made in time may arrive this much later, in real seconds
     static constexpr double kTail = 1.5;        // the last note rings this long before the song ends, in real seconds
     static constexpr int kMaxTiles = 4096;
@@ -66,7 +67,7 @@ public:
                 then.reason = column == tile.column ? Reason::TooLate : Reason::Missed;
             } else if (column != tile.column) {
                 then.reason = Reason::WrongColumn;
-            } else if (late < -kWindow * speed_) {
+            } else if (late < -kEarly * speed_) {
                 then.reason = Reason::TooEarly;
             } else {
                 then.next = now.next + 1;

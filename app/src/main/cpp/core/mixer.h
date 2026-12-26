@@ -45,12 +45,21 @@ inline size_t soundStart(const std::vector<int16_t>& data) {
     return i;
 }
 
-// Adds a recorded note to the piano, without the silence before it.
+// Adds a recorded note to the piano, without the silence before it. Both ends ramp to silence, or they click: the
+// trim cuts into the sound, and some recordings stop while they still sound.
 inline void addSample(Piano& piano, int pitch, int rate, const int16_t* data, size_t frames) {
     Sample sample;
     sample.data.assign(data, data + frames);
     sample.data.erase(sample.data.begin(), sample.data.begin() + static_cast<std::ptrdiff_t>(soundStart(sample.data)));
     sample.data.shrink_to_fit();
+    const size_t size = sample.data.size();
+    const auto ramp = [&sample](size_t at, size_t step, size_t length) {
+        sample.data[at] = static_cast<int16_t>(sample.data[at] * static_cast<double>(step) / static_cast<double>(length));
+    };
+    const size_t in = std::min(size, static_cast<size_t>(rate) / 1000);    // 1 ms
+    const size_t out = std::min(size, static_cast<size_t>(rate) / 50);     // 20 ms
+    for (size_t i = 0; i < in; ++i) ramp(i, i, in);
+    for (size_t i = 0; i < out; ++i) ramp(size - 1 - i, i, out);
     sample.rate = rate;
     sample.pitch = pitch;
     piano.samples.push_back(std::move(sample));

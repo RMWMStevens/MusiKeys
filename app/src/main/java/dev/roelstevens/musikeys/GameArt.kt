@@ -38,15 +38,15 @@ class GameArt(
     /** Where the red line goes when its top stands [share] of the height above the bottom. */
     fun lineY(share: Float) = height * (1 - share)
 
-    /** Where the label goes that says why the song stopped: below the line. */
-    fun labelTop(share: Float) = lineY(share) + dp(84f)
+    // Where the label goes that says why the song stopped: under the top bar, above the playing fingers
+    private val labelTop = hudHeight + dp(16f)
 
     /** The same order as `Layout` in renderer.h, with the line at [share]. */
     fun layout(share: Float) = floatArrayOf(
         lineY(share), dp(464f), dp(12f), dp(6f), margin,
         width - dp(20f), top + line1 / 2,
         dp(20f), width - dp(28f), trackTop, dp(8f),
-        labelTop(share),
+        labelTop,
         if (animations) 1f else 0f,
         // The corners, the lower edge and their glow
         ceil(margin + dp(16f)), ceil(margin + dp(24f)),

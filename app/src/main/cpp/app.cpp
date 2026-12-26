@@ -515,7 +515,7 @@ NATIVE(void, setTopBars)(JNIEnv* env, jobject, jobject waiting, jobject playing)
     app().renderer.setTopBars(std::move(first), std::move(second));
 }
 
-NATIVE(void, setLine)(JNIEnv*, jobject, jfloat lineY, jfloat labelTop) { app().renderer.setLine(lineY, labelTop); }
+NATIVE(void, setLine)(JNIEnv*, jobject, jfloat lineY) { app().renderer.setLine(lineY); }
 
 NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
     ANativeWindow* window = surface ? ANativeWindow_fromSurface(env, surface) : nullptr;

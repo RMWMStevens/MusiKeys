@@ -158,7 +158,7 @@ static Reason afterTap(int column, double time) {
 }
 
 static void tap_mistake_endsTheSong() {
-    CHECK(afterTap(2, 0.87) == Reason::TooEarly);
+    CHECK(afterTap(2, 0.79) == Reason::TooEarly);
     CHECK(afterTap(2, 0.05) == Reason::TooEarly);  // a second tap on the same column
     CHECK(afterTap(1, 1.0) == Reason::WrongColumn);
     CHECK(afterTap(0, 0.05) == Reason::WrongColumn);
@@ -494,11 +494,25 @@ static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0}) == 2);
 }
 
-// At every speed a tap counts within 120 ms of its tile in real time, and not outside it
-static void tap_atEverySpeed_countsWithin120msReal() {
+// A recording cut into its sound at either end would click there
+static void addSample_soundAtBothEnds_rampsFromAndToSilence() {
+    Piano piano;
+    const std::vector<int16_t> data(100, 8000);
+    addSample(piano, 60, 1000, data.data(), data.size());
+    const std::vector<int16_t>& kept = piano.samples.front().data;
+    CHECK(kept.size() == 100);
+    CHECK(kept.front() == 0 && kept.back() == 0);
+    CHECK(kept[1] == 8000 && kept[79] == 8000);  // 1 ms in, 20 ms out
+    CHECK(kept[90] > 0 && kept[90] < 8000);
+    addSample(piano, 61, 48000, data.data(), 3);  // shorter than its ramps
+    CHECK(piano.samples.back().data.size() == 3);
+}
+
+// At every speed a tap counts from 200 ms before its tile to 120 ms after it in real time, and not outside that
+static void tap_atEverySpeed_counts200msEarlyTo120msLateReal() {
     const Song song = small();
     for (const double speed : {0.6, 1.0, 1.5}) {
-        const double window = Game::kWindow * speed;  // real seconds, in song seconds
+        const double early = 0.2 * speed, late = 0.12 * speed;  // real seconds, in song seconds
         // The second tile, at 1 s in column 2: the first one takes a tap at any time
         const auto started = [&song, speed](Game& game) {
             CHECK(game.reset(&song, speed));
@@ -506,14 +520,14 @@ static void tap_atEverySpeed_countsWithin120msReal() {
         };
         Game insideEarly, insideLate, outsideEarly, outsideLate;
         started(insideEarly);
-        CHECK(insideEarly.tap(2, 1 - window + 0.001) == 1);
+        CHECK(insideEarly.tap(2, 1 - early + 0.001) == 1);
         started(insideLate);
-        CHECK(insideLate.tap(2, 1 + window - 0.001) == 1);
+        CHECK(insideLate.tap(2, 1 + late - 0.001) == 1);
         started(outsideEarly);
-        CHECK(outsideEarly.tap(2, 1 - window - 0.001) == -1);
+        CHECK(outsideEarly.tap(2, 1 - early - 0.001) == -1);
         CHECK(outsideEarly.state().reason == Reason::TooEarly);
         started(outsideLate);
-        CHECK(outsideLate.tap(2, 1 + window + 0.001) == -1);
+        CHECK(outsideLate.tap(2, 1 + late + 0.001) == -1);
         CHECK(outsideLate.state().reason == Reason::TooLate);
         // A missed tile is seen after the window plus the grace, in real time too
         Game missed;
@@ -911,7 +925,8 @@ int main() {
     render_everySong_atEverySpeed_staysClean();
     render_everySong_equalLoudness_staysWithin2Db();
     soundStart_leadingSilence_isSkipped();
-    tap_atEverySpeed_countsWithin120msReal();
+    tap_atEverySpeed_counts200msEarlyTo120msLateReal();
+    addSample_soundAtBothEnds_rampsFromAndToSilence();
     play_atEverySpeed_sameHitsAndStars();
     clock_withAnOffset_movesTilesAndTapsButNotTheSound();
     render_automatic_playsEveryNoteWithoutATap();

@@ -396,8 +396,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Puts the red line at the chosen height. The pictures stay: only their places move. */
     private fun showLine() {
         val shown = art ?: return
-        val share = settings.lineHeight.share
-        Native.setLine(shown.lineY(share), shown.labelTop(share))
+        Native.setLine(shown.lineY(settings.lineHeight.share))
     }
 
     private fun setUpSettings() {
