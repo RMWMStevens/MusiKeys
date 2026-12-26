@@ -76,6 +76,7 @@ inline Song parseSong(const std::string& text) {
         double pitch = 0;
         if (!number(note.start) || !number(note.length) || !number(pitch)) return {};
         note.pitch = static_cast<int>(pitch);
+        if (note.pitch != pitch) return {};
         const std::string_view column = word();
         if (column == "L") {
             song.left.push_back(note);
