@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-`tools/midi_to_song.py` makes each file. The songs whose source is a Mutopia piece come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. Where a tune file writes out the accompaniment too, both hands are typed from that print. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`tools/midi_to_song.py` makes each file. The songs whose source is a Mutopia piece come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. Where a tune file writes out the accompaniment too, both hands are typed from that print. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `tools/midi/Lieder-ohne-Worte-Venetianisches-Gondellied-Op19-No6.mid` and `tools/midi/liszt-consolation-no3.mid` are Ryan Prince's files, unchanged, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
@@ -59,6 +59,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/can_can.txt` | Can-can | Jacques Offenbach | Public domain | [print](https://archive.org/details/imslp-to-offenbachs-opera-orphe-aux-enfers-binder-carl) |
 | `songs/carol_of_the_bells.txt` | Carol of the Bells | Mykola Leontovych | Public domain | [print](https://en.wikipedia.org/wiki/Shchedryk_%28song%29) |
 | `songs/clementine.txt` | Clementine | Traditional | Public domain | [print](https://archive.org/details/scottishstudents00scot_0/page/n283) |
+| `songs/consolation_no_3.txt` | Consolation No. 3 in D-flat (S. 172), bars 3-18 | Franz Liszt; typeset by Ryan Prince for the Mutopia Project; changed: cut and set for this game | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Mutopia piece 1647](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1647), [print](https://archive.org/details/b10333022) |
 | `songs/coventry_carol.txt` | Coventry Carol | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Coventry_Carol) |
 | `songs/daar_was_laatst_een_meisje_loos.txt` | Daar was laatst een meisje loos | Traditional | Public domain | [print](https://archive.org/details/hetoudenederlan01duysgoog/page/n149) |
 | `songs/dance_of_the_knights.txt` | Dance of the Knights | Sergei Prokofiev | Public domain | [print](https://archive.org/details/31761034940494) |
@@ -196,10 +197,12 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/twinkle_twinkle.txt` | Twinkle, Twinkle, Little Star | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Ah_%21_vous_dirai-je%2C_maman) |
 | `songs/up_on_the_housetop.txt` | Up on the Housetop | Benjamin Hanby | Public domain | [print](https://archive.org/details/goldenbookoffavo0021john) |
 | `songs/va_pensiero.txt` | Va, pensiero | Giuseppe Verdi | Public domain | [print](https://commons.wikimedia.org/wiki/File:Va,_pensiero.jpg) |
+| `songs/venetian_boat_song.txt` | Venetian Boat Song, from Songs without Words (Op. 19b No. 6), bars 2-34 | Felix Mendelssohn; typeset by Ryan Prince for the Mutopia Project; changed: cut and set for this game | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Mutopia piece 1679](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1679), [print](https://archive.org/details/songswithoutword0058feli) |
 | `songs/volga_boatmen.txt` | Song of the Volga Boatmen | Traditional | Public domain | [print](https://archive.org/details/otufm-01-8-130) |
 | `songs/waltzing_matilda.txt` | Waltzing Matilda | Marie Cowan | Public domain | [print](https://de.wikipedia.org/wiki/Waltzing_Matilda) |
 | `songs/water_music_hornpipe.txt` | Hornpipe from Water Music | George Frideric Handel | Public domain | [print](https://archive.org/details/31761040797300) |
 | `songs/we_three_kings.txt` | We Three Kings | John Henry Hopkins Jr. | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
+| `songs/wedding_day_at_troldhaugen.txt` | Wedding Day at Troldhaugen (Op. 65 No. 6), bars 1-20 | Edvard Grieg; arranged by Louis Oesterle; typeset for the Mutopia Project | Public domain | [Mutopia piece 781](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=781), [print](https://archive.org/details/BSG_4SCSUP5003_8NOR) |
 | `songs/wedding_march.txt` | Wedding March | Felix Mendelssohn | Public domain | [print](https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.ly) |
 | `songs/what_a_friend_we_have_in_jesus.txt` | What a Friend We Have in Jesus | Charles Crozat Converse | Public domain | [print](https://openhymnal.org/Abc/What_A_Friend_We_Have_In_Jesus-untitled.abc) |
 | `songs/when_johnny_comes_marching_home.txt` | When Johnny Comes Marching Home | Patrick Gilmore | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n503) |
