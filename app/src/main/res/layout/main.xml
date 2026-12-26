@@ -203,7 +203,7 @@
                         android:textColor="@color/ink"
                         android:textSize="18sp" />
 
-                    <!-- Filled after a press; the room is kept, so nothing moves -->
+                    <!-- Filled after a press; the room is kept, so nothing moves at the normal text size -->
                     <TextView
                         android:id="@+id/speed_only"
                         android:layout_width="0dp"
