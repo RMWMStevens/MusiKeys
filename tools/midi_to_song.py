@@ -88,8 +88,7 @@ SONGS = [
          at_speed(72, (0, 103))),
     Song("waltz_in_a_flat", "Waltz in A-flat, Johannes Brahms", 794, "waltz-op39-15.mid", 0.5,
          at_speed(108, (0, 131))),
-    # The other songs to earn, in the plan's order. The Fifth Symphony is left out: the rights of
-    # its source cannot be shown to be free
+    # More songs to earn, easiest to hardest
     # Arabesque: the printed repeats played out (the file holds the page order, both endings included):
     # intro, A with its first ending, A again with the second ending, B likewise, then the coda
     Song("arabesque", "Arabesque, Friedrich Burgmüller", 203, "25EF-02.mid", 0.5,
@@ -103,7 +102,7 @@ SONGS = [
     Song("raindrop_prelude", "Raindrop Prelude, Frédéric Chopin", 471, "Chop-28-15.mid", 0.5,
          at_speed(84, (0, 106))),
     # Toccata: the opening to the held chord at the start of bar 22, where the print begins a new
-    # section (bar 21 itself ends mid-run). The fugue is not in the file
+    # section (bar 21 itself ends mid-run). The fugue comes later in the file and is left out
     Song("toccata_d_minor", "Toccata in D minor, Johann Sebastian Bach", 1780, "ToccataFugue.mid", 1,
          at_speed(60, (0, 86)), pedal=False),
     # Maple Leaf Rag: strains A and B with their written repeats, ending at the printed barline
@@ -117,9 +116,9 @@ SONGS = [
     # so this plays to the chord of the second ending, where the print has Fine
     Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
          at_speed(140, (0, 155)), pedal=False),
-    # Fantaisie-Impromptu: the allegro opening (bars 1-40)
+    # Fantaisie-Impromptu: the allegro opening (bars 4-40), from one bar before the right hand starts
     Song("fantaisie_impromptu", "Fantaisie-Impromptu, Frédéric Chopin", 1693, "chopin_fantaisie-impromptu.mid", 1,
-         at_speed(120, (0, 160)), pedal=False),
+         at_speed(120, (12, 160)), pedal=False),
     # Revolutionary Étude: the opening (bars 1-40) at the printed tempo
     Song("revolutionary_etude", "Revolutionary Étude, Frédéric Chopin", 743, "op-10-12-wfi.mid", 1,
          at_speed(160, (0, 160)), pedal=False),
@@ -127,7 +126,7 @@ SONGS = [
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
 # pitch), and a length in quarter notes where that differs too. A pitch of None in the file adds the note; a
-# right pitch of None deletes it. A ">" in the hand or the place moves the note to the other hand or place
+# right pitch of None deletes it. A ">" in the hand moves the note to the other hand
 FIXES = {
     # Against Peters's sonatas and the Schirmer edition (1923), pages 148-149: the low A-flat of bar 29 is a
     # dotted eighth. The turns of bars 20-21 are not played out, as in the file
@@ -169,7 +168,7 @@ FIXES = {
         ("right", 4, 57, None), ("right", 7.66667, 56, None),
         ("left", 27.5, 47, 49), ("left", 35.5, 47, 49),
         ("right", 123, None, 69, 0.333333)],
-    # Against the B. F. Wood edition (plate B.F.W. 5072-8), archive.org/details/31761108753419,
+    # Against the B. F. Wood edition (plate B.F.W. 5073-10), archive.org/details/31761108753419,
     # pages 72-74: two wrong left-hand pitches in bar 16, one wrong right-hand pitch in bar 19 and one
     # wrong left-hand pitch in bar 34
     "chopin_fantaisie-impromptu.mid": [
@@ -178,12 +177,11 @@ FIXES = {
         ("left", 132, 49, 52)],
     # Against the old Op. 10 edition (plate V. A. 95), pages 42-43: in bar 27 the two left-hand notes are
     # even sixteenths
-    "op-10-12-wfi.mid": [("left", 105.5, 67, 67, 0.25), ("left", "105.875>105.75", 65, 65, 0.25)],
+    "op-10-12-wfi.mid": [
+        ("left", 105.5, 67, 67, 0.25), ("left", 105.875, 65, None), ("left", 105.75, None, 65, 0.25)],
     # Against the Bach-Gesellschaft edition, volume 15, pages 267-268: the fermata chord of bar 12 has
     # F3 and A3 too. The mordents, the trill and the rolled chord of bar 2 are as in the file
     "ToccataFugue.mid": [("left", 44, None, 53, 1), ("left", 44, None, 57, 1)],
-    # Against the print's second ending of the second strain: its last eighth, an octave E-flat, is missing
-    "maple.mid": [("left", 128, None, 39, 0.5), ("left", 128, None, 51, 0.5)],
     # Against G. Schirmer's Library vol. 205 (1899), archive.org/details/31761045200615
     "Dans_l_antre_du_roi_de_la_montagne.mid": [
         ("right", 105, 53, 54), ("right", 107, 52, 54), ("left", 123, 50, 48), ("right", 171, 65, 64),
@@ -254,29 +252,26 @@ def read_tracks(data):
 
 
 def fix(hands, fixes):
-    """Puts wrong notes right. Fails when a note to change is not there. A ">" in the hand or the place
-    moves the note to the other hand or place; a right pitch of None deletes the note."""
+    """Puts wrong notes right. Fails when a note to change is not there, or a note to add already is. A ">"
+    in the hand moves the note to the other hand; a right pitch of None deletes the note."""
     for hand, place, wrong, right, *length in fixes:
-        hands_part = hand.split(">")
-        places = str(place).split(">")
-        source_hand, target_hand = hands_part[0], hands_part[-1]
-        source_place, target_place = float(places[0]), float(places[-1])
-        target = hands[target_hand == "left"]
-        if wrong is None:
-            target.append((target_place, length[0], right))
-            target.sort()
-            continue
-        notes = hands[source_hand == "left"]
+        source, target = hand.split(">")[0], hand.split(">")[-1]
+        notes, others = hands[source == "left"], hands[target == "left"]
         found = [note for note in notes
-                 if abs(note[0] - source_place) < 1e-3 and note[2] == wrong]
-        if not found:
-            sys.exit(f"No {source_hand}-hand note {wrong} at {source_place}: the fix does not match the file")
-        for note in found:
-            notes.remove(note)
-            if right is not None:
-                target.append((target_place, length[0] if length else note[1], right))
+                 if abs(note[0] - place) < 1e-3 and note[2] == (right if wrong is None else wrong)]
+        if wrong is None:
+            if found:
+                sys.exit(f"The {source}-hand note {right} at {place} is there already: remove the fix")
+            notes.append((place, length[0], right))
+        elif not found:
+            sys.exit(f"No {source}-hand note {wrong} at {place}: the fix does not match the file")
+        else:
+            for note in found:
+                notes.remove(note)
+                if right is not None:
+                    others.append((note[0], length[0] if length else note[1], right))
         notes.sort()
-        target.sort()
+        others.sort()
 
 
 @dataclass
@@ -324,12 +319,11 @@ def tiles_of(song, right, left):
     for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
         if after - before > QUIET:
             # Added chords keep the same shortest gap between themselves as between tiles
-            added = []
+            added = before
             for start, group in moments(left):
-                if before + GAP < start < after - GAP and len(group) > 1 \
-                        and all(start - other >= GAP - 1e-3 for other in added):
-                    added.append(start)
+                if added + GAP - 1e-3 <= start < after - GAP and len(group) > 1:
                     tiles[start] = group
+                    added = start
     return tiles
 
 

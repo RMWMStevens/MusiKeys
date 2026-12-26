@@ -85,7 +85,7 @@ static constexpr Expected kSongs[] = {
     {"maple_leaf_rag", 77.1, 148, false},
     {"arabesque_1", 69.8, 108, true},
     {"minute_waltz", 66.4, 149, false},
-    {"fantaisie_impromptu", 80.0, 134, false},
+    {"fantaisie_impromptu", 74.0, 134, false},
     {"revolutionary_etude", 60.0, 82, false},
 };
 
