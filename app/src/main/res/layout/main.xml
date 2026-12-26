@@ -60,7 +60,7 @@
             android:text="@string/play" />
     </LinearLayout>
 
-    <!-- Scrolls only when large text makes it taller than the screen -->
+    <!-- Scrolls when the screen is short or the text large -->
     <ScrollView
         android:id="@+id/end"
         android:layout_width="match_parent"
