@@ -72,6 +72,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/el_choclo.txt` | El Choclo | Ángel Villoldo | Public domain | [print](https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ035222) |
 | `songs/elite_syncopations.txt` | Elite Syncopations | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 1540](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1540), [print](https://archive.org/details/joplin-the-missouri-rags-1979) |
 | `songs/er_is_een_kindeke_geboren_op_aard.txt` | Er is een kindeke geboren op aard | Traditional | Public domain | [print](https://archive.org/details/hetoudenederlan00duysgoog/page/n178) |
+| `songs/fantasia_in_d_minor.txt` | Fantasia in D minor (K. 397), the opening | Wolfgang Amadeus Mozart; typeset for the Mutopia Project | Public domain | [Mutopia piece 2034](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2034), [print](https://archive.org/details/sonatenundphanta12moza) |
 | `songs/fifth_symphony.txt` | Fifth Symphony, opening | Ludwig van Beethoven | Public domain | [print](https://www.mutopiaproject.org/ftp/BeethovenLv/O67/beethoven_fifth_op67/beethoven_fifth_op67-lys.zip) |
 | `songs/frere_jacques.txt` | Frère Jacques | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques) |
 | `songs/funeral_march.txt` | Funeral March | Frédéric Chopin | Public domain | [print](https://archive.org/details/b10004877) |
@@ -94,6 +95,9 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/hungarian_dance_5.txt` | Hungarian Dance No. 5 | Johannes Brahms | Public domain | [print](https://archive.org/details/hungariandances01brah) |
 | `songs/i_saw_three_ships.txt` | I Saw Three Ships | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/I_Saw_Three_Ships) |
 | `songs/in_dulci_jubilo.txt` | In dulci jubilo | Traditional | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
+| `songs/invention_no_13.txt` | Invention No. 13 in A minor (BWV 784), bars 1-14 | Johann Sebastian Bach; typeset for the Mutopia Project | Public domain | [Mutopia piece 59](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=59), [print](https://archive.org/details/fifteentwopartin00bach) |
+| `songs/invention_no_4.txt` | Invention No. 4 in D minor (BWV 775) | Johann Sebastian Bach; typeset for the Mutopia Project | Public domain | [Mutopia piece 67](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=67), [print](https://archive.org/details/fifteentwopartin00bach) |
+| `songs/invention_no_8.txt` | Invention No. 8 in F (BWV 779) | Johann Sebastian Bach; typeset for the Mutopia Project | Public domain | [Mutopia piece 61](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=61), [print](https://archive.org/details/fifteentwopartin00bach) |
 | `songs/jack_and_jill.txt` | Jack and Jill | J. W. Elliott | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/jackandjill.xml) |
 | `songs/jesu_joy_of_mans_desiring.txt` | Jesu, Joy of Man's Desiring | Johann Sebastian Bach | Public domain | [print](https://archive.org/details/jesujoyofmansdes00bach) |
 | `songs/jingle_bells.txt` | Jingle Bells | James Lord Pierpont | Public domain | [print](https://archive.org/details/goldenbookoffavo0021john) |
@@ -120,6 +124,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/mo_li_hua.txt` | Jasmine Flower (Mo Li Hua) | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Mo_Li_Hua) |
 | `songs/morning_has_broken.txt` | Morning Has Broken | Traditional | Public domain | [print](https://archive.org/details/songshymnsofgael00macb/page/n79) |
 | `songs/morning_mood.txt` | Morning Mood | Edvard Grieg | Public domain | [print](https://archive.org/details/PeerGyntSuiteNo.1Op.46morningMood) |
+| `songs/musette_in_d.txt` | Musette in D (BWV Anh. 126), from the Notebook for Anna Magdalena Bach | Anonymous; typeset for the Mutopia Project | Public domain | [Mutopia piece 79](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=79), [print](https://archive.org/details/31761108662891) |
 | `songs/my_bonnie_lies_over_the_ocean.txt` | My Bonnie Lies over the Ocean | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/My_Bonnie_Lies_over_the_Ocean) |
 | `songs/nearer_my_god_to_thee.txt` | Nearer, My God, to Thee | Lowell Mason | Public domain | [print](https://openhymnal.org/Abc/Nearer_My_God_To_Thee-Bethany.abc) |
 | `songs/new_world_largo.txt` | New World Symphony, Largo | Antonín Dvořák | Public domain | [print](https://fr.wikipedia.org/wiki/Symphonie_no_9_de_Dvo%C5%99%C3%A1k) |

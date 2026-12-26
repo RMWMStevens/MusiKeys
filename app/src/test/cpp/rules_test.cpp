@@ -137,6 +137,7 @@ static constexpr Expected kSongs[] = {
     {"eine_kleine_nachtmusik", 64.5, 106, false},
     {"el_choclo", 75.3, 208, false},
     {"er_is_een_kindeke_geboren_op_aard", 48.0, 84, false},
+    {"fantasia_in_d_minor", 76.0, 179, true},
     {"fifth_symphony", 54.3, 107, false},
     {"frere_jacques", 68.6, 128, false},
     {"funeral_march", 64.0, 60, true},
@@ -160,6 +161,9 @@ static constexpr Expected kSongs[] = {
     {"hungarian_dance_5", 48.9, 85, false},
     {"i_saw_three_ships", 51.4, 128, false},
     {"in_dulci_jubilo", 84.5, 112, false},
+    {"invention_no_13", 52.5, 160, false},
+    {"invention_no_4", 55.7, 146, false},
+    {"invention_no_8", 66.7, 198, false},
     {"jack_and_jill", 66.7, 140, false},
     {"jesu_joy_of_mans_desiring", 45.0, 143, true},
     {"jingle_bells", 46.2, 118, false},
@@ -186,6 +190,7 @@ static constexpr Expected kSongs[] = {
     {"mo_li_hua", 64.0, 134, true},
     {"morning_has_broken", 86.4, 80, true},
     {"morning_mood", 64.0, 176, true},
+    {"musette_in_d", 49.1, 125, false},
     {"my_bonnie_lies_over_the_ocean", 76.8, 126, false},
     {"nearer_my_god_to_thee", 51.4, 44, true},
     {"new_world_largo", 60.0, 66, true},
@@ -925,9 +930,10 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
         {150, "fur_elise mountain_king rondo_alla_turca rondo_alla_turca_every early_one_morning easy_winners "
               "la_cucaracha la_donna_e_mobile o_du_lieber_augustin polly_put_the_kettle_on queen_of_the_night "
               "radetzky_march shell_be_coming_round_the_mountain shenandoah skip_to_my_lou sonatina_in_c spring "
-              "sugar_plum_fairy trepak when_johnny_comes_marching_home william_tell"},
+              "sugar_plum_fairy trepak when_johnny_comes_marching_home william_tell fantasia_in_d_minor "
+              "invention_no_13"},
         {160, "arabesque maple_leaf_rag alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein "
-              "hava_nagila jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley"},
+              "hava_nagila jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley invention_no_8"},
         {170, "minute_waltz carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
               "the_irish_washerwoman three_blind_mice waltzing_matilda"},
         {180, "boccherini_minuet bolero hot_cross_buns la_paloma row_row_row_your_boat sur_le_pont_d_avignon "
