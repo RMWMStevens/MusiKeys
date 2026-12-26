@@ -88,11 +88,134 @@ SONGS = [
          at_speed(72, (0, 103)), gain=0.35),
     Song("waltz_in_a_flat", "Waltz in A-flat, Johannes Brahms", 794, "waltz-op39-15.mid", 0.5,
          at_speed(108, (0, 131)), gain=0.3),
+    # The other songs to earn, in the plan's order. The Fifth Symphony is left out: the rights of
+    # its source cannot be shown to be free
+    # Arabesque: the printed repeats played out (the file holds the page order, both endings included):
+    # intro, A with its first ending, A again with the second ending, B likewise, then the coda
+    Song("arabesque", "Arabesque, Friedrich Burgmüller", 203, "25EF-02.mid", 0.5,
+         at_speed(100, (0, 20), (4, 18), (20, 22), (22, 54), (22, 52), (54, 56), (56, 66)),
+         pedal=False, gain=0.4),
+    # Pathétique: the opening theme (bars 1-16), the F minor part (17-28) and the return (29-36)
+    Song("pathetique_slow", "Pathétique Sonata, slow part, Ludwig van Beethoven", 295, "pathetique-2.mid", 0.5,
+         at_speed(60, (0, 72)), gain=0.3),
+    # Raindrop Prelude: the opening section (bars 1-27), ended where its half notes end (beat 2 of
+    # bar 27): the app ends a song 1.5 s after the last tile, so the print's final row alone cannot play
+    Song("raindrop_prelude", "Raindrop Prelude, Frédéric Chopin", 471, "Chop-28-15.mid", 0.5,
+         at_speed(84, (0, 106)), gain=0.4),
+    # Toccata: the opening to the held chord at the start of bar 22, where the print begins a new
+    # section (bar 21 itself ends mid-run). The fugue is not in the file
+    Song("toccata_d_minor", "Toccata in D minor, Johann Sebastian Bach", 1780, "ToccataFugue.mid", 1,
+         at_speed(60, (0, 86)), pedal=False, gain=0.4),
+    # Maple Leaf Rag: strains A and B with their written repeats, ending at the printed barline
+    # after the second ending (the file's bar grid sits half a beat after the print's)
+    Song("maple_leaf_rag", "Maple Leaf Rag, Scott Joplin", 23, "maple.mid", 0.5,
+         at_speed(100, (0, 128.5)), pedal=False, gain=0.25),
+    # Arabesque No. 1: the opening (bars 1-32)
+    Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
+         at_speed(110, (0, 128)), gain=0.4),
+    # Minute Waltz: the A section with its written repeat. The file holds the repeat written out,
+    # so this plays to the end of the second ending (bar 53 of the file), where the print has Fine
+    Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
+         at_speed(140, (0, 162)), pedal=False, gain=0.4),
+    # Fantaisie-Impromptu: the allegro opening (bars 1-40)
+    Song("fantaisie_impromptu", "Fantaisie-Impromptu, Frédéric Chopin", 1693, "chopin_fantaisie-impromptu.mid", 1,
+         at_speed(120, (0, 160)), pedal=False, gain=0.35),
+    # Revolutionary Étude: the opening (bars 1-40) at the printed tempo
+    Song("revolutionary_etude", "Revolutionary Étude, Frédéric Chopin", 743, "op-10-12-wfi.mid", 1,
+         at_speed(160, (0, 160)), pedal=False, gain=0.25),
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
-# pitch), and a length in quarter notes where that differs too. A pitch of None in the file adds the note.
+# pitch), and a length in quarter notes where that differs too. A pitch of None in the file adds the note; a
+# right pitch of None deletes it. A ">" in the hand or the place moves the note to the other hand or place
 FIXES = {
+    # Against the Schirmer edition of the sonatas (1923), pages 148-149: in bars 17-19 the print
+    # re-attacks the held note as a sixteenth at beat 1, which the file merges into the first
+    # note's length; bar 16's grace chord before the final C4 and the low E-flat of bar 36's
+    # closing octave are missing from the file
+    "pathetique-2.mid": [
+        ("right", 32, 72, 72, 1), ("right", 33, None, 72, 0.25),
+        ("right", 34, 84, 84, 1), ("right", 35, None, 84, 0.25),
+        ("right", 36, 72, 72, 1), ("right", 37, None, 72, 0.25),
+        ("right", 31.75, None, 72, 0.125), ("right", 31.75, None, 68, 0.125),
+        ("left", 71.5, None, 51, 0.5)],
+    # Against the Schirmer edition of the 25 studies (1903), plate 14104, page 3
+    "25EF-02.mid": [
+        ("right", 15, 74, 74, 1), ("right", 16, None, 74, 0.5),
+        ("right", 49, 76, 76, 1), ("right", 50, None, 76, 0.5)],
+    # Against the Cramer first edition (1848), archive.org/details/deuxvalsespourle00chop, pages 2-3:
+    # the file drops left-hand notes and has wrong chord pitches in bars 20-22; the fixes for the
+    # repeated bars cover the written-out repeat as well
+    "chopin_valse_op64_no1.mid": [
+        ("left", 31, None, 56, 1), ("left", 32, None, 56, 1),
+        ("left", 58, 66, 70),
+        ("left", 61, 63, 66), ("left", 62, 63, 66),
+        ("left", 64, 61, 63), ("left", 65, 61, 63),
+        ("left", 95, None, 51, 0.5), ("left", 98, None, 51, 0.5), ("left", 101, None, 51, 0.5),
+        ("right", 106, None, 72, 1), ("left", 107, None, 49, 1),
+        ("left", 109, 63, 66), ("left", 110, 63, 66),
+        ("left", 112, 61, 63), ("left", 113, 61, 63),
+        ("left", 143, None, 51, 0.5), ("left", 146, None, 51, 0.5), ("left", 149, None, 51, 0.5)],
+    # Against the Universal Edition (archive.org/details/31761086240850), printed page 23: the file
+    # puts the left-hand chord tones of bars 3, 4, 7, 8, 22, 23, 26 and 27 in the right-hand track,
+    # drops seven A-flat3 row notes, holds three recapitulation chords a quarter too short, and has
+    # two wrong pitches and one missing melody note
+    "Chop-28-15.mid": [
+        ("right>left", 8, 66, 66), ("right>left", 8, 60, 60), ("right>left", 9, 70, 70),
+        ("right>left", 11, 61, 61), ("right>left", 11, 68, 68),
+        ("right>left", 12, 60, 60), ("right>left", 13, 66, 66),
+        ("right>left", 14, 61, 61), ("right>left", 14, 65, 65),
+        ("right>left", 15, 60, 60), ("right>left", 15, 66, 66),
+        ("right>left", 24, 66, 66), ("right>left", 24, 60, 60), ("right>left", 25, 70, 70),
+        ("right>left", 27, 61, 61), ("right>left", 27, 68, 68),
+        ("right>left", 28, 68, 68), ("right>left", 28, 60, 60),
+        ("right>left", 84, 66, 66), ("right>left", 84, 60, 60),
+        ("right>left", 88, 60, 60), ("right>left", 88, 68, 68),
+        ("right>left", 89, 60, 60), ("right>left", 89, 66, 66),
+        ("right>left", 90, 61, 61), ("right>left", 90, 65, 65),
+        ("right>left", 91, 60, 60), ("right>left", 91, 66, 66),
+        ("right>left", 100, 66, 66), ("right>left", 100, 60, 60),
+        ("right>left", 103, 63, 63), ("right>left", 104, 66, 66),
+        ("left", 1, None, 56, 0.5), ("left", 4, None, 56, 0.5), ("left", 77, None, 56, 0.5),
+        ("left", 80, None, 56, 0.5), ("left", 93, None, 56, 0.5), ("left", 96, None, 56, 0.5),
+        ("left", 104, None, 56, 0.5),
+        ("left", 80, 63, 63, 3), ("left", 80, 66, 66, 3),
+        ("left", 93, 61, 61, 3), ("left", 93, 65, 65, 3),
+        ("left", 96, 63, 63, 3), ("left", 96, 66, 66, 3),
+        ("left", 6, 58, 56), ("right", 43.75, 71, 72),
+        ("right", 56, None, 77, 0.5)],
+    # Against the Durand edition (1904), archive.org/details/deuxarabesquespo00debu, pages 1-2: the file
+    # doubles left-hand notes into the right-hand track, merges re-struck notes into one longer note,
+    # and has wrong pitches and lengths
+    "debussy_Arabesque_1.mid": [
+        ("right", 0, 61, None), ("right", 3.66667, 59, None),
+        ("right", 4, 57, None), ("right", 7.66667, 56, None),
+        ("left", 8, 54, None),
+        ("right", 11, 73, 73, 1), ("right", 15, 81, 81, 1), ("right", 17, 81, 81, 2),
+        ("right", 19.33333, 80, 79),
+        ("left", 27.5, 47, 49), ("left", 35.5, 47, 49),
+        ("left", 72, 55, 54), ("left", 76, 55, 54),
+        ("left", 84, 48, 47), ("left", 88, 48, 47),
+        ("right", 76, 75, 75, 2), ("right", 78, None, 75, 0.5),
+        ("right", 80, 71, 71, 2), ("right", 82, None, 71, 0.5),
+        ("right", 104, None, 61, 1),
+        ("right", 112, None, 66, 1), ("right", 112, None, 59, 2),
+        ("right", 123, None, 69, 0.333333)],
+    # Against the B. F. Wood edition (plate B.F.W. 5072-8), archive.org/details/31761108753419,
+    # pages 72-74: two wrong left-hand pitches in bar 16, one wrong right-hand pitch in bar 19,
+    # one wrong length in bar 28
+    "chopin_fantaisie-impromptu.mid": [
+        ("left", 60.333333, 54, 51), ("left", 61.66667, 54, 51),
+        ("right", 72.25, 80, 76),
+        ("right", 111.75, 69, 69, 0.25)],
+    # Against the old Op. 10 edition (plate V. A. 95), pages 42-43: the file sustains the bar-17 chord
+    # where the print re-strikes it, misses the bar-26 downbeat chord, and has two wrong left-hand notes
+    "op-10-12-wfi.mid": [
+        ("right", 64, 64, 64, 3), ("right", 64, 72, 72, 3), ("right", 64, 76, 76, 3),
+        ("right", 67, None, 64, 0.75), ("right", 67, None, 72, 0.75), ("right", 67, None, 76, 0.75),
+        ("right", 100, None, 72, 1), ("right", 100, None, 68, 2),
+        ("left", 105.5, 67, 67, 0.25), ("left", "105.875>105.75", 65, 65, 0.25),
+        ("left", 126.5, 43, 42, 0.25)],
     # Against G. Schirmer's Library vol. 205 (1899), archive.org/details/31761045200615
     "Dans_l_antre_du_roi_de_la_montagne.mid": [
         ("right", 105, 53, 54), ("right", 107, 52, 54), ("left", 123, 50, 48), ("right", 171, 65, 64),
@@ -163,19 +286,29 @@ def read_tracks(data):
 
 
 def fix(hands, fixes):
-    """Puts wrong notes right. Fails when a note to change is not there."""
+    """Puts wrong notes right. Fails when a note to change is not there. A ">" in the hand or the place
+    moves the note to the other hand or place; a right pitch of None deletes the note."""
     for hand, place, wrong, right, *length in fixes:
-        notes = hands[hand == "left"]
+        hands_part = hand.split(">")
+        places = str(place).split(">")
+        source_hand, target_hand = hands_part[0], hands_part[-1]
+        source_place, target_place = float(places[0]), float(places[-1])
+        target = hands[target_hand == "left"]
         if wrong is None:
-            notes.append((place, length[0], right))
-        else:
-            found = [note for note in notes if abs(note[0] - place) < 1e-3 and note[2] == wrong]
-            if not found:
-                sys.exit(f"No {hand}-hand note {wrong} at {place}: the fix does not match the file")
-            for note in found:
-                notes.remove(note)
-                notes.append((note[0], length[0] if length else note[1], right))
+            target.append((target_place, length[0], right))
+            target.sort()
+            continue
+        notes = hands[source_hand == "left"]
+        found = [note for note in notes
+                 if abs(note[0] - source_place) < 1e-3 and note[2] == wrong]
+        if not found:
+            sys.exit(f"No {source_hand}-hand note {wrong} at {source_place}: the fix does not match the file")
+        for note in found:
+            notes.remove(note)
+            if right is not None:
+                target.append((target_place, length[0] if length else note[1], right))
         notes.sort()
+        target.sort()
 
 
 @dataclass
@@ -222,8 +355,13 @@ def tiles_of(song, right, left):
             last = start
     for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
         if after - before > QUIET:
-            tiles |= {start: group for start, group in moments(left)
-                      if before + GAP < start < after - GAP and len(group) > 1}
+            # Added chords keep the same shortest gap between themselves as between tiles
+            added = []
+            for start, group in moments(left):
+                if before + GAP < start < after - GAP and len(group) > 1 \
+                        and all(start - other >= GAP - 1e-3 for other in added):
+                    added.append(start)
+                    tiles[start] = group
     return tiles
 
 

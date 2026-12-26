@@ -2,7 +2,7 @@
 
 A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the rest plays by itself. MusiKeys is the working name.
 
-Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 5; you can listen to each of them first. No internet permission, no ads, no payments.
+Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 14; you can listen to each of them first. No internet permission, no ads, no payments.
 
 Best results and opened songs go into Google's backup, only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 

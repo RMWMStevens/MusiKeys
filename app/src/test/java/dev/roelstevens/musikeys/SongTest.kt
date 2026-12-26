@@ -14,7 +14,10 @@ class SongTest {
         )
         val toEarn = listOf(
             "Lullaby, Brahms", "Canon in D, Pachelbel", "Träumerei, Schumann", "Prelude in E minor, Chopin",
-            "Waltz in A-flat, Brahms",
+            "Waltz in A-flat, Brahms", "Arabesque, Burgmüller", "Pathétique Sonata, slow part, Beethoven",
+            "Raindrop Prelude, Chopin", "Toccata in D minor, Bach", "Maple Leaf Rag, Joplin",
+            "Arabesque No. 1, Debussy", "Minute Waltz, Chopin", "Fantaisie-Impromptu, Chopin",
+            "Revolutionary Étude, Chopin",
         )
         val (locked, free) = Song.all.partition { it.toEarn }
         assertEquals(open, free.map { "${it.title}, ${it.composer}" })

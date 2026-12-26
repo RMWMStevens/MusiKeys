@@ -64,6 +64,15 @@ static constexpr Expected kSongs[] = {
     {"traumerei", 80.8, 121, true, 0.4f},
     {"prelude_in_e_minor", 85.8, 74, true, 0.35f},
     {"waltz_in_a_flat", 72.8, 163, true, 0.3f},
+    {"arabesque", 66.0, 141, false, 0.4f},
+    {"pathetique_slow", 72.0, 133, true, 0.3f},
+    {"raindrop_prelude", 75.7, 96, true, 0.4f},
+    {"toccata_d_minor", 86.2, 69, false, 0.4f},
+    {"maple_leaf_rag", 77.1, 148, false, 0.25f},
+    {"arabesque_1", 69.8, 110, true, 0.4f},
+    {"minute_waltz", 69.4, 154, false, 0.4f},
+    {"fantaisie_impromptu", 80.0, 134, false, 0.35f},
+    {"revolutionary_etude", 60.0, 84, false, 0.25f},
 };
 
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)

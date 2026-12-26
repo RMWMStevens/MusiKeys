@@ -22,6 +22,15 @@ Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, 
 | `songs/traumerei.txt` | Träumerei, from Kinderszenen (Op. 15 No. 7) | Robert Schumann; typeset for the Mutopia Project | Public domain | [Mutopia piece 504](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=504) |
 | `songs/prelude_in_e_minor.txt` | Prelude in E minor (Op. 28 No. 4) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 921](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=921) |
 | `songs/waltz_in_a_flat.txt` | Waltz in A-flat (Op. 39 No. 15) | Johannes Brahms; typeset for the Mutopia Project | Public domain | [Mutopia piece 794](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=794) |
+| `songs/arabesque.txt` | Arabesque (Op. 100 No. 2) | Friedrich Burgmüller; typeset for the Mutopia Project | Public domain | [Mutopia piece 203](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=203) |
+| `songs/pathetique_slow.txt` | Pathétique Sonata, slow part (Op. 13) | Ludwig van Beethoven; typeset for the Mutopia Project | Public domain | [Mutopia piece 295](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=295) |
+| `songs/raindrop_prelude.txt` | Raindrop Prelude (Op. 28 No. 15) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 471](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=471) |
+| `songs/toccata_d_minor.txt` | Toccata in D minor (BWV 565), the toccata part | Johann Sebastian Bach; typeset for the Mutopia Project | Public domain | [Mutopia piece 1780](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1780) |
+| `songs/maple_leaf_rag.txt` | Maple Leaf Rag | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 23](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=23) |
+| `songs/arabesque_1.txt` | Arabesque No. 1 | Claude Debussy; typeset for the Mutopia Project | Public domain | [Mutopia piece 1777](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1777) |
+| `songs/minute_waltz.txt` | Minute Waltz (Op. 64 No. 1) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 483](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483) |
+| `songs/fantaisie_impromptu.txt` | Fantaisie-Impromptu (Op. 66) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 1693](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693) |
+| `songs/revolutionary_etude.txt` | Revolutionary Étude (Op. 10 No. 12) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 743](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743) |
 
 ## Piano sound
 
