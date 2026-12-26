@@ -121,6 +121,7 @@
                         android:id="@+id/best"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:fontFeatureSettings="lnum"
                         android:gravity="end"
                         android:textColor="@color/ink"
                         android:textSize="18sp" />
@@ -158,6 +159,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="14dp"
+                    android:fontFeatureSettings="lnum"
                     android:textColor="@color/quiet"
                     android:textSize="18sp" />
 
@@ -272,6 +274,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:fontFeatureSettings="lnum"
                         android:textColor="@color/ink"
                         android:textSize="18sp" />
 
@@ -290,6 +293,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/stars_text"
+                    android:fontFeatureSettings="lnum"
                     android:textColor="@color/quiet"
                     android:textSize="17sp"
                     android:visibility="gone" />
@@ -422,6 +426,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
+                android:fontFeatureSettings="lnum"
                 android:gravity="center"
                 android:textColor="@color/ink"
                 android:textSize="20sp" />
