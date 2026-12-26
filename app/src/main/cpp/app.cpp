@@ -362,7 +362,7 @@ private:
     // Song time at a moment, with the timing offset. It stands at the first tile until the clock runs
     double songTime(int64_t ns, double first) const {
         return running.load(std::memory_order_acquire)
-                   ? clock.at(ns - offsetNs.load(std::memory_order_relaxed))
+                   ? clock.atWithOffset(ns, offsetNs.load(std::memory_order_relaxed))
                    : first;
     }
 

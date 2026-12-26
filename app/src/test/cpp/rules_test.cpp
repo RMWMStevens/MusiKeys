@@ -817,13 +817,13 @@ static void lift_withAnOffset_usesTheSameClockAsATap() {
     Game game;
     CHECK(game.reset(&song, {}, true));
     CHECK(game.tap(0, 0, 0) == 0);
-    CHECK(!game.lift(0, clock.at(releaseNs - offset) + 0.001));
+    CHECK(!game.lift(0, clock.atWithOffset(releaseNs, offset) + 0.001));
     CHECK(game.state().reason == Reason::None);
-    // The offset counts: with it taken off twice, the same release is before the last 0.3 s
+    // The offset counts: a release earlier by the offset is before the last 0.3 s
     Game early;
     CHECK(early.reset(&song, {}, true));
     CHECK(early.tap(0, 0, 0) == 0);
-    CHECK(early.lift(0, clock.at(releaseNs - 2 * offset)));
+    CHECK(early.lift(0, clock.atWithOffset(releaseNs - offset, offset)));
     CHECK(early.state().reason == Reason::LetGo);
 }
 
@@ -949,7 +949,8 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
                 const bool gold = holds && now >= tile.start;
                 if (gold && fades && now < from) beam = true;
                 if (count < 32) {
-                    shown[count++] = {bottom - length * PIXELS + GAP, bottom, std::pow(alpha, 2.2), gold ? GOLD : WHITE};
+                    const double share = std::pow(alpha, 2.2);
+                    shown[count++] = {bottom - length * PIXELS + GAP, bottom, share, gold ? GOLD : WHITE};
                 }
             }
             for (int point = 0; point < POINTS; ++point) {

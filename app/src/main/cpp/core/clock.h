@@ -48,6 +48,10 @@ public:
         origin_.store(origin + std::clamp(target_ - origin, -step, step), std::memory_order_release);
     }
 
+    // Song time at a touch or a drawn frame, with the timing offset: the sound is heard that much later than
+    // the clock says
+    double atWithOffset(int64_t ns, int64_t offsetNs) const { return at(ns - offsetNs); }
+
     // Song time at a moment on the computer's clock. Safe from any thread.
     double at(int64_t ns) const {
         return tempo_.songAt(static_cast<double>(ns - origin_.load(std::memory_order_acquire)) / 1e9);
