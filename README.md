@@ -25,7 +25,7 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
-- Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves and your taps only judge.
+- Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves after your first tap, and your other taps only judge.
 - Less motion takes away the glow and the fading of the tiles during a song.
 
 ## Build

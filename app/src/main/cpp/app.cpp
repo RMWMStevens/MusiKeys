@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <mutex>
 #include <string>
 
@@ -219,8 +220,11 @@ public:
                 }
             }
             if (running) {
+                const bool untimed = !timed;
                 followSound(now);
-                clock.snap(shown - offset, first);
+                // Without a timestamp at the start, the first one may make the tiles jump once: better than
+                // seconds out of step
+                clock.snap(shown - offset, untimed ? std::numeric_limits<double>::max() : first);
                 clock.advance(now);
             }
             if (audio.takeDisconnect()) game.stop();
@@ -334,7 +338,7 @@ private:
         startFrame = frame;
         // Without a timestamp, a frame counts as heard when it is written
         Timestamp stamp{audio.framesWritten(), now};
-        audio.timestamp(stamp);
+        timed = audio.timestamp(stamp);
         clock.start(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()), now, speed);
         lastStamp = 0;
     }
@@ -347,6 +351,7 @@ private:
         if (audio.timestamp(stamp)) {
             clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
             lastStamp = now;
+            timed = true;
         }
     }
 
@@ -394,11 +399,12 @@ private:
 
     std::mutex loading;
     std::atomic<bool> timingStarts{false};  // the Timing screen's notes start in the next frame
-    std::atomic<bool> running{false};       // the song was tapped to life, and the clock runs
+    std::atomic<bool> running{false};       // the first tap was taken, and the song's clock runs
+    bool timed = false;                     // the clock has had a timestamp of the sound since its start
     int64_t startFrame = 0;
     int64_t lastStamp = 0;
     double frozen = 0;
-    double songSpeed = 1.0;  // of the song playing now, for the stats line
+    double songSpeed = 1.0;  // of the song playing now
     int xrunsAtStart = 0;
 };
 

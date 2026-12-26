@@ -84,7 +84,8 @@ struct Started {
 
 // How the mixer treats the tiles' notes:
 // Play: the player taps them. Listen: every note plays by itself and `listening` follows it.
-// Automatic: every note plays by itself (Bluetooth mode, the Timing screen), and nothing follows it.
+// Automatic: every note plays by itself (Bluetooth mode, the Timing screen), and nothing follows it. In a song
+// that waits for its first tap, that tap plays the first tile.
 enum class SongMode { Play, Listen, Automatic };
 
 class Mixer {
@@ -102,7 +103,8 @@ public:
     }
 
     // As `startFrame`: the song waits for the first tap, which is the tap of its first tile
-    static constexpr int64_t kAtFirstTap = INT64_MIN;
+    // So far ahead that no note is due until then
+    static constexpr int64_t kAtFirstTap = INT64_MAX / 2;
 
     // The frame at which song time is 0; kAtFirstTap until the block that takes the first tap
     int64_t startFrame() const { return startFrame_.load(std::memory_order_acquire); }
@@ -156,7 +158,6 @@ public:
             startTaps(firstFrame);
             for (auto& voice : voices_) release(voice);
             left_ = nullptr;
-            waiting_ = nullptr;
         }
         if (generation != seenGeneration_) {
             seenGeneration_ = generation;
@@ -170,8 +171,6 @@ public:
                 gain_ = left_->gain;
                 pedal_ = left_->pedal;
             }
-            waiting_ = nullptr;
-            if (leftStart_ == kAtFirstTap) std::swap(waiting_, left_);
         }
         startTaps(firstFrame);
         // The frame within this block at which a note of the song starts, or -1 when it comes later
@@ -231,8 +230,7 @@ private:
 
     // The first tap of a song that waits: the rest of it runs from this block
     void startWaiting(int64_t firstFrame) {
-        if (!waiting_) return;
-        left_ = std::exchange(waiting_, nullptr);
+        if (!left_ || leftStart_ != kAtFirstTap) return;
         nextTile_ = 1;  // the first tile is the one tapped
         leftStart_ = firstFrame - std::llround(left_->tiles.front().start * rate_ / speedNow_);
         startFrame_.store(leftStart_, std::memory_order_release);
@@ -326,7 +324,6 @@ private:
     std::atomic<uint32_t> listening_{0};  // the generation listened to, 0 for none
     // Only the sound callback touches these
     const Song* left_ = nullptr;
-    const Song* waiting_ = nullptr;  // started with kAtFirstTap and not yet tapped
     int64_t leftStart_ = 0;
     double speedNow_ = 1.0;
     size_t nextLeft_ = 0;

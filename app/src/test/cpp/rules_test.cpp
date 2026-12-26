@@ -127,7 +127,7 @@ static void tap_inTime_hitsTheTile() {
 }
 
 // The first tile starts the song: until its tap nothing can go wrong, and then the tap's time is the tile's
-static void firstTile_waitsForItsTap() {
+static void tap_onTheFirstTile_startsAtAnyTime() {
     const Song song = small();
     for (const double at : {-100.0, 0.0, 100.0}) {
         Game game;
@@ -644,6 +644,23 @@ static void render_startedByATap_runsFromTheTapsBlock() {
     CHECK(mixer.startFrame() == Mixer::kAtFirstTap);
 }
 
+// A first tap still waiting when the stream closes does not start the next song
+static void prepare_tapLeftOver_nextSongStillWaits() {
+    const Piano piano = click();
+    const Song song = small();
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    std::vector<float> block(96);
+    mixer.startSong(&song, Mixer::kAtFirstTap);
+    mixer.render(block.data(), 96, 0);
+    mixer.tap(song.tiles[0], 7);
+    mixer.stop();
+    mixer.prepare(&piano, 1000);
+    mixer.startSong(&song, Mixer::kAtFirstTap);
+    mixer.render(block.data(), 96, 0);
+    CHECK(mixer.startFrame() == Mixer::kAtFirstTap);
+}
+
 // In Bluetooth mode the mixer plays every note, also the tiles', without a tap, and is not a listen
 static void render_automatic_playsEveryNoteWithoutATap() {
     const Piano piano = click();
@@ -807,7 +824,7 @@ static void render_startAndStopInOneBlock_keepsTheOrder() {
 // No sound timestamp when a song starts: the first one is taken at once while the tiles stand still
 static void snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill() {
     constexpr int64_t second = 1'000'000'000, delay = 200'000'000;
-    constexpr double still = -0.75;  // the song time until which the tiles stand
+    constexpr double still = 0;  // the first tile's time: the tiles stand until then
     const int64_t origin = 5 * second;
     SongClock clock;
     clock.start(origin, 3 * second);  // song time -2 now, as the tiles stand still
@@ -873,7 +890,8 @@ int main() {
     parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
     parseSong_notesAtOnce_areOneTile();
     tap_inTime_hitsTheTile();
-    firstTile_waitsForItsTap();
+    tap_onTheFirstTile_startsAtAnyTime();
+    prepare_tapLeftOver_nextSongStillWaits();
     render_startedByATap_runsFromTheTapsBlock();
     tap_mistake_endsTheSong();
     stop_duringASong_keepsTheResult();
