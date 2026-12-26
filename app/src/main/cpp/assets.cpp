@@ -63,7 +63,7 @@ bool loadAssets(AAssetManager* assets, const std::vector<std::string>& names, Pi
     const Loudness loudness(loaded);
     std::vector<Song> parsed(names.size());
     onTwoThreads(names.size(), [&](size_t i) {
-        parsed[i] =parseSong(readAsset(assets, "songs/" + names[i] + ".txt"));
+        parsed[i] = parseSong(readAsset(assets, "songs/" + names[i] + ".txt"));
         parsed[i].gain = loudness.gainFor(parsed[i]);
     });
     for (size_t i = 0; i < names.size(); ++i) {
