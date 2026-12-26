@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Inflated by the timing_stub ViewStub in main.xml when the Timing screen first opens.
-     The field shows through between the top bar and the bottom panel -->
+     The field shows through between the help text and the bottom panel -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/timing"
@@ -39,7 +39,8 @@
             android:textSize="24sp" />
     </LinearLayout>
 
-    <!-- Under the top bar, so the panel at the bottom is one row and a low red line stays in sight -->
+    <!-- Under the top bar, so the panel at the bottom is one row: on a screen of 700 dp or higher the red line
+         stays in sight at its lowest -->
     <TextView
         android:id="@+id/timing_help"
         android:layout_width="match_parent"

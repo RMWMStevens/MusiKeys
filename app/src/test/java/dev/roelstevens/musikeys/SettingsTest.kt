@@ -115,12 +115,17 @@ class SettingsTest {
     }
 
     @Test
-    fun speedOf_followsTheSettingUntilTheSongHasItsOwn() {
+    fun speedOf_noOwnSpeed_followsTheSetting() {
         val store = store()
         settings(store).speed = SongSpeed.Fast
         assertEquals(SongSpeed.Fast, settings(store).speedOf("ode_to_joy"))
         assertFalse("speed_ode_to_joy" in store)
+    }
 
+    @Test
+    fun speedOf_afterAChoice_keepsItForThatSongOnly() {
+        val store = store()
+        settings(store).speed = SongSpeed.Fast
         settings(store).setSpeedOf("ode_to_joy", SongSpeed.Slow)
         assertEquals(SongSpeed.Slow, settings(store).speedOf("ode_to_joy"))
         assertEquals("Other songs keep the setting", SongSpeed.Fast, settings(store).speedOf("mountain_king"))
