@@ -3,6 +3,7 @@ package dev.roelstevens.musikeys
 import java.io.File
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** What every song file's tiles and columns must be. Tests run in the app/ folder. */
@@ -94,23 +95,22 @@ class SongTilesTest {
     fun tiles_everySong_theFirstNoteIsOne() {
         for ((name, notes) in songs) {
             val first = notes.minOf { it.start }
-            assertEquals(name, true, notes.any { it.start == first && it.column != null })
+            assertTrue(name, notes.any { it.start == first && it.column != null })
         }
     }
 
     @Test
     fun tiles_tuneInTheLeftHand_isTappedWhole() {
-        // Song, from and to in seconds, and how many moments the tune has there
-        val parts = listOf(
-            listOf("fur_elise", 29.5, 33.0, 15),
-            listOf("fur_elise", 50.5, 54.0, 15),
-            listOf("the_entertainer", 4.75, 6.0, 5),
-        )
-        for ((name, from, to, moments) in parts) {
-            val there = songs.getValue(name as String).filter { it.start in (from as Double)..(to as Double) }
-            val tapped = there.filter { it.column != null }.map { it.start }.distinct()
-            assertEquals("$name at $from", moments, tapped.size)
-            assertEquals("$name at $from", there.map { it.start }.distinct(), tapped)
-        }
+        assertTappedWhole("fur_elise", 29.5..33.0, moments = 15)
+        assertTappedWhole("fur_elise", 50.5..54.0, moments = 15)
+        assertTappedWhole("the_entertainer", 4.75..6.0, moments = 5)
+    }
+
+    /** Every moment of the song in [seconds] has a tile, and there are [moments] of them. */
+    private fun assertTappedWhole(name: String, seconds: ClosedRange<Double>, moments: Int) {
+        val there = songs.getValue(name).filter { it.start in seconds }
+        val tapped = there.filter { it.column != null }.map { it.start }.distinct()
+        assertEquals("$name $seconds", moments, tapped.size)
+        assertEquals("$name $seconds", there.map { it.start }.distinct(), tapped)
     }
 }

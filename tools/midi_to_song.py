@@ -28,7 +28,7 @@ SONGS_FOLDER = ROOT / "app/src/main/assets/songs"
 
 GAP = 0.25     # seconds: the shortest time between two tiles
 QUIET = 3.0    # seconds without a tile after which the left hand's chords become tiles
-JUMP = 3       # semitones from which a tile moves two columns
+JUMP = 3       # semitones from which a tile moves two columns where it can
 LONG = 0.4     # seconds from which a note twice as long as the tile just before it takes that tile's place
 
 
@@ -233,8 +233,7 @@ def tiles_of(song, right, left):
         if not wanted(start, group):
             continue
         if start - last < GAP - 1e-3:
-            # The first tile stays: it is the start of the song
-            if len(tiles) < 2 or not outlasts(group, tiles[last]):
+            if not outlasts(group, tiles[last]):
                 continue
             del tiles[last]
         tiles[start] = group
@@ -251,9 +250,7 @@ def add_tune_and_start(song, tiles, right, left):
     for start, group in moments(left):
         if any(first - 1e-6 <= group[0].place < last - 1e-6 for first, last in song.tune):
             tiles.setdefault(start, group)
-    start, group = moments(right + left)[0]
-    if start < min(tiles) - 1e-3:
-        tiles[start] = group
+    tiles.setdefault(*moments(right + left)[0])
 
 
 def columns(tops, held):
