@@ -142,6 +142,7 @@ static constexpr Expected kSongs[] = {
     {"frere_jacques", 68.6, 128, false},
     {"funeral_march", 64.0, 60, true},
     {"funiculi_funicula", 78.2, 123, false},
+    {"gnossienne_1", 82.1, 74, true},
     {"go_down_moses", 45.0, 51, true},
     {"god_rest_ye_merry_gentlemen", 74.8, 132, false},
     {"good_king_wenceslas", 68.0, 106, false},
@@ -151,6 +152,7 @@ static constexpr Expected kSongs[] = {
     {"hallelujah_chorus", 74.3, 120, false},
     {"handel_sarabande", 72.0, 47, true},
     {"happy_birthday_to_you", 57.6, 84, false},
+    {"happy_farmer", 80.0, 216, false},
     {"hark_the_herald_angels_sing", 85.7, 152, false},
     {"hava_nagila", 51.7, 128, false},
     {"here_we_go_round_the_mulberry_bush", 53.3, 124, false},
@@ -189,6 +191,7 @@ static constexpr Expected kSongs[] = {
     {"michael_row_the_boat_ashore", 57.6, 69, false},
     {"mo_li_hua", 64.0, 134, true},
     {"moment_musical_no_3", 87.0, 168, false},
+    {"moonlight_sonata", 69.2, 64, true},
     {"morning_has_broken", 86.4, 80, true},
     {"morning_mood", 64.0, 176, true},
     {"musette_in_d", 49.1, 125, false},
@@ -196,6 +199,7 @@ static constexpr Expected kSongs[] = {
     {"nearer_my_god_to_thee", 51.4, 44, true},
     {"new_world_largo", 60.0, 66, true},
     {"nobody_knows_the_trouble_ive_seen", 48.0, 93, true},
+    {"nocturne_in_e_flat", 48.5, 75, true},
     {"nu_zijt_wellekome", 83.1, 102, false},
     {"o_christmas_tree", 47.7, 84, false},
     {"o_come_all_ye_faithful", 85.7, 124, false},
@@ -266,6 +270,8 @@ static constexpr Expected kSongs[] = {
     {"when_johnny_comes_marching_home", 49.7, 112, false},
     {"when_the_saints_go_marching_in", 53.3, 94, false},
     {"while_shepherds_watched_their_flocks", 80.0, 130, false},
+    {"sonata_in_c_k545", 50.5, 96, false},
+    {"wild_horseman", 56.6, 97, false},
     {"wilhelmus", 49.2, 62, false},
     {"william_tell", 48.0, 180, false},
     {"yankee_doodle", 51.4, 165, false},
@@ -938,7 +944,7 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
         {160, "arabesque maple_leaf_rag alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein "
               "hava_nagila jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley invention_no_8"},
         {170, "minute_waltz carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
-              "the_irish_washerwoman three_blind_mice waltzing_matilda"},
+              "the_irish_washerwoman three_blind_mice waltzing_matilda nocturne_in_e_flat"},
         {180, "boccherini_minuet bolero hot_cross_buns la_paloma row_row_row_your_boat sur_le_pont_d_avignon "
               "the_twelve_days_of_christmas zie_de_maan_schijnt_door_de_bomen"},
         {190, "alle_meine_entchen badinerie humoresque_no_7 jingle_bells largo_al_factotum lavenders_blue "
