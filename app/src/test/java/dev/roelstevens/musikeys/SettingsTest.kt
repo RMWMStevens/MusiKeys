@@ -31,6 +31,8 @@ class SettingsTest {
         assertEquals(0, settings.timingMs)
         assertEquals(0, settings.timingBluetoothMs)
         assertTrue(settings.bluetoothMode)
+        assertTrue(settings.holdLongNotes)
+        assertFalse(settings.speedUp)
     }
 
     @Test
@@ -60,6 +62,8 @@ class SettingsTest {
         settings.timingBluetoothMs = 250
         settings.bluetoothMode = false
         settings.setLessMotion(true)
+        settings.speedUp = true
+        settings.holdLongNotes = false
         // A new Settings over the same store, as after a restart or an update
         val again = settings(store)
         assertTrue(again.tapEveryNote)
@@ -69,6 +73,8 @@ class SettingsTest {
         assertEquals(250, again.timingBluetoothMs)
         assertFalse(again.bluetoothMode)
         assertTrue(again.lessMotion(false))
+        assertTrue(again.speedUp)
+        assertFalse(again.holdLongNotes)
     }
 
     @Test

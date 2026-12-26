@@ -62,6 +62,18 @@
                 android:textStyle="bold"
                 android:visibility="gone"
                 tools:text="Song speed: Slow" />
+
+            <TextView
+                android:id="@+id/ask_speed_up"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/speed_up_is_on"
+                android:textColor="@color/ink"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <Space
@@ -139,6 +151,18 @@
                         android:autoSizeTextType="uniform"
                         android:autoSizeMinTextSize="40sp"
                         android:autoSizeMaxTextSize="76sp" />
+
+                    <!-- From round 2 on -->
+                    <TextView
+                        android:id="@+id/round"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="lnum"
+                        android:gravity="end"
+                        android:textColor="@color/ink"
+                        android:textSize="22sp"
+                        android:visibility="gone"
+                        tools:text="Round 3" />
 
                     <TextView
                         android:id="@+id/best"
@@ -503,8 +527,13 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- The settings, timing and red line height screens inflate when first opened (ViewStub),
+    <!-- The great-job, settings, timing and red line height screens inflate when first shown (ViewStub),
          so the cold start does not pay for their views -->
+    <ViewStub
+        android:id="@+id/great_stub"
+        android:layout="@layout/great"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
     <ViewStub
         android:id="@+id/settings_stub"
         android:layout="@layout/settings"

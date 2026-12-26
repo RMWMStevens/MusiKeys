@@ -10,6 +10,7 @@
 namespace musikeys {
 
 constexpr double kMaxTileLength = 0.75;  // seconds: a longer tile would look like one to hold
+constexpr double kLongTile = 1.0 - 1e-6;  // seconds: from here on a tile can be one to hold
 
 struct Note {
     double start;   // seconds from the start of the song
@@ -24,18 +25,23 @@ struct SongTile {
     int column;     // 0 to 3
     int pitch;      // of its highest note
     std::vector<Note> notes;
+    double full = 0;  // `length` without the kMaxTileLength cap: what a tile to hold is long
+
+    bool isLong() const { return full >= kLongTile; }
 };
 
 struct Song {
     std::vector<SongTile> tiles;
     std::vector<Note> left;  // play by themselves
     bool pedal = true;       // each note rings for at least a second
+    double top = 2.0;        // the fastest speed it is played at: over it the screen flashes too much
     float gain = 0.6f;       // of each note: Loudness sets it from the notes at load; the default serves
                              // songs built in code, such as the Timing metronome
 };
 
 // Returns the song of a text file with "start length pitch column" lines and, before them, an optional
-// "pedal off" line; an empty song when a line is wrong. The level is not in the file: Loudness computes it.
+// "pedal off" line and "top N" line (the top speed in percent, 100 to 200); an empty song when a line is wrong.
+// The level is not in the file: Loudness computes it.
 inline Song parseSong(const std::string& text) {
     struct Tapped {
         Note note;
@@ -72,6 +78,13 @@ inline Song parseSong(const std::string& text) {
             song.pedal = value == "on";
             continue;
         }
+        if (std::string_view(at, static_cast<size_t>(stop - at)).rfind("top ", 0) == 0) {
+            at += 4;
+            double percent = 0;
+            if (!number(percent) || percent < 100 || percent > 200) return {};
+            song.top = percent / 100.0;
+            continue;
+        }
         Note note{};
         double pitch = 0;
         if (!number(note.start) || !number(note.length) || !number(pitch)) return {};
@@ -104,6 +117,7 @@ inline Song parseSong(const std::string& text) {
     for (size_t i = 0; i < song.tiles.size(); ++i) {
         SongTile& tile = song.tiles[i];
         if (i + 1 < song.tiles.size()) tile.length = std::min(tile.length, song.tiles[i + 1].start - tile.start);
+        tile.full = tile.length;
         tile.length = std::min(tile.length, kMaxTileLength);
     }
     std::stable_sort(song.left.begin(), song.left.end(),

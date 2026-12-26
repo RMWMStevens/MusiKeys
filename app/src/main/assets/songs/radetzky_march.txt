@@ -1,6 +1,7 @@
 # Radetzky March, Johann Strauss I. Our version of tools/tunes/radetzky_march.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.2500 84 3
 0.0000 0.5000 36 L
 0.2500 0.2500 84 4

@@ -1,6 +1,7 @@
 # Trepak, Tchaikovsky. Our version of tools/tunes/trepak.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.2679 79 3
 0.0000 0.5357 43 L
 0.2679 0.1339 79 4

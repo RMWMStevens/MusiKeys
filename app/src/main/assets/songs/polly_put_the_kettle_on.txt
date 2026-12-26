@@ -1,6 +1,7 @@
 # Polly Put the Kettle On, Traditional. Our version of tools/tunes/polly_put_the_kettle_on.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.3000 74 3
 0.0000 0.6000 43 L
 0.3000 0.3000 76 4

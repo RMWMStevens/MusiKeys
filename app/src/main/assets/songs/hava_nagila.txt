@@ -1,6 +1,7 @@
 # Hava Nagila, Traditional. Our version of tools/tunes/hava_nagila.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.5172 62 2
 0.0000 0.5172 38 L
 0.5172 0.7759 62 2

@@ -1,6 +1,7 @@
 # The Blue Bells of Scotland, Traditional. Our version of tools/tunes/the_blue_bells_of_scotland.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.3261 74 2
 0.3261 0.6522 79 4
 0.3261 0.6522 43 L

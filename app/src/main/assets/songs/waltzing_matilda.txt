@@ -1,6 +1,7 @@
 # Waltzing Matilda, Marie Cowan. Our version of tools/tunes/waltzing_matilda.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.3931 69 4
 0.0000 0.5172 41 L
 0.3931 0.1241 69 L

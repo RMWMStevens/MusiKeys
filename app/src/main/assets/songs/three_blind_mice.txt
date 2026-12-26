@@ -1,6 +1,7 @@
 # Three Blind Mice, Traditional. Our version of tools/tunes/three_blind_mice.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.7500 64 3
 0.0000 0.2500 36 L
 0.5000 0.2500 48 L

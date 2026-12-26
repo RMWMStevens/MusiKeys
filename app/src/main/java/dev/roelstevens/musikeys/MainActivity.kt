@@ -1,5 +1,6 @@
 package dev.roelstevens.musikeys
 
+import android.animation.AnimatorInflater
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -25,7 +26,9 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.animation.OvershootInterpolator
 import android.widget.Button
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.Switch
@@ -44,11 +47,11 @@ fun endsSound(focusChange: Int): Boolean =
 
 /**
  * The one activity: the song list, the songs to earn, the settings, the game and the end screen. The game
- * itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down, and keeps
- * the best results and the opened songs.
+ * itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down or lifts,
+ * and keeps the best results and the opened songs.
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
-    private enum class Screen { Songs, Earn, Settings, Timing, Line, Ask, Playing, Stopping, End }
+    private enum class Screen { Songs, Earn, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
 
     private val worker = Executors.newSingleThreadExecutor()
     private val serif: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Marcellus-Regular.ttf") }
@@ -144,6 +147,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var settingsScreen: View? = null  // inflated on first use, so the cold start stays fast
     private var timingScreenView: View? = null
     private var lineScreen: View? = null
+    private var greatScreen: View? = null
+    private var greatSince = 0L
+    private var round = 1
+    private var roundSpeed = RoundSpeed(100, 100)  // of the round played last
+    private var openingsBefore = 0  // how many songs the stars could open before round 1
+    private var barTitle = ""  // the title in the top bar's pictures
     private lateinit var ask: View
     private lateinit var askText: TextView
     private lateinit var playButton: Button
@@ -166,8 +175,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private val showEndLater = Runnable { showEnd() }
     private var ending: Ending? = null
 
-    /** [openings] is how many songs the stars could open before this play. */
-    private data class Ending(val reason: Reason, val outcome: Outcome, val stars: Int, val openings: Int)
+    private data class Ending(
+        val reason: Reason,
+        val outcome: Outcome,
+        val stars: Int,
+        val round: Int,
+        val bestRound: Int,
+    )
 
     private val focus by lazy {
         AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -181,6 +195,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             .setOnAudioFocusChangeListener { change ->
                 if (endsSound(change)) {
                     stopSong()
+                    if (screen == Screen.Great) showEnd()
                     earn.stopListening()
                     if (screen == Screen.Timing) show(Screen.Settings)
                 }
@@ -257,7 +272,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text, R.id.speed_only),
             bold to listOf(
                 R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
-                R.id.ask_speed, R.id.end_speed_label, R.id.end_slow, R.id.end_normal, R.id.end_fast,
+                R.id.ask_speed, R.id.ask_speed_up, R.id.round, R.id.end_speed_label, R.id.end_slow,
+                R.id.end_normal, R.id.end_fast,
             ),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
@@ -282,12 +298,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             serif to listOf(R.id.settings_title),
             plain to listOf(
                 R.id.about_text, R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
-                R.id.licences_text,
+                R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
             ),
             bold to listOf(
-                R.id.every_note_label, R.id.speed_label, R.id.speed_slow, R.id.speed_normal, R.id.speed_fast,
-                R.id.timing_label, R.id.timing_value, R.id.line_label, R.id.line_value,
-                R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
+                R.id.every_note_label, R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
+                R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
+                R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
             ),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
@@ -388,6 +404,54 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<View>(R.id.line_up).setOnClickListener { stepLine(1) }
     }
 
+    /** The great-job screen inflates the first time a whole song is played. */
+    private fun ensureGreat() {
+        if (greatScreen != null) return
+        findViewById<ViewStub>(R.id.great_stub).inflate()
+        greatScreen = findViewById(R.id.great)
+        findViewById<TextView>(R.id.great_title).typeface = serif
+        for (id in listOf(R.id.great_more, R.id.quit)) findViewById<TextView>(id).typeface = bold
+        findViewById<StarsView>(R.id.great_stars).size = 58 * resources.displayMetrics.density
+        findViewById<View>(R.id.great_press).apply {
+            accessibilityDelegate = asButton
+            setOnClickListener { continueFaster() }
+        }
+        findViewById<View>(R.id.quit).setOnClickListener { if (greatShownLongEnough()) showEnd() }
+    }
+
+    /** A finger still tapping the last tiles must not press what comes over them. */
+    private fun greatShownLongEnough() = SystemClock.uptimeMillis() - greatSince >= GREAT_WAIT_MS
+
+    /** Over the field after a whole song; the result is stored by now. */
+    private fun showGreat() {
+        ensureGreat()
+        greatSince = SystemClock.uptimeMillis()
+        val words = getString(if (roundSpeed.fasterNext(Native.top())) R.string.press_faster else R.string.press_on)
+        findViewById<TextView>(R.id.great_more).text = words
+        findViewById<View>(R.id.great_press).contentDescription = "${getString(R.string.great_job)} $words"
+        val stars = findViewById<StarsView>(R.id.great_stars)
+        stars.count = 3
+        greatScreen?.scrollTo(0, 0)
+        show(Screen.Great)
+        if (lessMotionNow()) return
+        stars.pop()
+        findViewById<View>(R.id.great_title).apply {
+            scaleX = .5f
+            scaleY = .5f
+            animate().scaleX(1f).scaleY(1f).setStartDelay(100).setDuration(450)
+                .setInterpolator(OvershootInterpolator())
+        }
+    }
+
+    /** The next round of the same song, faster; it waits for a tap on its first tile. */
+    private fun continueFaster() {
+        if (screen != Screen.Great || !greatShownLongEnough()) return
+        round += 1
+        if (startRound()) return
+        round -= 1
+        showEnd()
+    }
+
     /** Moves the red line one height down (-1) or up (1). */
     private fun stepLine(step: Int) {
         val heights = LineHeight.upwards
@@ -433,6 +497,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<ChoicesView>(R.id.speed_choices).onPress { settings.speed = SongSpeed.entries[it] }
         setUpAbout(R.id.speed_about, R.id.speed_about_text)
 
+        findViewById<Switch>(R.id.speed_up).setOnCheckedChangeListener { _, checked -> settings.speedUp = checked }
+        setUpAbout(R.id.speed_up_about, R.id.speed_up_about_text)
+        findViewById<Switch>(R.id.hold_notes).setOnCheckedChangeListener { _, checked ->
+            settings.holdLongNotes = checked
+        }
+        setUpAbout(R.id.hold_about, R.id.hold_about_text)
+
         val everyNote = findViewById<Switch>(R.id.every_note)
         everyNote.setOnCheckedChangeListener { _, checked -> settings.tapEveryNote = checked }
         setUpAbout(R.id.about, R.id.about_text)
@@ -449,6 +520,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         lessMotion.setOnCheckedChangeListener { _, checked ->
             if (checked != lessMotionNow()) {
                 settings.setLessMotion(checked)
+                settingsScreen?.let { giveOnPress(it, !checked) }
                 artMayHaveChanged()
             }
         }
@@ -484,6 +556,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<TextView>(R.id.line_value).text = height
         findViewById<View>(R.id.line_row).contentDescription = getString(R.string.line_row, height)
         findViewById<Switch>(R.id.every_note).isChecked = settings.tapEveryNote
+        findViewById<Switch>(R.id.speed_up).isChecked = settings.speedUp
+        findViewById<Switch>(R.id.hold_notes).isChecked = settings.holdLongNotes
         findViewById<Switch>(R.id.bluetooth_mode).isChecked = settings.bluetoothMode
         findViewById<Switch>(R.id.less_motion).isChecked = lessMotionNow()
         refreshTimingRow()
@@ -520,6 +594,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             giveSoundBack()
         }
         if (screen == Screen.Line && next != Screen.Line) Native.stopTiming()
+        val changed = screen != next
         screen = next
         // Listening stops when the player goes elsewhere
         if (next != Screen.Earn) earn.stopListening()
@@ -534,6 +609,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         lineScreen?.visibility = visibleIf(next == Screen.Line)
         ask.visibility = visibleIf(next == Screen.Ask)
         end.visibility = visibleIf(next == Screen.End)
+        greatScreen?.visibility = visibleIf(next == Screen.Great)
+        move(next, changed)
         stopButton.visibility = visibleIf(next == Screen.Ask || next == Screen.Playing)
         stopButton.contentDescription = getString(if (next == Screen.Playing) R.string.stop else R.string.back_to_songs)
         // TalkBack must not find the game behind a menu; on Timing and the red line screen the field is decoration
@@ -559,10 +636,47 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
 
+    /** The animations of a screen that comes up: it fades in, and its buttons give a little when pressed. */
+    private fun move(next: Screen, changed: Boolean) {
+        val view = when (next) {
+            Screen.Songs -> songs
+            Screen.Earn -> earnScreen
+            Screen.Settings -> settingsScreen
+            Screen.Timing -> timingScreenView
+            Screen.Line -> lineScreen
+            Screen.Ask -> ask
+            Screen.Great -> greatScreen
+            Screen.End -> end
+            Screen.Playing, Screen.Stopping -> null
+        } ?: return
+        val moves = !lessMotionNow()
+        giveOnPress(view, moves)
+        view.animate().cancel()
+        view.alpha = 1f
+        if (moves && changed) {
+            view.alpha = 0f
+            view.animate().alpha(1f).setStartDelay(0).setDuration(150)
+        }
+    }
+
+    /** Sets on every button under [view], not on a switch, whether it gives when pressed. */
+    private fun giveOnPress(view: View, gives: Boolean) {
+        if ((view is Button && view !is Switch) || view is ImageButton) {
+            view.stateListAnimator =
+                if (gives) AnimatorInflater.loadStateListAnimator(this, R.animator.give) else null
+            if (!gives) {
+                view.scaleX = 1f
+                view.scaleY = 1f
+            }
+        } else if (view is ViewGroup) {
+            for (i in 0 until view.childCount) giveOnPress(view.getChildAt(i), gives)
+        }
+    }
+
     private fun back() {
         when (screen) {
             Screen.Playing -> stopSong()
-            Screen.Stopping -> showEnd()
+            Screen.Stopping, Screen.Great -> showEnd()
             Screen.Timing, Screen.Line -> show(Screen.Settings)
             else -> showSongs()
         }
@@ -605,20 +719,27 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         song = next
         field.contentDescription = next.title
         ask.accessibilityPaneTitle = next.title
+        round = 1
         drawTopBars()
+        findViewById<View>(R.id.ask_speed_up).visibility = visibleIf(settings.speedUp)
         val speed = settings.speedOf(next.id)
         findViewById<TextView>(R.id.ask_speed).apply {
             text = getString(R.string.song_speed_is, getString(speed.word))
             visibility = visibleIf(speed != SongSpeed.Normal)
         }
-        Native.choose(Song.files.indexOf(next.file(settings.tapEveryNote)))
+        Native.choose(Song.files.indexOf(next.file(settings.tapEveryNote)), settings.holdLongNotes)
         show(Screen.Ask)
         Log.i("MusiKeys", "chose ${next.id} in ${SystemClock.uptimeMillis() - started} ms")
     }
 
-    /** Draws the two pictures that hold the title again, for the song chosen now. */
+    /** The top bar's title: the song's, from round 2 on the round. */
+    private fun topTitle() = if (round > 1) getString(R.string.round_title, round) else song.title
+
+    /** Draws the two pictures that hold the title again, for the song or round now. */
     private fun drawTopBars() {
-        val (waiting, playing) = art?.topBars(song.title) ?: return
+        val title = topTitle()
+        val (waiting, playing) = art?.topBars(title) ?: return
+        barTitle = title
         Native.setTopBars(waiting, playing)
         waiting.recycle()
         playing.recycle()
@@ -685,10 +806,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val wanted = Triple(width, height, animations)
         if (wanted == drawnFor) return
         drawnFor = wanted
-        val labels = listOf(R.string.missed, R.string.too_early, R.string.too_late, R.string.wrong_column, R.string.stopped)
-            .map { getString(it) }
+        val labels = listOf(
+            R.string.missed, R.string.too_early, R.string.too_late, R.string.wrong_column, R.string.stopped,
+            R.string.let_go,
+        ).map { getString(it) }
         val next = GameArt(this, width, height, animations, labels, serif, bold)
-        val title = song.title
+        val title = topTitle()
         val line = settings.lineHeight.share
         // On the same thread as the loading, so Play turns on only once the songs and piano are there too
         worker.execute {
@@ -715,7 +838,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         (words.layoutParams as ViewGroup.MarginLayoutParams).topMargin = ready.hudHeight.toInt()
         words.requestLayout()
         // A song may have been chosen, or the line moved, while the pictures were drawn
-        if (song.title != drawnTitle) drawTopBars()
+        barTitle = drawnTitle
+        if (topTitle() != drawnTitle) drawTopBars()
         showLine()
         placeAgain()  // the end screen may be open when the size changes
         playButton.isEnabled = true
@@ -734,32 +858,53 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         field.setOnTouchListener { view, event ->
             val action = event.actionMasked
             if (action == MotionEvent.ACTION_DOWN) view.requestUnbufferedDispatch(event)
-            if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
-                val index = event.actionIndex
-                if (screen == Screen.Playing && event.getY(index) >= (art?.hudHeight ?: 0f)) {
-                    val column = (event.getX(index) * 4 / view.width).toInt().coerceIn(0, 3)
-                    val time = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                        event.eventTimeNanos
-                    } else {
-                        event.eventTime * 1_000_000
+            val index = event.actionIndex
+            when (action) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN ->
+                    if (screen == Screen.Playing && event.getY(index) >= (art?.hudHeight ?: 0f)) {
+                        val column = (event.getX(index) * 4 / view.width).toInt().coerceIn(0, 3)
+                        ended(Native.tap(column, event.getPointerId(index), timeOf(event)))
                     }
-                    ended(Native.tap(column, time))
-                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> lift(event, index)
+                // Android took the touches away: as if every finger lifted
+                MotionEvent.ACTION_CANCEL -> for (finger in 0 until event.pointerCount) lift(event, finger)
             }
             true
         }
     }
 
+    private fun lift(event: MotionEvent, index: Int) {
+        if (screen == Screen.Playing) ended(Native.lift(event.getPointerId(index), timeOf(event)))
+    }
+
+    private fun timeOf(event: MotionEvent) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        event.eventTimeNanos
+    } else {
+        event.eventTime * 1_000_000
+    }
+
+    /** Play and "Play again": round 1. */
     private fun play() {
-        if (art == null || !takeSound()) return
-        val bluetooth = outputBluetooth
-        if (!Native.play(settings.speedOf(song.id).percent, timingNow(), settings.automatic(bluetooth))) {
+        round = 1
+        openingsBefore = progress.openings
+        startRound()
+    }
+
+    /** Starts the song at the speed of this round; false when the sound cannot be had. */
+    private fun startRound(): Boolean {
+        if (art == null || !takeSound()) return false
+        val speed = RoundSpeed.of(settings.speedOf(song.id).percent, round, settings.speedUp, Native.top())
+        if (topTitle() != barTitle) drawTopBars()
+        val bluetooth = settings.automatic(outputBluetooth)
+        if (!Native.play(speed.start, speed.end, timingNow(), bluetooth)) {
             giveSoundBack()
-            return
+            return false
         }
+        roundSpeed = speed
         ending = null
         field.removeCallbacks(showEndLater)
         show(Screen.Playing)
+        return true
     }
 
     /** Makes the sound ready to play, or says why it cannot be had. */
@@ -811,7 +956,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    /** Handles what [Native.tap] and [Native.stop] return. */
+    /** Handles what [Native.tap], [Native.lift] and [Native.stop] return. */
     private fun ended(result: Int) {
         if (result >= 0 && screen == Screen.Playing) {
             finishSong(Reason.entries[result and 0xFF], result shr 8, Native.total())
@@ -822,14 +967,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         show(Screen.Stopping)
 
         // Saved at once, so it is kept even when the app is closed during the second before the end screen
-        val openings = progress.openings
         val result = outcome(results.getInt(song.id, 0), hits, total)
         if (result.isNewBest) results.edit().putInt(song.id, result.best).apply()
-        ending = Ending(reason, result, starsFor(hits, total), openings)
+        val roundKey = "round_${song.id}"
+        val bestRound = bestRound(results.getInt(roundKey, 1), round)
+        if (round > 1) results.edit().putInt(roundKey, bestRound).apply()
+        ending = Ending(reason, result, starsInRound(round, hits, total), round, bestRound)
+        Log.i("MusiKeys", Native.stats())
 
-        // After a mistake all stands still for a second; a finished song goes on at once
+        // After a mistake all stands still for a second; a whole song goes on at once
         if (reason == Reason.Finished) {
-            showEnd()
+            showGreat()
         } else {
             field.postDelayed(showEndLater, 1000)
         }
@@ -840,6 +988,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         Reason.TooEarly -> R.string.end_too_early
         Reason.TooLate -> R.string.end_too_late
         Reason.WrongColumn -> R.string.wrong_column
+        Reason.LetGo -> R.string.let_go
         Reason.Finished -> R.string.end_finished
         Reason.Stopped, Reason.None -> R.string.end_stopped
     }
@@ -853,22 +1002,37 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<GrandPianoView>(R.id.grand).percent = percent
         findViewById<StarsView>(R.id.stars).count = shown.stars
         findViewById<TextView>(R.id.percent).text = getString(R.string.percent, percent)
-        findViewById<TextView>(R.id.best).text =
-            if (shown.outcome.isNewBest) getString(R.string.new_best) else getString(R.string.best, shown.outcome.best)
+        // From round 2 on the round stands under the percentage, with the best one in place of the best percentage
+        val later = shown.round > 1
+        findViewById<TextView>(R.id.round).apply {
+            text = getString(R.string.round_title, shown.round)
+            visibility = visibleIf(later)
+        }
+        findViewById<TextView>(R.id.best).apply {
+            text = when {
+                later -> getString(R.string.best_round, shown.bestRound)
+                shown.outcome.isNewBest -> getString(R.string.new_best)
+                else -> getString(R.string.best, shown.outcome.best)
+            }
+            setTextColor(getColor(if (later) R.color.quiet else R.color.ink))
+        }
         findViewById<TextView>(R.id.tune).text = song.title
         findViewById<ChoicesView>(R.id.end_speed_choices).mark(settings.speedOf(song.id).ordinal)
         findViewById<View>(R.id.speed_only).visibility = View.INVISIBLE
-        showAfter(shown.reason, progress.after(shown.openings))
+        showAfter(shown.reason, progress.after(openingsBefore), later)
         // TalkBack reads this when the screen appears, so it says why the song stopped before anything else
         end.accessibilityPaneTitle = getString(title(shown.reason))
         end.scrollTo(0, 0)
         placeAgain()
         show(Screen.End)
-        Log.i("MusiKeys", Native.stats())
+        if (!lessMotionNow()) {
+            findViewById<StarsView>(R.id.stars).pop()
+            findViewById<GrandPianoView>(R.id.grand).fillUp()
+        }
     }
 
     /** The title and line at the end: why the song stopped, or the song the stars can now open. */
-    private fun showAfter(reason: Reason, after: After) {
+    private fun showAfter(reason: Reason, after: After, threeStars: Boolean) {
         val opened = after as? After.NewOpening
         findViewById<TextView>(R.id.end_title).text = if (opened != null) {
             resources.getQuantityString(R.plurals.songs_to_open, opened.openings, opened.openings)
@@ -879,7 +1043,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             is After.NewOpening -> after.towardsNext?.let { getString(R.string.then_stars, it) }
             is After.MoreStars -> resources.getQuantityString(R.plurals.more_stars, after.needed, after.needed)
             After.Nothing -> getString(
-                if (reason == Reason.Finished) R.string.line_finished else R.string.line_stopped,
+                if (reason == Reason.Finished || threeStars) R.string.line_finished else R.string.line_stopped,
             )
         }
         findViewById<TextView>(R.id.end_line).apply {
@@ -896,6 +1060,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private companion object {
+        /** How long the great-job screen ignores presses: the last taps of the song must not press it. */
+        const val GREAT_WAIT_MS = 500L
+
         /** The output device types that count as Bluetooth sound, which comes late. No permission needed. */
         // TYPE_BLE_BROADCAST is from API 33; the constant is inlined, and older phones never report that type
         @SuppressLint("InlinedApi")

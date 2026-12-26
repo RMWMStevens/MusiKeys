@@ -1,6 +1,7 @@
 # Skip to My Lou, Traditional. Our version of tools/tunes/skip_to_my_lou.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.3125 67 1
 0.3125 0.3125 71 3
 0.3125 0.6250 43 L

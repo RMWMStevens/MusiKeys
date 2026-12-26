@@ -1,6 +1,7 @@
 # Largo al factotum, Rossini. Our version of tools/tunes/largo_al_factotum.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 1.0000 75 2
 0.0000 0.2500 39 L
 0.5000 0.2500 51 L

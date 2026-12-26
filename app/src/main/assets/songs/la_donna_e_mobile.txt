@@ -1,6 +1,7 @@
 # La donna è mobile, Verdi. Our version of tools/tunes/la_donna_e_mobile.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.3000 76 2
 0.0000 0.3000 48 L
 0.3000 0.3000 76 2

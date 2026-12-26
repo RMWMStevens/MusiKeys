@@ -8,8 +8,9 @@ settings in tools/pieces/, or our own arrangement in tools/tunes/ (see tunes.py)
 
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
-all. The line `pedal off` changes how the song sounds (default: pedal on). The app sets each song's level
-from its notes, so the file holds no gain.
+all. The line `pedal off` changes how the song sounds (default: pedal on). The line `top 150` is the song's
+top speed in percent (default: 200): a song that fails the flash test in `rules_test.cpp` gets a lower one.
+The app sets each song's level from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
 and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile. In a
@@ -60,6 +61,7 @@ class Song:
     tune: tuple = ()           # (from, to) in quarter notes of the file, where the left hand has the tune
     hands: tuple = ()          # the right and left hand of a tune file, instead of a MIDI file
     beats: frozenset = frozenset()  # of a tune file: the places on a beat
+    top: int = 200             # the top speed in percent; a busy song flashes over the limit above it
 
 
 def at_speed(speed, *ranges):
@@ -77,7 +79,7 @@ SONGS = [
     # The opening theme with its written repeats (A A B B, ending on A), slower than the score's 72
     Song("fur_elise", "Für Elise, Ludwig van Beethoven", 931, "fur_Elise_WoO59.mid", 0.25,
          at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25)),
-         tune=((18.5, 22),)),  # the hands take turns on the high-low part
+         tune=((18.5, 22),), top=150),  # the hands take turns on the high-low part
     Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117)),
          melody_only=True),
     Song("the_entertainer", "The Entertainer, Scott Joplin", 263, "entertainer.mid", 0.25, at_speed(60, (0, 71.25)),
@@ -87,9 +89,9 @@ SONGS = [
          "Dans_l_antre_du_roi_de_la_montagne.mid", 0.5,
          [(20, 36, 88), (52, 68, 92), (100, 116, 96), (116, 132, 100), (132, 148, 104), (148, 164, 108),
           (164, 180, 112), (180, 196, 116), (276, 292, 120), (300, 308, 120)],
-         melody_only=True, pedal=False),
+         melody_only=True, pedal=False, top=150),
     Song("rondo_alla_turca", "Rondo alla Turca, Wolfgang Amadeus Mozart", 108, "KV331_3_RondoAllaTurca.mid", 0.5,
-         at_speed(120, (0, 128)), pedal=False),
+         at_speed(120, (0, 128)), pedal=False, top=150),
     # The opening, then the end of the piece: the two join on the same bar
     Song("clair_de_lune", "Clair de lune, Claude Debussy", 1778, "debussy_Ste_Bergamesq_Clair.mid", 0.25,
          at_speed(75, (0, 36), (261, 322.5))),
@@ -97,7 +99,7 @@ SONGS = [
     Song("prelude_in_c_every", "Prelude in C, every note, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.25,
          at_speed(60, (0, 76), (136, 140)), left_first=True),
     Song("rondo_alla_turca_every", "Rondo alla Turca, every note, Wolfgang Amadeus Mozart", 108,
-         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False),
+         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False, top=150),
     # The songs to earn. Lullaby: both verses, without the two bars before the voice starts
     Song("lullaby", "Lullaby, Johannes Brahms", 1037, "Wiegenlied.mid", 0.5,
          at_speed(72, (5.5, 53.5), (5.5, 53.5))),
@@ -116,7 +118,7 @@ SONGS = [
     # intro, A with its first ending, A again with the second ending, B likewise, then the coda
     Song("arabesque", "Arabesque, Friedrich Burgmüller", 203, "25EF-02.mid", 0.5,
          at_speed(100, (0, 20), (4, 18), (20, 22), (22, 54), (22, 52), (54, 56), (56, 66)),
-         pedal=False),
+         pedal=False, top=160),
     # Pathétique: the opening theme (bars 1-16), the F minor part (17-28) and the return (29-36)
     Song("pathetique_slow", "Pathétique Sonata, slow part, Ludwig van Beethoven", 295, "pathetique-2.mid", 0.5,
          at_speed(60, (0, 72))),
@@ -133,14 +135,14 @@ SONGS = [
     # after the second ending (the file's bar grid sits half a beat after the print's)
     Song("maple_leaf_rag", "Maple Leaf Rag, Scott Joplin", 23, "maple.mid", 0.5,
          at_speed(100, (0, 128.5)), pedal=False,
-         tune=((12.5, 15), (44.5, 47))),  # the rising run is in the left hand alone
+         tune=((12.5, 15), (44.5, 47)), top=160),  # the rising run is in the left hand alone
     # Arabesque No. 1: the opening (bars 1-32)
     Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
          at_speed(110, (0, 128))),
     # Minute Waltz: the A section with its written repeat. The file holds the repeat written out,
     # so this plays to the chord of the second ending, where the print has Fine
     Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
-         at_speed(140, (0, 155)), pedal=False),
+         at_speed(140, (0, 155)), pedal=False, top=170),
     # Fantaisie-Impromptu: the allegro opening (bars 4-40), from one bar before the right hand starts
     Song("fantaisie_impromptu", "Fantaisie-Impromptu, Frédéric Chopin", 1693, "chopin_fantaisie-impromptu.mid", 1,
          at_speed(120, (12, 160)), pedal=False),
@@ -457,12 +459,34 @@ COLUMN_MOVES = {("fur_elise", 30.5): 3, ("rondo_alla_turca", 10.5): 1, ("rondo_a
                 ("rondo_alla_turca", 33.5): 2}
 
 
+# The top speed of each tune and piece song that flashes over the limit above it, found with the same test
+TOPS = {
+    150: "early_one_morning easy_winners la_cucaracha la_donna_e_mobile o_du_lieber_augustin "
+         "polly_put_the_kettle_on queen_of_the_night radetzky_march shell_be_coming_round_the_mountain shenandoah "
+         "skip_to_my_lou sonatina_in_c spring sugar_plum_fairy trepak when_johnny_comes_marching_home william_tell",
+    160: "alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein hava_nagila "
+         "jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley",
+    170: "carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
+         "the_irish_washerwoman three_blind_mice waltzing_matilda",
+    180: "boccherini_minuet bolero hot_cross_buns la_paloma row_row_row_your_boat sur_le_pont_d_avignon "
+         "the_twelve_days_of_christmas zie_de_maan_schijnt_door_de_bomen",
+    190: "alle_meine_entchen badinerie humoresque_no_7 jingle_bells largo_al_factotum lavenders_blue "
+         "merck_toch_hoe_sterck oh_susanna old_macdonald_had_a_farm simple_gifts toreador_song up_on_the_housetop "
+         "yankee_doodle",
+}
+
+
+def top_of(name):
+    return next((top for top, names in TOPS.items() if name in names.split()), 200)
+
+
 def tune_song(path):
     """Returns the song of a tune file, see tunes.py."""
     header, right, left = read_tune(path)
     speed = float(header["speed"])
     return Song(path.stem, f"{header['title']}, {header['by']}", 0, "", 0.25, at_speed(speed, (0, header["end"])),
-                pedal=header.get("pedal") == "on", hands=(right, left), beats=frozenset(header["beats"]))
+                pedal=header.get("pedal") == "on", hands=(right, left), beats=frozenset(header["beats"]),
+                top=top_of(path.stem))
 
 
 def piece(path):
@@ -474,7 +498,7 @@ def piece(path):
         FIXES[data["midi"]] = fixes
     data["parts"] = [tuple(part) for part in data["parts"]]
     data["tune"] = tuple(tuple(span) for span in data.get("tune", ()))
-    return Song(path.stem, **data)
+    return Song(path.stem, top=top_of(path.stem), **data)
 
 
 def all_songs(wanted):
@@ -525,6 +549,8 @@ def convert(song):
             "# start length pitch column (1-4: a tile; L: plays by itself)"]
     if not song.pedal:
         text.append("pedal off")
+    if song.top != 200:
+        text.append(f"top {song.top}")
     # Notes of one tile must have the same start in the file too. What starts after the song has ended is left out
     heard = [note for note in right + left if note.start <= starts[-1] + TAIL]
     for note in sorted(heard, key=lambda note: (round(note.start, 4), note.column == "L")):

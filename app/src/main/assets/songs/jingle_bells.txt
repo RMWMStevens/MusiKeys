@@ -1,6 +1,7 @@
 # Jingle Bells, James Lord Pierpont. Our version of tools/tunes/jingle_bells.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.2885 71 1
 0.0000 0.5769 43 L
 0.2885 0.2885 71 2

@@ -1,6 +1,7 @@
 # Simple Gifts, Joseph Brackett. Our version of tools/tunes/simple_gifts.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.3000 62 1
 0.3000 0.3000 62 1
 0.6000 0.6000 67 2

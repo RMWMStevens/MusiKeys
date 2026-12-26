@@ -1,6 +1,7 @@
 # El Choclo, Villoldo. Our version of tools/tunes/el_choclo.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.2941 64 2
 0.2941 0.2941 64 2
 0.5882 0.2941 65 3

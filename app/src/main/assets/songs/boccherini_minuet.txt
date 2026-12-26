@@ -1,6 +1,7 @@
 # Minuet, Luigi Boccherini. Our version of tools/tunes/boccherini_minuet.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.1471 79 3
 0.1471 0.1471 78 L
 0.2941 0.1471 79 3

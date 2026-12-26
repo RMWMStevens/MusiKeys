@@ -1,6 +1,7 @@
 # Row, Row, Row Your Boat, Eliphalet Oram Lyte. Our version of tools/tunes/row_row_row_your_boat.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.8036 60 1
 0.0000 0.2679 36 L
 0.5357 0.2679 48 L

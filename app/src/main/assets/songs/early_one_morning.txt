@@ -1,6 +1,7 @@
 # Early One Morning, Traditional. Our version of tools/tunes/early_one_morning.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.6000 65 2
 0.0000 0.6000 41 L
 0.6000 0.3000 65 1

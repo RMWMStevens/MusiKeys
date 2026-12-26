@@ -1,6 +1,7 @@
 # O du lieber Augustin, Traditional. Our version of tools/tunes/o_du_lieber_augustin.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.2586 67 1
 0.2586 0.2586 71 2
 0.5172 0.5172 74 3

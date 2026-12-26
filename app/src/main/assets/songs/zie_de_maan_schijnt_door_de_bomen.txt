@@ -1,6 +1,7 @@
 # Zie de maan schijnt door de bomen, Viotta. Our version of tools/tunes/zie_de_maan_schijnt_door_de_bomen.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.2586 67 1
 0.0000 0.5172 36 L
 0.2586 0.2586 72 3

@@ -1,6 +1,7 @@
 # The Easy Winners, Scott Joplin. From Mutopia 352 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.5000 63 2
 0.0000 0.5000 51 L
 0.5000 0.7500 72 4

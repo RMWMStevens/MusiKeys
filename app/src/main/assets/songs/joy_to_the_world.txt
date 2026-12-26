@@ -1,6 +1,7 @@
 # Joy to the World, Lowell Mason. Our version of tools/tunes/joy_to_the_world.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.6250 74 4
 0.0000 0.6250 38 L
 0.6250 0.4750 73 3

@@ -1,6 +1,7 @@
 # Red River Valley, Traditional. Our version of tools/tunes/red_river_valley.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.3000 62 1
 0.3000 0.3000 67 2
 0.6000 0.6000 71 4

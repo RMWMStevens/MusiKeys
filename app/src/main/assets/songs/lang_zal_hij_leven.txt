@@ -1,6 +1,7 @@
 # Lang zal hij leven, Traditional. Our version of tools/tunes/lang_zal_hij_leven.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.5357 65 3
 0.0000 0.5357 41 L
 0.5357 0.4018 65 3

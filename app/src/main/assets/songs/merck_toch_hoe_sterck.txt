@@ -1,6 +1,7 @@
 # Merck toch hoe sterck, Traditional. Our version of tools/tunes/merck_toch_hoe_sterck.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.5769 67 2
 0.0000 0.5769 43 L
 0.5769 0.2885 65 1

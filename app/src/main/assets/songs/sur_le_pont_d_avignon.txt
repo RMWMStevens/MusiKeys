@@ -1,6 +1,7 @@
 # Sur le pont d'Avignon, Traditional. Our version of tools/tunes/sur_le_pont_d_avignon.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.2679 65 3
 0.2679 0.2679 65 3
 0.5357 0.5357 65 3

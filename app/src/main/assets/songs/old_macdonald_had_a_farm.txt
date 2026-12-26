@@ -1,6 +1,7 @@
 # Old MacDonald Had a Farm, Traditional. Our version of tools/tunes/old_macdonald_had_a_farm.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.5357 67 4
 0.0000 0.5357 43 L
 0.5357 0.5357 67 4

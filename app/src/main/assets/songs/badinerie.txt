@@ -1,6 +1,7 @@
 # Badinerie, Bach. Our version of tools/tunes/badinerie.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.3750 81 2
 0.3750 0.1875 84 4
 0.5625 0.1875 81 L

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- After a whole song, over the field: a press anywhere plays on, Quit stops. Inflated by the great_stub
+     ViewStub in main.xml when first shown. It scrolls when the screen is short or the text large -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/great"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:accessibilityPaneTitle="@string/great_job"
+    android:fillViewport="true"
+    android:visibility="gone">
+
+    <!-- The whole screen is one button; TalkBack reads it from the description set in code -->
+    <LinearLayout
+        android:id="@+id/great_press"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#E00A0D0C"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="36dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="@dimen/bottom_gap">
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/great_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:text="@string/great_job"
+            android:textColor="@color/ink"
+            android:textSize="60sp" />
+
+        <dev.roelstevens.musikeys.StarsView
+            android:id="@+id/great_stars"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/great_more"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:maxWidth="300dp"
+            android:textColor="@color/ink"
+            android:textSize="25sp" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <Button
+            android:id="@+id/quit"
+            style="@style/Pill"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/outline"
+            android:text="@string/quit"
+            android:textColor="@color/ink" />
+    </LinearLayout>
+</ScrollView>

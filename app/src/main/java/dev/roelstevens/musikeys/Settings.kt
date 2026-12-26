@@ -46,6 +46,16 @@ class Settings(
         get() = read(TAP_EVERY_NOTE, false)
         set(value) = write(TAP_EVERY_NOTE, value)
 
+    /** The song gets faster while you play. Off until it is turned on. */
+    var speedUp: Boolean
+        get() = read(SPEED_UP, false)
+        set(value) = write(SPEED_UP, value)
+
+    /** A long note counts once you held it to its end. On until it is turned off. */
+    var holdLongNotes: Boolean
+        get() = read(HOLD_LONG_NOTES, true)
+        set(value) = write(HOLD_LONG_NOTES, value)
+
     /**
      * The song speed, stored in percent; Normal on a fresh install. An older version stored any step from 60
      * to 150: it reads as the nearest choice.
@@ -97,6 +107,8 @@ class Settings(
 
     companion object {
         private const val TAP_EVERY_NOTE = "tap_every_note"
+        private const val SPEED_UP = "speed_up"
+        private const val HOLD_LONG_NOTES = "hold_long_notes"
         private const val SPEED = "speed"
         private const val LINE_HEIGHT = "line_height"
         private const val TIMING = "timing"

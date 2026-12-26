@@ -1,6 +1,7 @@
 # Humoresque No. 7, Dvořák. Our version of tools/tunes/humoresque_no_7.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.3750 60 2
 0.0000 1.0000 36 L
 0.3750 0.1250 62 L

@@ -1,6 +1,7 @@
 # Toreador Song, Bizet. Our version of tools/tunes/toreador_song.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.5769 72 3
 0.0000 0.5769 41 L
 0.5769 0.4327 74 4

@@ -1,6 +1,7 @@
 # William Tell finale, Rossini. Our version of tools/tunes/william_tell.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.1250 84 1
 0.1250 0.1250 84 L
 0.2500 0.2500 84 2

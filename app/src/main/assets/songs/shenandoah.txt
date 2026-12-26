@@ -1,5 +1,6 @@
 # Shenandoah, Traditional. Our version of tools/tunes/shenandoah.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
+top 150
 0.0000 0.7500 60 1
 0.7500 0.3750 65 3
 0.7500 0.3750 48 L

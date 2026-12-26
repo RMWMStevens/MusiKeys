@@ -1,5 +1,6 @@
 # La Paloma, Sebastián Iradier. Our version of tools/tunes/la_paloma.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
+top 180
 0.1389 0.2778 67 3
 0.4167 1.6667 67 3
 0.4167 0.2778 36 L

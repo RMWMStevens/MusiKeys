@@ -33,8 +33,10 @@ enum PictureId {
     kStarOn,
     kDigit0,                  // then 1 to 9
     kPercent = kDigit0 + 10,
-    kLabel,                   // one per reason a song stops: missed, early, late, column, stopped
-    kTiles = kLabel + 5,      // plain, hit, wrong
+    kLabel,                   // one per reason a song stops: missed, early, late, column, stopped, let go
+    kTiles = kLabel + 6,      // plain, hit, wrong, held
+    kSpark = kTiles + 4,      // the light of a tap on the line
+    kBeam,                    // the lit column of a held tile
 };
 
 // The places of the pictures in pixels, the same order as in GameArt.kt
@@ -46,6 +48,7 @@ struct Layout {
     float animations;  // 0 when less motion is on
     float capTop, capBottom;  // the parts of a tile picture that are never stretched, in whole pixels
     float columnLine;         // width of the lines between the columns
+    float dp;                 // pixels per dp
 };
 
 struct Tile {
@@ -53,6 +56,7 @@ struct Tile {
     float length;  // seconds
     int column;
     float hitTime;
+    bool hold;  // a long note to hold
 };
 
 // What a frame shows
@@ -62,7 +66,8 @@ struct Scene {
     bool bare = false;    // Timing and red line height: no top bar, track or percentage
     int reason = 0;       // why the song stopped, 0 while it runs
     int wrong = -1;       // the tile that went wrong
-    int hits = 0;
+    int hits = 0;         // tiles tapped
+    int counted = 0;      // of those, the ones that count: not one still held
     bool moving = false;  // draw the next frame at once
     const std::vector<Tile>* tiles = nullptr;  // of the chosen song, null until the songs are loaded
 };
@@ -96,12 +101,13 @@ private:
     void applyWindow();
     void upload();
     void uploadTopBars();
-    void draw(const Scene& scene);
+    // Returns true while something of its own still moves: a star that pops
+    bool draw(const Scene& scene);
     void quad(int picture, float x, float y, float alpha);
     // The rows `from` to `to` of a picture, stretched over `width` by `height`
     void part(int picture, float x, float y, float width, float height, float from, float to, float alpha);
     void tile(int picture, float x, float y, float height, float alpha);
-    void box(float x, float y, float width, float height, float radius, uint32_t rgb);
+    void box(float x, float y, float width, float height, float radius, uint32_t rgb, float alpha = 1);
     int64_t predictShown(int64_t now);
     void measure();
 
@@ -131,6 +137,7 @@ private:
     std::vector<std::pair<int, int>> sizes_;
     int width_ = 0, height_ = 0;
     bool warmUp_ = false;  // the pictures are new and not yet drawn once
+    int64_t popNs_[3]{};   // when each star was earned, 0 while it is not
 
     // When frames reach the screen
     struct Queued {

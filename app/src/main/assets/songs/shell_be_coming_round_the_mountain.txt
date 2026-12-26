@@ -1,6 +1,7 @@
 # She'll Be Coming Round the Mountain, Traditional. Our version of tools/tunes/shell_be_coming_round_the_mountain.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.3488 67 1
 0.3488 0.3488 69 2
 0.6977 0.3488 72 3

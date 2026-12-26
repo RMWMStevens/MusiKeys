@@ -1,6 +1,7 @@
 # Yankee Doodle, Traditional. Our version of tools/tunes/yankee_doodle.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.2679 67 1
 0.2679 0.2679 72 2
 0.2679 0.5357 36 L

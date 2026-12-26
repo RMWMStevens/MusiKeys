@@ -1,6 +1,7 @@
 # Fifth Symphony, opening, Beethoven. Our version of tools/tunes/fifth_symphony.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 1.2632 36 2
 0.0000 1.2632 48 2
 0.0000 1.2632 51 2

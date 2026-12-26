@@ -1,6 +1,7 @@
 # Camptown Races, Stephen Foster. Our version of tools/tunes/camptown_races.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.3000 67 4
 0.3000 0.3000 67 4
 0.3000 0.6000 36 L

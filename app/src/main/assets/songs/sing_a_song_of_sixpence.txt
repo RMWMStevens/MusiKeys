@@ -1,6 +1,7 @@
 # Sing a Song of Sixpence, Traditional. Our version of tools/tunes/sing_a_song_of_sixpence.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.2778 72 4
 0.0000 0.5556 36 L
 0.2778 0.2778 71 3

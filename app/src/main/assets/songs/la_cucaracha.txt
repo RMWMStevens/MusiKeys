@@ -1,6 +1,7 @@
 # La Cucaracha, Traditional. Our version of tools/tunes/la_cucaracha.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.2586 60 1
 0.2586 0.2586 60 1
 0.5172 0.2586 60 1

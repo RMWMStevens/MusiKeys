@@ -1,6 +1,7 @@
 # Hänschen klein, Traditional. Our version of tools/tunes/haenschen_klein.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.3000 67 4
 0.0000 0.6000 36 L
 0.3000 0.3000 64 2

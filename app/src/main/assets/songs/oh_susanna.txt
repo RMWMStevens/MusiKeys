@@ -1,6 +1,7 @@
 # Oh! Susanna, Stephen Foster. Our version of tools/tunes/oh_susanna.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.1429 67 1
 0.1429 0.1429 69 L
 0.2857 0.2857 71 2

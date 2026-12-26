@@ -1,6 +1,7 @@
 # The Twelve Days of Christmas, Traditional, Frederic Austin. Our version of tools/tunes/the_twelve_days_of_christmas.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.2679 60 2
 0.2679 0.2679 60 2
 0.5357 0.5357 60 2

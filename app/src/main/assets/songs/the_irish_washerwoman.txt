@@ -1,6 +1,7 @@
 # The Irish Washerwoman, Traditional. Our version of tools/tunes/the_irish_washerwoman.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.1316 74 4
 0.1316 0.1316 72 L
 0.2632 0.2632 71 3

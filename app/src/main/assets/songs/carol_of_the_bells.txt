@@ -1,6 +1,7 @@
 # Carol of the Bells, Mykola Leontovych. Our version of tools/tunes/carol_of_the_bells.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 170
 0.0000 0.4412 72 4
 0.0000 1.3235 45 L
 0.0000 1.3235 48 L

@@ -1,6 +1,7 @@
 # Alle meine Entchen, Traditional. Our version of tools/tunes/alle_meine_entchen.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 190
 0.0000 0.2885 60 1
 0.0000 0.5769 36 L
 0.2885 0.2885 62 2

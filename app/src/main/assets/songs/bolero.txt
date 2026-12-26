@@ -1,5 +1,6 @@
 # Boléro, Maurice Ravel. Our version of tools/tunes/bolero.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
+top 180
 0.0000 1.1842 72 3
 0.0000 0.7895 36 L
 0.7895 0.7895 48 L

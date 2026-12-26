@@ -11,7 +11,7 @@ class LayoutTest {
         val views = listOf("res/layout/main.xml", "res/layout/settings.xml")
             .flatMap { File("src/main/$it").readText().split("<") }
         val numbered = listOf(
-            "best", "end_line", "count_text", "need", "stars_text", "speed_about_text", "licences_text",
+            "best", "round", "end_line", "count_text", "need", "stars_text", "speed_about_text", "licences_text",
         )
         val missing = numbered.filterNot { id ->
             views.single { "android:id=\"@+id/$id\"" in it }.contains("android:fontFeatureSettings=\"lnum\"")

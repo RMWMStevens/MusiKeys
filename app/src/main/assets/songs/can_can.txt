@@ -1,6 +1,7 @@
 # Can-can, Offenbach. Our version of tools/tunes/can_can.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 1.0000 72 1
 0.0000 0.5000 36 L
 0.5000 0.5000 48 L

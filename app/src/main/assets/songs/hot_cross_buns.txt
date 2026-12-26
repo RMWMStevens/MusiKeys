@@ -1,6 +1,7 @@
 # Hot Cross Buns, Traditional. Our version of tools/tunes/hot_cross_buns.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.6000 64 4
 0.0000 0.3000 48 L
 0.3000 0.3000 55 L

@@ -1,6 +1,7 @@
 # Spring, The Four Seasons, Vivaldi. Our version of tools/tunes/spring.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.3529 72 1
 0.3529 0.3529 76 3
 0.3529 0.7059 36 L

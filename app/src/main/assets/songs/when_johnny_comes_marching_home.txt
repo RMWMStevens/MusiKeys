@@ -1,6 +1,7 @@
 # When Johnny Comes Marching Home, Patrick Gilmore. Our version of tools/tunes/when_johnny_comes_marching_home.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 150
 0.0000 0.2586 69 3
 0.2586 0.2586 64 1
 0.2586 0.2586 45 L

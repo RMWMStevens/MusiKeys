@@ -1,6 +1,7 @@
 # Jolly Old Saint Nicholas, Traditional. Our version of tools/tunes/jolly_old_saint_nicholas.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 160
 0.0000 0.3000 71 4
 0.0000 0.6000 43 L
 0.3000 0.3000 71 3
