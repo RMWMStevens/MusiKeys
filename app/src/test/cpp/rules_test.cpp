@@ -788,8 +788,8 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades)
 // red line at each of its heights
 static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
     const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
-    // The red line on a screen 844 dp high at Low, Medium and High, as `LineHeight` in Settings.kt
-    constexpr int kLines[] = {580, 540, 490};
+    // The red line on a screen 844 dp high at each height from Lowest to High, as `LineHeight` in Settings.kt
+    constexpr int kLines[] = {667, 625, 580, 540, 490};
     for (const Expected& expected : kSongs) {
         const Song song = loadSong(expected.name);
         if (song.tiles.empty()) continue;

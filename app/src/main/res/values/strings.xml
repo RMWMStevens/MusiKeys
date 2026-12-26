@@ -43,7 +43,9 @@
     <!-- The settings -->
     <string name="song_speed">Song speed</string>
     <string name="about_song_speed">About song speed</string>
-    <string name="song_speed_text">Stars count at any speed.</string>
+    <string name="song_speed_text">A speed picked at the end of a song counts for that song only, and stays. Stars count at any speed.</string>
+    <!-- At the end of a song, after a speed is picked there -->
+    <string name="speed_this_song">%1$s for this song only</string>
     <!-- On the screen before a song, when the speed is not Normal -->
     <string name="song_speed_is">Song speed: %1$s</string>
     <string name="speed_slow">Slow</string>
@@ -53,15 +55,20 @@
     <string name="line_height">Red line height</string>
     <!-- Read aloud by TalkBack: the row's name and the chosen word -->
     <string name="line_row">Red line height, %1$s</string>
+    <string name="line_lowest">Lowest</string>
+    <string name="line_very_low">Very low</string>
     <string name="line_low">Low</string>
     <string name="line_medium">Medium</string>
     <string name="line_high">High</string>
+    <!-- The two arrows of the red line height screen, read aloud by TalkBack -->
+    <string name="line_lower">Lower</string>
+    <string name="line_higher">Higher</string>
     <string name="timing">Timing</string>
     <!-- Read aloud by TalkBack: the row's name and value, and the value on the Timing screen -->
     <string name="timing_row">Timing, %1$d ms</string>
     <string name="timing_value">%1$d ms</string>
     <string name="back_to_settings">Back to the settings</string>
-    <!-- Short: at 200% text on a narrow screen a third line would hide the red line -->
+    <!-- Short: it stands over the falling tiles -->
     <string name="timing_help">Set − or + so notes sound on the red line.</string>
     <string name="timing_earlier">10 milliseconds earlier</string>
     <string name="timing_later">10 milliseconds later</string>
