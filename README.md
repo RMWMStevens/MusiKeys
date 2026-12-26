@@ -20,7 +20,7 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - A tile with a chord plays all its notes with one tap.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
-- "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
+- "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions after the first note. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
 - The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
