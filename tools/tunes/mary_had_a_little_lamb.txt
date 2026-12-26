@@ -1,0 +1,10 @@
+title: Mary Had a Little Lamb
+by: Traditional
+print: https://it.wikipedia.org/wiki/Mary_had_a_little_lamb
+speed: 120
+meter: 4/4
+play: oompah, broken+12, oompah+12, broken
+pedal: off
+---
+[C] e4 d4 c4 d4 | e4 e4 e4:2 | [G7] d4 d4 d4:2 | [C] e4 g4 g4:2 |
+[C] e4 d4 c4 d4 | e4 e4 e4 e4 | [G7] d4 d4 e4 d4 | [C] c4:4 |

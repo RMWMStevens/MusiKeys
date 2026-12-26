@@ -1,0 +1,12 @@
+title: God Rest Ye Merry, Gentlemen
+by: Traditional
+print: https://openhymnal.org/OpenHymnal2026.11.abc
+speed: 122
+meter: 4/4
+play: block, oompah
+---
+[Em] e4 | e4 b4 b4 a4 | g4 f#4 e4 [Bm] d4 | [Em] e4 f#4 g4 [Am] a4 | [B7] b4:3 [Em] e4 |
+[Em] e4 b4 b4 a4 | g4 f#4 e4 [Bm] d4 | [Em] e4 f#4 g4 [Am] a4 | [B7] b4:2 r b4 |
+[C] c5 [Am] a4 [G] b4 [C] c5 | [G] d5 [Em] e5 b4 [Am] a4 | [Em] g4 e4 [B7] f#4 [Em] g4 | [D] a4:2 [Em] g4 [Am] a4 |
+[G] b4:2 [C] c5 [G] b4 | [Em] b4 [Am] a4 [Em] g4 [B7] f#4 | [Em] e4:2 g4:0.5 f#4:0.5 e4 | [Am] a4:2 [Em] g4 [Am] a4 |
+[G] b4 [Am] c5 [G] d5 [C] e5 | [Em] b4 [Am] a4 [Em] g4 [B7] f#4 | [Em] e4:3 |

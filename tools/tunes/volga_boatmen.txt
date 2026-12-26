@@ -1,0 +1,13 @@
+title: Song of the Volga Boatmen
+by: Traditional
+print: https://archive.org/details/otufm-01-8-130
+speed: 80
+meter: 4/4
+play: oompah
+pedal: off
+---
+[Am] c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r | c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r | [Am] c5 [Dm] f5 [Am] e5:0.76 f5:0.12 e5:0.12 [Dm] d5 | [Am] c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r |
+[Am] c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r | c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r | [Am] c5 [Dm] f5 [Am] e5:0.76 f5:0.12 e5:0.12 [Dm] d5 | [Am] c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r |
+[C7] c5:1.5 c5:0.5 c5:0.5 bb4:0.5 a4:0.5 g4:0.5 | [F] f4 [C] c5 [F] a4 r | [C7] c5:1.5 c5:0.5 c5:0.5 bb4:0.5 a4:0.5 g4:0.5 | [F] f4 [C] c5 [F] a4 r |
+[Dm] d5 d5:0.5 d5:0.5 [Am] a4 a4 | [Dm] f5 e5:0.5 d5:0.5 [Am] c5 a4 | [Dm] d5 f5 [Am] e5:0.76 f5:0.12 e5:0.12 [Dm] d5 | [Am] c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r |
+[Am] c5:0.5 a4:0.5 [Dm] d5 [Am] a4 r | c5:0.5 a4:0.5 [Dm] d5 [Am] a4:2 |

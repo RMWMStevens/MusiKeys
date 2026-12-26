@@ -1,0 +1,12 @@
+title: Hänschen klein
+by: Traditional
+print: https://de.wikipedia.org/wiki/H%C3%A4nschen_klein
+speed: 100
+meter: 2/4
+play: oompah, broken+12, oompah
+pedal: off
+---
+[C] g4:0.5 e4:0.5 e4 | [G7] f4:0.5 d4:0.5 d4 | [C] c4:0.5 d4:0.5 e4:0.5 f4:0.5 | g4:0.5 g4:0.5 g4 |
+[C] g4:0.5 e4:0.5 e4 | [G7] f4:0.5 d4:0.5 d4 | [C] c4:0.5 e4:0.5 g4:0.5 g4:0.5 | c4 r |
+[G7] d4:0.5 d4:0.5 d4:0.5 d4:0.5 | d4:0.5 e4:0.5 f4 | [C] e4:0.5 e4:0.5 e4:0.5 e4:0.5 | e4:0.5 f4:0.5 g4 |
+[C] g4:0.5 e4:0.5 e4 | [G7] f4:0.5 d4:0.5 d4 | [C] c4:0.5 e4:0.5 g4:0.5 g4:0.5 | c4:2 |

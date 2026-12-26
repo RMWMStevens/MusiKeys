@@ -1,0 +1,11 @@
+title: Morning Has Broken
+by: Traditional
+print: https://archive.org/details/songshymnsofgael00macb/page/n79
+speed: 100
+meter: 6/4
+play: block, waltz
+pedal: on
+---
+[C] c4 e4 g4 c5:3 | [Dm] d5:3 [G] b4 a4 g4 | [F] a4:3 [C] g4:3 | [C] c4 d4 e4 [Em] g4:3 |
+[Am] a4:3 [C] g4 e4 c4 | [G] d4:6 | [C] g4 e4 g4 c5:3 | [F] a4:3 [C] g4 e4 c4 |
+[Am] c4:3 [Dm] d4:3 | [C] e4 d4 e4 [Em] g4:3 | [F] a4:3 [G7] d4 e4 d4 | [C] c4:6 |

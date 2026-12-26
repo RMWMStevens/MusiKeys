@@ -1,0 +1,5 @@
+{"title": "Prelude in A, Frédéric Chopin", "mutopia": 470, "midi": "Chop-28-7.mid", "grid": 0.25,
+ "parts": [[0, 48, 60]], "melody_only": false, "left_first": false, "pedal": true, "licence": "public domain",
+ "tune": [], "fixes": [["left", 2, 64, null], ["left", 3, 64, null], ["left", 4, 64, null], ["left", 20, 64, null],
+  ["left", 21, 64, null], ["left", 22, 64, null], ["left", 26, 64, null], ["left", 27, 64, null], ["left", 28, 64, null],
+  ["left", 32, 69, null], ["left", 33, 69, null], ["left", 34, 66, null], ["left", 44, 64, null]], "print": "https://archive.org/details/31761086240850"}

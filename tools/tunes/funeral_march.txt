@@ -1,0 +1,24 @@
+title: Funeral March
+by: Frédéric Chopin
+print: https://archive.org/details/b10004877
+speed: 60
+meter: 4/4
+play: broken
+pedal: on
+---
+[Cm] c4 [Ab] c4:0.76 c4:0.24 [Cm] c4:2 |
+[Cm] c4 [Ab] c4:0.76 c4:0.24 [Cm] c4:2 |
+[Cm] c4 [Ab] c4:0.76 c4:0.24 [Cm] c4 [Ab] eb4:0.76 d4:0.24 |
+[Cm] d4:0.76 c4:0.24 [Ab] c4:0.76 c4:0.24 [Cm] c4:2 |
+[Cm] eb4 [Ab] eb4:0.76 eb4:0.24 [Cm] eb4 [Ab] g4:0.76 f4:0.24 |
+[Cm] f4:0.76 eb4:0.24 [Ab] eb4:0.76 eb4:0.24 [Cm] eb4:2 |
+[Cm] c5:0.76 bb4:0.24 [Ab] ab4:0.76 g4:0.24 [Cm] g4 [Ab] eb4 |
+[Cm] c5:0.76 bb4:0.24 [Ab] ab4:0.76 g4:0.24 [Cm] g4 [Ab] eb4 |
+[Cm] c4 [Ab] c4:0.76 c4:0.24 [Cm] c4 [Ab] eb4:0.76 d4:0.24 |
+[Cm] d4:0.76 c4:0.24 [Ab] c4:0.76 c4:0.24 [Cm] c4:2 |
+[Cm] c6:0.5 bb5:0.5 [Ab] ab5:0.76 g5:0.24 [Cm] g5 [Ab] eb5 |
+[Cm] c6:0.5 bb5:0.5 [Ab] ab5:0.76 g5:0.24 [Cm] g5 [Ab] eb5 |
+[Cm] c5 [Ab] c5:0.76 c5:0.24 [Cm] c5 [Ab] eb5:0.76 d5:0.24 |
+[Cm] d5:0.76 c5:0.24 [Ab] c5:0.76 c5:0.24 [Cm] c5 [Bb] d5 |
+[Cm] c4 [Ab] c4:0.76 c4:0.24 [Cm] c4 [Ab] eb4:0.76 d4:0.24 |
+[Cm] d4:0.76 c4:0.24 [Ab] c4:0.76 c4:0.24 [Cm] c4:2 |

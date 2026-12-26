@@ -1,0 +1,12 @@
+title: Coventry Carol
+by: Traditional
+print: https://en.wikipedia.org/wiki/Coventry_Carol
+speed: 88
+meter: 3/4
+play: block, broken
+pedal: on
+---
+[Am] a4 a4 [E] g#4 | [Am] a4:2 c5 | [G] b4:2 [Am] a4 | [E] g#4:3 |
+[Am] a4 [G] b4 [C] c5 | [Dm] d5 [G] b4:2 | [Am] a4:3 | r:2 [C] e5 |
+[G] d5:2 [C] c5 | [G] b4:2 [Am] c5 | [E] b4:2 [Am] a4 | [E] g#4:3 |
+[Am] a4 [E] g#4 [Am] a4 | [Dm] d5 [E] b4:2 | [A] c#5:3 |

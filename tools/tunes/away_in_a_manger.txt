@@ -1,0 +1,12 @@
+title: Away in a Manger
+by: James R. Murray
+print: https://openhymnal.org/OpenHymnal2026.11.abc
+speed: 92
+meter: 3/4
+play: block, waltz+12
+pedal: on
+---
+[F] c5 | c5:1.5 a#4:0.5 a4 | a4:1.5 g4:0.5 f4 | [Bb] f4 e4 d4 | [F] c4:2 c4 |
+[C7] c4:1.5 d4:0.5 c4 | c4 g4 e4 | [Bb] d4 [F] c4 f4 | [F] a4:2 c5 |
+[F] c5:1.5 a#4:0.5 a4 | a4:1.5 g4:0.5 f4 | [Bb] f4 e4 d4 | [F] c4:2 c4 |
+[C7] a#4:1.5 a4:0.5 g4 | [F] a4 [C] g4 [F] f4 | [Gm] g4 d4 [C7] e4 | [F] f4:2 |

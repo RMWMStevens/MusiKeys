@@ -1,0 +1,13 @@
+title: Angels We Have Heard on High
+by: Traditional
+print: https://openhymnal.org/OpenHymnal2026.11.abc
+speed: 125
+meter: 4/4
+play: block, oompah
+---
+[F] a4 a4 a4 c5 | c5:1.51 a#4:0.49 a4:2 | a4 [C] g4 [F] a4 c5 | a4:1.51 [C7] g4:0.49 [F] f4:2 |
+[F] a4 a4 a4 c5 | c5:1.51 a#4:0.49 a4:2 | a4 [C] g4 [F] a4 c5 | a4:1.51 [C7] g4:0.49 [F] f4:2 |
+[F] c5:2 [Dm] d5:0.5 c5:0.5 a#4:0.5 a4:0.5 | [Gm] a#4:2 [C] c5:0.5 a#4:0.5 a4:0.5 g4:0.5 | [F] a4:2 [Bb] a#4:0.5 a4:0.5 g4:0.5 f4:0.5 | [C] g4:1.51 c4:0.49 c4:2 |
+[F] f4 [C] g4 [F] a4 [Bb] a#4 | [F] a4:2 [C] g4 r |
+[F] c5:2 [Dm] d5:0.5 c5:0.5 a#4:0.5 a4:0.5 | [Gm] a#4:2 [C] c5:0.5 a#4:0.5 a4:0.5 g4:0.5 | [F] a4:2 [Bb] a#4:0.5 a4:0.5 g4:0.5 f4:0.5 | [C] g4:1.51 c4:0.49 c4:2 |
+[F] f4 [C] g4 [F] a4 [Bb] a#4 | [F] a4:2 [C7] g4:2 | [F] f4:4 |

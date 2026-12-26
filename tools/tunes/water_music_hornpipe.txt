@@ -1,0 +1,15 @@
+title: Hornpipe from Water Music
+by: Handel
+print: https://archive.org/details/31761040797300
+speed: 116
+meter: 3/2
+play: oompah, broken
+---
+[F] a5:2 [Am] g5 [Dm] f5:0.5 e5:0.5 f5 [Bb] d5 |
+[F] c5 bb4:0.5 a4:0.5 [Gm] bb4 [C] a4:0.5 g4:0.5 [F] a4:0.5 bb4:0.5 [C] c5 |
+[Dm] f5:2 [Am] e5 d5:0.5 c5:0.5 [Bb] d5 [F] f5 |
+[Gm] bb5:2 [F] a5 g5:0.5 f5:0.5 [C] g5 c5 |
+[F] a5:2 [C] g5 f5:0.5 e5:0.5 [Dm] f5 [Bb] d5 |
+[F] c5 bb4:0.5 a4:0.5 [Gm] bb4 [C] a4:0.5 g4:0.5 [F] a4:0.5 bb4:0.5 [C] c5 |
+[Dm] f4 d5:2 [C] e5:0.5 f5:0.5 [G] b4 g4 |
+[C] c5 e4 [G7] d4 b4 [C] c5:2 |

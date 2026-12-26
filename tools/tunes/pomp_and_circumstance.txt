@@ -1,0 +1,13 @@
+title: Pomp and Circumstance
+by: Edward Elgar
+print: https://archive.org/details/SM002155
+speed: 84
+meter: 4/4
+play: oompah
+pedal: off
+---
+[C] c5:1.5 c5:0.5 [G] b4:0.5 c5:0.5 d5 | [Am] a4:2 [C] g4:2 | [F] f4:0.5 f4:1.5 [C] e4:0.5 f4:0.5 g4 | [D7] d4:4 |
+[C] e4:2 [D7] f#4:0.5 g4 a4:0.5 | [G] d5:2 [Em] g4:2 | [Am] r c5:0.5 c5:0.5 [D7] c5:0.5 b4 a4:0.5 | [G] g4:4 |
+[C] c5 c5 [G] b4:0.5 c5:0.5 d5 | [Am] a4:2 [C] g4:2 | [F] f4 f4 [C] e4:0.5 f4:0.5 g4 | [D7] d4:4 |
+[C] e4:1.5 e4:0.5 [D7] f#4:0.5 g4 a4:0.5 | [G] d5:2 g4:2 | [F] f5 f5 [G7] f5:0.5 e5 d5:0.5 | [C] e5:4 |
+[F] a4:1.5 a4:0.5 [G] b4:0.5 c5 d5:0.5 | [C] g4:2 [Am] c5:2 | [F] c5 c5 [G7] f5:0.5 e5 d5:0.5 | [C] c5:4 |

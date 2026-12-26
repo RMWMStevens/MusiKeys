@@ -1,0 +1,10 @@
+title: The Farmer in the Dell
+by: Traditional
+print: https://www.gutenberg.org/files/25660/25660-h/music/dell.midi
+speed: 104
+meter: 4/4
+play: oompah, broken, oompah, block, broken, oompah
+pedal: off
+---
+c4 |
+[F] f4:0.76 f4:0.24 f4:0.76 f4:0.24 f4 r:0.5 g4:0.5 | a4:0.76 a4:0.24 a4:0.76 a4:0.24 a4 r | c5 c5:0.76 d5:0.24 c5:0.76 a4:0.24 f4:0.5 g4:0.5 | a4:0.76 a4:0.24 [C7] g4:0.76 g4:0.24 [F] f4 |

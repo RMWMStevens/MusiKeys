@@ -1,0 +1,11 @@
+title: The Muffin Man
+by: Traditional
+print: https://www.gutenberg.org/files/25660/25660-h/music/muffinman.midi
+speed: 112
+meter: 4/4
+play: oompah, broken, oompah, block
+pedal: off
+---
+g4 |
+[C] c5 c5 c5:1.5 d5:0.5 | e5 c5 c5:1.5 b4:0.5 | [Dm] a4 d5 d5:1.5 c5:0.5 | [G] b4 a4 g4:1.5 g4:0.5 |
+[C] c5 c5 c5:1.5 d5:0.5 | e5 c5 c5:1.5 b4:0.5 | [Dm] a4 d5 [C] c5 [G] b4 | [C] c5:2 c5 |

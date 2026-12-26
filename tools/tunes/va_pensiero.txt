@@ -1,0 +1,17 @@
+title: Va, pensiero
+by: Verdi
+print: https://commons.wikimedia.org/wiki/File:Va,_pensiero.jpg
+speed: 60
+meter: 4/4
+play: broken, broken
+pedal: on
+---
+b4:0.75 a4:0.25 |
+[G] g4 d4:0.5 r:0.25 d5:0.25 d5 b4:0.75 g4:0.25 |
+[G] g4:0.3333 f#4:0.3333 a4:0.3334 [C] c5 r [G] d4:0.75 d4:0.25 |
+[G] d4 g4:0.75 b4:0.25 b4:0.75 a4:0.25 b4:0.75 a4:0.25 |
+[G] g4 [D7] f#4 r [G] b4:0.75 a4:0.25 |
+[G] g4 d4:0.75 d5:0.25 d5 b4:0.75 g4:0.25 |
+[G] g4:0.3333 f#4:0.3333 a4:0.3334 [C] c5 r [G] d4:0.75 d4:0.25 |
+[G] d4:0.3333 g4:0.3333 b4:0.3334 [D7] d5:0.3333 c5:0.3333 a4:0.3334 [G] g4 [D7] f#4:0.3333 b4:0.3333 a4:0.3334 |
+[G] g4:2 r |

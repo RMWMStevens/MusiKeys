@@ -1,0 +1,11 @@
+title: Surprise Symphony
+by: Haydn
+print: https://en.wikipedia.org/wiki/Symphony_No._94_%28Haydn%29
+speed: 60
+meter: 2/4
+play: oompah, broken
+---
+[C] c5:0.5 c5:0.5 e5:0.5 e5:0.5 | g5:0.5 g5:0.5 e5 | [G7] f5:0.5 f5:0.5 d5:0.5 d5:0.5 | b4:0.5 b4:0.5 g4 |
+[C] c5:0.5 c5:0.5 e5:0.5 e5:0.5 | g5:0.5 g5:0.5 e5 | c6:0.5 c6:0.5 [D7] f#5:0.5 f#5:0.5 | [G] g5 g4:0.5 r:0.5 |
+[C] c5:0.5 c5:0.5 e5:0.5 e5:0.5 | g5:0.5 g5:0.5 e5 | [G7] f5:0.5 f5:0.5 d5:0.5 d5:0.5 | b4:0.5 b4:0.5 g4 |
+[C] c5:0.5 c5:0.5 e5:0.5 e5:0.5 | g5:0.5 g5:0.5 e5 | c6:0.5 c6:0.5 [D7] f#5:0.5 f#5:0.5 | [G] g5:0.5 r:0.5 b4+d5+g5 |

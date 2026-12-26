@@ -4,7 +4,7 @@ A piano game for Android: tap the falling tiles in 4 columns, in time with the m
 
 I made it for myself and my friends. It's an original game: the look, the note patterns and how the songs open are our own, so nothing in it comes from Piano Tiles or another game.
 
-Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 14; you can listen to each of them first. No internet permission, no ads, no payments.
+Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 185; you can listen to each of them first. No internet permission, no ads, no payments.
 
 Best results and opened songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
@@ -51,7 +51,7 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 
 The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms, trying the lock without ever waiting for it.
 
-The song files are made from the MIDI files in `tools/midi/` by `python tools/midi_to_song.py`.
+`python tools/midi_to_song.py` makes the song files: from the MIDI files in `tools/midi/`, and from the tunes in `tools/tunes/`, which `tools/tunes.py` describes. With song ids as arguments it makes only those. A piece that needs no code of its own is a JSON file in `tools/pieces/`. A new song also needs a line in `Song.all` (`Song.kt`), in the table of `app/src/test/cpp/rules_test.cpp` and in `THIRD-PARTY.md`, and its maker in the licences text.
 
 The debug build can play a whole song by itself, for speed checks on a phone (`--es song` picks one by its file name, without `_every`):
 

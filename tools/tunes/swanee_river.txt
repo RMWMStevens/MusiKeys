@@ -1,0 +1,14 @@
+title: Swanee River (Old Folks at Home)
+by: Stephen Foster
+print: https://www.mutopiaproject.org/ftp/FosterSC/oldfolks/oldfolks.ly
+speed: 90
+meter: 4/4
+play: broken
+pedal: on
+---
+[C] e4:2 d4:0.5 c4:0.5 e4:0.5 d4:0.5 | c4 c5 [F] a4:0.5 c5:1.5 | [C] g4:2 e4 c4 | [G7] d4:3 r |
+[C] e4:2 d4:0.5 c4:0.5 e4:0.5 d4:0.5 | c4 c5 [F] a4:0.5 c5:1.5 | [C] g4 e4:0.5 c4:0.5 [G7] d4 d4 | [C] c4:3 r |
+[C] e4:2 d4:0.5 c4:0.5 e4:0.5 d4:0.5 | c4 c5 [F] a4:0.5 c5:1.5 | [C] g4:2 e4 c4 | [G7] d4:3 r |
+[C] e4:2 d4:0.5 c4:0.5 e4:0.5 d4:0.5 | c4 c5 [F] a4:0.5 c5:1.5 | [C] g4 e4:0.76 c4:0.24 [G7] d4 d4 | [C] c4:3 r |
+[G7] b4:1.5 c5:0.5 d5 b4 | [C] g4:1.5 a4:0.5 g4 c5 | [F] c5 a4 f4 a4 | [C] g4:3 r |
+[C] e4:2 d4:0.5 c4:0.5 e4:0.5 d4:0.5 | c4 c5 [F] a4 c5 | [C] g4 e4:0.76 c4:0.24 [G7] d4 d4:0.76 d4:0.24 | [C] c4:3 |

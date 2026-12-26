@@ -1,0 +1,13 @@
+title: Tarantella Napoletana
+by: Traditional
+print: https://archive.org/details/loc-american-sheet-mus-2024746909-tarantella-napolitana
+speed: 120
+meter: 6/8
+play: lilt, lilt, lilt
+pedal: off
+---
+c5:0.5 r:0.5 d5:0.5 |
+[Am] e5:0.5 d5:0.5 c5:0.5 [Dm] d5:0.5 r:0.5 f5:0.5 | [Am] e5:0.5 r:0.5 c5:0.5 [Dm] d5:0.5 r:0.5 f5:0.5 | [Am] e5:0.5 r:0.5 c5:0.5 [Dm] d5:0.5 r:0.5 f5:0.5 | [Am] e5:0.5 r:0.5 r:0.5 a4:0.5 r:0.5 b4:0.5 |
+[Am] c5:0.5 b4:0.5 a4:0.5 [E7] b4:0.5 r:0.5 d5:0.5 | [Am] c5:0.5 r:0.5 a4:0.5 [E7] b4:0.5 r:0.5 d5:0.5 | [Am] c5:0.5 r:0.5 a4:0.5 [B7] d#5:0.5 c5:0.5 b4:0.5 | [E] e5:1 r:0.5 c5:0.5 r:0.5 d5:0.5 |
+[Am] e5:0.5 d5:0.5 c5:0.5 [Dm] d5:0.5 r:0.5 f5:0.5 | [Am] e5:0.5 r:0.5 c5:0.5 [Dm] d5:0.5 r:0.5 f5:0.5 | [Am] e5:0.5 r:0.5 c5:0.5 [Dm] d5:0.5 r:0.5 f5:0.5 | [Am] e5:0.5 r:0.5 r:0.5 a4:0.5 r:0.5 b4:0.5 |
+[Am] c5:0.5 b4:0.5 a4:0.5 [E7] b4:0.5 r:0.5 d5:0.5 | [Am] c5:0.5 r:0.5 a4:0.5 [Dm] b4:0.5 r:0.5 d5:0.5 | [Am] c5:0.5 r:0.5 a4:0.5 [E7] b4:0.5 c5:0.5 b4:0.5 | [Am] a4:1 r:0.5 |

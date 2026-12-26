@@ -1,0 +1,16 @@
+title: We Three Kings
+by: John Henry Hopkins Jr.
+print: https://archive.org/details/carolsoldcarolsn00hutc
+speed: 144
+meter: 3/4
+play: waltz, block
+pedal: off
+---
+[Em] b4:2 a4 | g4:2 e4 | [B7] f#4 g4 f#4 | [Em] e4:2 r |
+[Em] b4:2 a4 | g4:2 e4 | [B7] f#4 g4 f#4 | [Em] e4:2 r |
+[G] g4:2 g4 | [D] a4:2 a4 | [G] b4:2 b4 | d5 c5 b4 |
+[Am] a4 b4 a4 | [Em] g4:2 [B7] f#4 | [Em] e4:2 r | [D] f#4:2 a4 |
+[G] g4:2 g4 | g4:2 d4 | [C] g4:2 e4 | [G] g4:2 r |
+[G] g4:2 g4 | g4:2 d4 | [C] g4:2 e4 | [G] g4:2 r |
+[G] g4:2 g4 | [D] a4:2 b4 | [C] c5:2 b4 | [D] a4:2 [G] b4 |
+[G] g4:2 g4 | g4:2 d4 | [C] g4:2 e4 | [G] g4:3 |

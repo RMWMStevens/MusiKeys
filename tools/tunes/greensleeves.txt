@@ -1,0 +1,13 @@
+title: Greensleeves
+by: Traditional
+print: https://openhymnal.org/Abc/What_Child_Is_This-Greensleeves.abc
+speed: 84
+meter: 6/8
+play: block, lilt
+pedal: on
+---
+a4:0.5 |
+[Am] c5 d5:0.5 [C] e5:0.76 f5:0.24 e5:0.5 | [G] d5 b4:0.5 g4:0.76 a4:0.24 b4:0.5 | [Am] c5 a4:0.5 [F] a4:0.76 g#4:0.24 a4:0.5 | [E] b4:1.5 e4 a4:0.5 |
+[Am] c5 d5:0.5 [C] e5:0.76 f5:0.24 e5:0.5 | [G] d5 b4:0.5 g4:0.76 a4:0.24 b4:0.5 | [Am] c5:0.76 b4:0.24 [Dm] a4:0.5 [E7] g#4:0.76 f#4:0.24 g#4:0.5 | [Am] a4:1.5 a4:1.5 |
+[C] g5:1.5 g5:0.76 f#5:0.24 e5:0.5 | [G] d5 b4:0.5 g4:0.76 a4:0.24 b4:0.5 | [Am] c5 a4:0.5 [F] a4:0.76 g#4:0.24 a4:0.5 | [E] b4 g4:0.5 e4:1.5 |
+[C] g5:1.5 g5:0.76 f#5:0.24 e5:0.5 | [G] d5 b4:0.5 g4:0.76 a4:0.24 b4:0.5 | [Am] c5:0.76 b4:0.24 a4:0.5 [E7] g#4:0.76 f#4:0.24 g#4:0.5 | [Am] a4:3 |

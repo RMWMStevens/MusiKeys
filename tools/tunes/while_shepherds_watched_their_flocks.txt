@@ -1,0 +1,12 @@
+title: While Shepherds Watched Their Flocks
+by: George Frideric Handel
+print: https://archive.org/details/carolsoldcarolsn00hutc
+speed: 108
+meter: 4/4
+play: block, oompah
+---
+[G] g4:2 g4:0.5 a4:0.5 b4:0.5 c5:0.5 | d5:2 g4:2 | [D] f#4:0.5 g4:0.5 a4:0.5 b4:0.5 [Am] c5 [G] b4 | [D] a4:3 a4 |
+[D] d5:3 [G] g4 | [D] f#4:2 [A7] e4:2 | [D] d4:3 [G] b4:0.5 c5:0.5 | [G] d5 d5 [D] d5 c5 |
+[Em] b4:0.5 a4:0.5 b4:0.5 c5:0.5 b4 [G] d5 | [C] g4 g4 [G] g4 [D] f#4 | [C] e4:0.5 d4:0.5 e4:0.5 f#4:0.5 e4 [G] d5 | [C] e5 [G] d5 [Am] c5 [G] b4 |
+[D] a4:3 a4 | [D] d5 d5 [G] d5 [D7] c5 | [G] b4:0.5 a4:0.5 b4:0.5 c5:0.5 b4 c5:0.5 d5:0.5 | [C] e5:3 d5:0.5 c5:0.5 |
+[G] b4:2 [D7] a4:2 | [G] g4:4 |

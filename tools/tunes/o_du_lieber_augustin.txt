@@ -1,0 +1,15 @@
+title: O du lieber Augustin
+by: Traditional
+print: https://www.gutenberg.org/files/25432/25432-h/music/buyabroom.xml
+speed: 116
+meter: 3/4
+play: waltz, waltz
+pedal: off
+---
+g4:0.5 b4:0.5 |
+[G] d5 d5:0.5 e5:0.5 d5:0.5 c5:0.5 | b4 g4 g4 | [D7] a4 d4 d4 | [G] b4 g4 g4:0.5 b4:0.5 |
+[G] d5 d5:0.5 e5:0.5 d5:0.5 c5:0.5 | b4 g4 g4 | [D7] a4 d4 d4 | [G] g4:2 g4:0.5 b4:0.5 |
+[G] d5 d5:0.5 e5:0.5 d5:0.5 c5:0.5 | b4 g4 g4 | [D7] a4 d4 d4 | [G] b4 g4 g4:0.5 b4:0.5 |
+[G] d5 d5:0.5 e5:0.5 d5:0.5 c5:0.5 | b4 g4 g4 | [D7] a4 d4 d4 | [G] g4:2 f#4:0.5 g4:0.5 |
+[D7] a4 d4 d4:0.5 d4:0.5 | [G] b4 g4 g4:0.5 g4:0.5 | [D7] a4 d4 d4:0.5 d4:0.5 | [G] b4 g4:0.5 a4:0.5 b4:0.5 c5:0.5 |
+[G] d5 d5:0.5 e5:0.5 d5:0.5 c5:0.5 | b4 g4 g4 | [D7] a4 d4 d4 | [G] g4:2 |

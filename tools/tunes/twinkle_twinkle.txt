@@ -1,0 +1,11 @@
+title: Twinkle, Twinkle, Little Star
+by: Traditional
+print: https://fr.wikipedia.org/wiki/Ah_%21_vous_dirai-je%2C_maman
+speed: 104
+meter: 4/4
+play: block, oompah, broken+12
+pedal: off
+---
+[C] c4 c4 g4 g4 | [F] a4 a4 [C] g4:2 | [F] f4 f4 [C] e4 e4 | [G7] d4 d4 [C] c4:2 |
+[C] g4 g4 [F] f4 f4 | [C] e4 e4 [G7] d4:2 | [C] g4 g4 [F] f4 f4 | [C] e4 e4 [G7] d4:2 |
+[C] c4 c4 g4 g4 | [F] a4 a4 [C] g4:2 | [F] f4 f4 [C] e4 e4 | [G7] d4 d4 [C] c4:2 |

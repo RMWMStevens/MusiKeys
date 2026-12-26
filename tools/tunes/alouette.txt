@@ -1,0 +1,11 @@
+title: Alouette
+by: Traditional
+print: https://en.wikipedia.org/wiki/Alouette_(song)
+speed: 112
+meter: 4/4
+play: oompah, broken
+pedal: off
+---
+[G] g4:1.5 a4:0.5 b4 b4 | [D] a4:0.5 g4:0.5 a4:0.5 b4:0.5 [G] g4 d4 | g4:1.5 a4:0.5 b4 [Em] b4 | [Am] a4:0.5 g4:0.5 [D7] a4:0.5 b4:0.5 [G] g4:2 |
+[G] g4:0.5 g4:0.5 g4:0.5 g4:0.5 g4:0.5 b4:0.5 d5 | [D] d5:0.5 e5:0.5 d5:0.5 c5:0.5 [G] b4:0.5 a4:0.5 g4 | [D] d5:0.5 d5:0.5 d5 d4:0.5 d4:0.5 d4 | d5:0.5 d5:0.5 d5 d4:0.5 d4:0.5 d4 | [D7] d5 c5 b4 a4 |
+[G] g4:1.5 a4:0.5 b4 b4 | [D] a4:0.5 g4:0.5 a4:0.5 b4:0.5 [G] g4 d4 | g4:1.5 a4:0.5 b4 [Em] b4 | [Am] a4:0.5 g4:0.5 [D7] a4:0.5 b4:0.5 [G] g4:2 |

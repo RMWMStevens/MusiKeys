@@ -1,0 +1,12 @@
+title: Daar was laatst een meisje loos
+by: Traditional
+print: https://archive.org/details/hetoudenederlan01duysgoog/page/n149
+speed: 88
+meter: 3/8
+play: lilt, broken, lilt
+pedal: off
+---
+[F] a4 g4:0.5 | f4 c4:0.5 | f4:0.5 a4:0.5 g4:0.5 | f4:1.5 |
+a4:0.5 g4:0.5 a4:0.5 | c5 c5:0.5 | [C7] bb4:0.5 a4:0.5 g4:0.5 | [F] a4 f4:0.5 |
+a4 g4:0.5 | f4 c4:0.5 | f4:0.5 a4:0.5 g4:0.5 | f4:1.5 |
+a4:0.5 g4:0.5 a4:0.5 | c5:0.5 d5:0.5 c5:0.5 | [C7] bb4:0.5 a4:0.5 g4:0.5 | [F] f4:1.5 |

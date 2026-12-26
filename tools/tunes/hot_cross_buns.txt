@@ -1,0 +1,9 @@
+title: Hot Cross Buns
+by: Traditional
+print: https://en.wikipedia.org/wiki/Hot_Cross_Buns_(song)
+speed: 100
+meter: 4/4
+play: broken, broken+12, broken, broken+12, broken
+pedal: off
+---
+[C] e4 [G7] d4 [C] c4:2 | [C] e4 [G7] d4 [C] c4:2 | [C] c4:0.5 c4:0.5 c4:0.5 c4:0.5 [G7] d4:0.5 d4:0.5 d4:0.5 d4:0.5 | [C] e4 [G7] d4 [C] c4:2 |

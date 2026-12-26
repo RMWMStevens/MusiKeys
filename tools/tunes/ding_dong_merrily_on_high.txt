@@ -1,0 +1,13 @@
+title: Ding Dong Merrily on High
+by: Traditional
+print: https://en.wikipedia.org/wiki/Ding_Dong_Merrily_on_High
+speed: 132
+meter: 4/4
+play: oompah, broken
+pedal: off
+---
+[G] g4 g4 [Am] a4:0.5 g4:0.5 [D] f#4:0.5 e4:0.5 | [D] d4:3 d4 | [C] e4 [G] g4 g4 [D] f#4 | [G] g4:2 g4:2 |
+[G] g4 g4 [Am] a4:0.5 g4:0.5 [D] f#4:0.5 e4:0.5 | [D] d4:3 d4 | [C] e4 [G] g4 g4 [D] f#4 | [G] g4:2 g4:2 |
+[G] d5:1.51 c5:0.49 b4:0.5 c5:0.5 d5:0.5 b4:0.5 | [C] c5:1.51 b4:0.49 a4:0.5 b4:0.5 c5:0.5 a4:0.5 |
+[G] b4:1.51 a4:0.49 g4:0.5 a4:0.5 b4:0.5 g4:0.5 | [D] a4:1.51 g4:0.49 f#4:0.5 g4:0.5 a4:0.5 f#4:0.5 |
+[Em] g4:1.51 f#4:0.49 e4:0.5 f#4:0.5 g4:0.5 e4:0.5 | [D] f#4:1.51 e4:0.49 d4 d4 | [C] e4 [G] g4 g4 [D] f#4 | [G] g4:2 g4:2 |

@@ -1,0 +1,24 @@
+title: Waltz of the Flowers
+by: Tchaikovsky
+print: https://archive.org/details/nutcrackersuiteo00tcha
+speed: 150
+meter: 3/4
+play: waltz, broken, waltz
+---
+f4:0.5 g4:0.5 a4:0.5 bb4:0.5 c5:0.5 |
+[Bb] d5:2 a4 |
+[F7] c5:2 g4 |
+[Cm7] bb4:2 eb4 |
+[F7] a5:0.333333 bb5:0.333333 a5:0.333334 g#5:0.5 r:0.5 a5:0.5 r:0.5 |
+[Eb/G] eb5:2 bb4 |
+[F7] d5:2 a4 |
+[Bb] c5:2 f4 |
+[Bb/F] bb5:0.333333 c6:0.333333 bb5:0.333334 a5:0.5 r:0.5 bb5:0.5 r:0.5 |
+[Bb] d5:2 a4 |
+[F7] c5:2 g4 |
+[Cm7] bb4:2 eb4 |
+[F7] a5:0.333333 bb5:0.333333 a5:0.333334 g#5:0.5 r:0.5 a5:0.5 r:0.5 |
+[F#dim] eb5:2 bb4 |
+[Gaug] eb5:2 bb4 |
+[Ab] eb5:2 c5 |
+[F7/A] f5:0.5 |

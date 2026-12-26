@@ -1,0 +1,14 @@
+title: La donna è mobile
+by: Verdi
+print: https://archive.org/details/loc-american-sheet-mus-2023809914-la-donna-e-mobile-from-rigoletto
+speed: 100
+meter: 3/8
+play: broken, lilt, broken
+pedal: off
+---
+[C] e5:0.5 e5:0.5 e5:0.5 | [G7] g5:0.375 f5:0.125 d5 | [G7] d5:0.5 d5:0.5 d5:0.5 | [C] f5:0.375 e5:0.125 c5 |
+[C] e5:0.5 d5:0.5 c5:0.5 | [G7] c5:0.375 b4:0.125 b4 | [G7] d5:0.5 c5:0.5 a4:0.5 | [C] a4:0.375 g4:0.125 g4 |
+[D7] d5:0.375 e5:0.125 d5:0.5 d5:0.5 | [G7] g5:0.5 d5 | [E7] e5:0.375 f5:0.125 e5:0.5 e5:0.5 | [Am] a5:0.5 e5 |
+[G7] g5:0.375 a5:0.125 g5:0.5 g5:0.5 | [C] a5 g5:0.5 | [F] f5:0.1667 g5:0.1667 f5:0.1666 [C/G] e5:0.5 [G7] d5:0.5 | [C] e5 r:0.5 |
+[C] e5:0.5 e5:0.5 e5:0.5 | [G7] g5:0.375 f5:0.125 d5 | [G7] d5:0.5 d5:0.5 d5:0.5 | [C] f5:0.375 e5:0.125 c5 |
+[C] e5:0.5 d5:0.5 c5:0.5 | [G7] c5:0.375 b4:0.125 b4 | [G7] d5:0.5 c5:0.5 a4:0.5 | [C] a4:0.375 g4:0.125 g4 |

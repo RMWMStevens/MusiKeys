@@ -15,6 +15,7 @@ class ProgressTest {
 
     private val toEarn = Song.all.filter { it.toEarn }
     private val first = Song.all.filterNot { it.toEarn }
+    private val allStars = 3 * Song.all.size
 
     /** Best results worth [stars] stars: 3 for a finished song, 2 from 65%, 1 from 25%. */
     private fun worth(stars: Int): Map<String, Int> {
@@ -27,14 +28,14 @@ class ProgressTest {
 
     @Test
     fun openings_everyThreeStarsOpenOneSong_unusedOnesStay() {
-        // Per number of stars: the openings with 0, 1, 2, 3, 4 and 5 songs opened. At 69 stars (all songs
-        // finished) they stop at the songs left
+        // Per number of stars: the openings with 0, 1, 2, 3, 4 and 5 songs opened. With every song finished
+        // they stop at the songs left
         val expected = mapOf(
             0 to listOf(0, 0, 0, 0, 0, 0),
             2 to listOf(0, 0, 0, 0, 0, 0),
             3 to listOf(1, 0, 0, 0, 0, 0),
             8 to listOf(2, 1, 0, 0, 0, 0),
-            69 to listOf(14, 13, 12, 11, 10, 9),
+            allStars to List(6) { toEarn.size - it },
         )
         for ((stars, openings) in expected) {
             val saves = openings.indices.map { Save(worth(stars), opened(it)) }
@@ -75,8 +76,8 @@ class ProgressTest {
         assertEquals(Count.ToOpen(2), Save(worth(8)).progress.count())
         assertEquals(Count.ToOpen(10), Save(worth(42), opened(4)).progress.count())
         // Never more than there are songs left
-        assertEquals(Count.ToOpen(1), Save(worth(69), opened(13)).progress.count())
-        assertEquals(Count.AllOpen, Save(worth(45), opened(14)).progress.count())
+        assertEquals(Count.ToOpen(1), Save(worth(allStars), opened(toEarn.size - 1)).progress.count())
+        assertEquals(Count.AllOpen, Save(worth(45), opened(toEarn.size)).progress.count())
     }
 
     @Test
@@ -84,7 +85,8 @@ class ProgressTest {
         assertEquals(After.NewOpening(1, towardsNext = 1), Save(worth(4)).progress.after(before = 0))
         assertEquals(After.NewOpening(2, towardsNext = 0), Save(worth(6)).progress.after(before = 1))
         // No song is left after these
-        assertEquals(After.NewOpening(1, towardsNext = null), Save(worth(69), opened(13)).progress.after(before = 0))
+        val oneLeft = Save(worth(allStars), opened(toEarn.size - 1))
+        assertEquals(After.NewOpening(1, towardsNext = null), oneLeft.progress.after(before = 0))
     }
 
     @Test
@@ -92,8 +94,8 @@ class ProgressTest {
         assertEquals(After.MoreStars(1), Save(worth(2)).progress.after(before = 0))
         // An older opening that is not used yet shows on Songs, not here
         assertEquals(After.MoreStars(2), Save(worth(4)).progress.after(before = 1))
-        assertEquals(After.Nothing, Save(worth(42), opened(14)).progress.after(before = 1))
-        assertEquals(After.Nothing, Save(worth(45), opened(14)).progress.after(before = 0))
+        assertEquals(After.Nothing, Save(worth(42), opened(toEarn.size)).progress.after(before = 1))
+        assertEquals(After.Nothing, Save(worth(45), opened(toEarn.size)).progress.after(before = 0))
     }
 
     @Test

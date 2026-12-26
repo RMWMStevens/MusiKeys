@@ -1,0 +1,13 @@
+title: Nu zijt wellekome
+by: Traditional
+print: https://nl.wikipedia.org/wiki/Nu_zijt_wellekome
+speed: 104
+meter: 4/4
+play: block, broken
+pedal: off
+---
+[G] g4 g4 g4 [D] f#4 | [C] e4:2 [D] d4:2 | [G] g4 g4 [D] a4 a4 | [G] b4:3 b4 |
+b4 b4 b4 b4 | d5:2 b4 b4 | [D] a4:2 [G] b4:2 | g4:4 |
+g4 g4 [Am] a4 b4 | [C] c5:1.5 b4:0.5 [D] a4 g4 | [G] g4 f#4 [C] e4 e4 | [D] d4:4 |
+a4 g4 a4 b4 | [C] c5:2 [G] b4 a4 | [C] g4 e4 [D] f#4 g4 | a4:3 r |
+[G] d4:2 [C] e4 [D] f#4 | [G] g4:4 |

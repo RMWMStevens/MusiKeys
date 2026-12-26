@@ -1,0 +1,11 @@
+title: O Christmas Tree
+by: Traditional
+print: https://de.wikipedia.org/wiki/O_Tannenbaum
+speed: 90
+meter: 3/4
+play: waltz, block
+pedal: off
+---
+d4:0.5 | [G] g4:0.75 g4:0.25 g4 [D] a4 | [G] b4:0.75 b4:0.25 b4:1.5 b4:0.5 | [Am] a4:0.5 b4:0.5 [D7] c5 f#4 | a4 [G] g4 r:0.5 d5:0.5 |
+[G7] d5:0.5 b4:0.5 [C] e5:1.5 d5:0.5 | [D7] d5:0.5 c5:0.5 c5:1.5 c5:0.5 | c5:0.5 a4:0.5 d5:1.5 c5:0.5 | c5:0.5 [G] b4:0.5 b4 r:0.5 d4:0.5 |
+[G] g4:0.75 g4:0.25 g4 [D] a4 | [G] b4:0.75 b4:0.25 b4:1.5 b4:0.5 | [Am] a4:0.5 b4:0.5 [D7] c5 f#4 | a4 [G] g4 |

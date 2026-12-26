@@ -1,0 +1,12 @@
+title: Zie de maan schijnt door de bomen
+by: Viotta
+print: https://commons.wikimedia.org/wiki/File:123_St_Nicolaas,_pagina_176_%26_124_Sinterklaas_-_Feest,_pagina_177.jpg
+speed: 116
+meter: 3/4
+play: waltz, broken
+pedal: off
+---
+[C] g4:0.5 c5:0.5 c5 c5 | c5:0.5 d5:0.5 e5 c5 | [G7] d5:0.5 d5:0.5 d5:0.5 d5:0.5 e5:0.5 d5:0.5 | [C] c5 r r |
+g4:0.5 c5:0.5 c5 c5 | c5:0.5 d5:0.5 e5 c5 | [G7] d5:0.5 d5:0.5 d5:0.5 d5:0.5 e5:0.5 d5:0.5 | [C] c5 r r |
+[F] c5:0.5 f5:0.5 f5 f5 | f5:0.5 e5:0.5 [C] c5:2 | [G7] d5:0.5 d5:0.5 d5 g5 | e5:0.5 d5:0.5 [C] c5:2 |
+[F] c5:0.5 c5:0.5 c5:0.5 c5:0.5 [Fm] c5:0.5 c5:0.5 | [C/G] e5:2 e5:0.5 d5:0.5 | [G7] d5 c5 c5:0.5 b4:0.5 | [C] c5:2 r |

@@ -1,0 +1,12 @@
+title: Pavane
+by: Gabriel Fauré
+print: https://www.mutopiaproject.org/ftp/FaureG/O50/GF_pavane50/GF_pavane50-lys.zip
+speed: 82
+meter: 4/4
+play: broken
+pedal: on
+---
+[Am] a4:1.76 b4:0.24 [F] c5:1.76 d5:0.24 | [G] c5:0.5 b4:0.5 c5:0.5 a4:0.5 [Em7] b4:1.76 c5:0.24 | [F] b4:0.5 a4:0.5 b4:0.5 g4:0.5 [Dm7] a4:1.5 g#4:0.5 | [E7] e4:4 |
+[Am7] e5:1.76 f5:0.24 g5:1.76 a5:0.24 | [Dm7] g5:0.5 f5:0.5 g5:0.5 e5:0.5 [Gm7] f5:1.76 g5:0.24 | [C7] f5:0.5 e5:0.5 f5:0.5 d5:0.5 [Fmaj7] e5:1.5 d#5:0.5 | [E] e5:3 r |
+[Am] a4:1.76 b4:0.24 [F] c5:1.76 d5:0.24 | [G] c5:0.5 b4:0.5 c5:0.5 a4:0.5 [Em7] b4:1.76 c5:0.24 | [F] b4:0.5 a4:0.5 b4:0.5 g4:0.5 [Dm7] a4:1.5 g#4:0.5 | [E7] e4:4 |
+[C] c5:1.76 d5:0.24 [C7] e5:1.76 f5:0.24 | [Am7] e5:0.5 d5:0.5 e5:0.5 c5:0.5 [Gm7] d5:1.76 e5:0.24 | [F] c5:0.5 b4:0.5 c5:0.5 a4:0.5 [E7] a4 g#4 | [Am] a4:3 r |

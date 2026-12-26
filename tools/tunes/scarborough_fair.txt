@@ -1,0 +1,12 @@
+title: Scarborough Fair
+by: Traditional
+print: https://en.wikipedia.org/wiki/Scarborough_Fair_(ballad)
+speed: 100
+meter: 3/4
+play: waltz, block
+pedal: on
+---
+[Dm] d4:2 d4 | [Dm] a4:0.5 a4:1.5 a4 | [Am] e4:1.5 f4:0.5 e4 | [Dm] d4:3 |
+[Am] r a4 c5 | [Dm] d5:2 c5 | [Dm] a4 [G] b4 g4 | [Dm] a4:2 d5 |
+[Dm] d5:2 d5 | [Am] c5:2 a4 | [Dm] a4 g4 f4 | [Am] e4:3 |
+[Dm] d4:2 a4 | [Am7] g4:2 f4 | [Am7] e4 d4 c4 | [Dm] d4:3 |

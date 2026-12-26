@@ -1,11 +1,15 @@
 // The game rules, song clock, mixer and song files, run as a normal program
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
+#include <mutex>
 #include <set>
 #include <sstream>
+#include <thread>
 
 #include "core/clock.h"
 #include "core/game.h"
@@ -16,7 +20,7 @@
 
 using namespace musikeys;
 
-static int failures = 0;
+static std::atomic<int> failures = 0;
 #define CHECK(condition)                                                   \
     do {                                                                   \
         if (!(condition)) {                                                \
@@ -87,7 +91,201 @@ static constexpr Expected kSongs[] = {
     {"minute_waltz", 66.4, 149, false},
     {"fantaisie_impromptu", 74.0, 135, false},
     {"revolutionary_etude", 60.0, 113, false},
+    {"easy_winners", 71.5, 211, false},
+    {"elite_syncopations", 70.5, 203, false},
+    {"minuet_in_g_minor", 60.0, 113, false},
+    {"old_french_song", 58.6, 88, false},
+    {"prelude_in_a", 48.0, 48, true},
+    {"sonatina_in_c", 75.5, 222, false},
+    {"abide_with_me", 50.5, 40, true},
+    {"aida_triumphal_march", 50.2, 71, false},
+    {"air_on_the_g_string", 80.0, 93, true},
+    {"all_things_bright_and_beautiful", 57.0, 78, false},
+    {"alle_meine_entchen", 46.2, 108, false},
+    {"aloha_oe", 50.5, 68, true},
+    {"alouette", 55.7, 136, false},
+    {"amazing_grace", 69.5, 70, true},
+    {"angels_we_have_heard_on_high", 80.6, 118, false},
+    {"anitras_dance", 48.5, 130, false},
+    {"aquarium", 53.3, 50, true},
+    {"arirang", 72.0, 120, true},
+    {"au_clair_de_la_lune", 71.1, 88, false},
+    {"auld_lang_syne", 45.7, 56, false},
+    {"aura_lee", 50.5, 88, true},
+    {"ave_maria", 53.1, 68, true},
+    {"away_in_a_manger", 62.6, 88, true},
+    {"badinerie", 48.0, 114, false},
+    {"barbara_allen", 60.0, 124, true},
+    {"barcarolle", 66.4, 112, true},
+    {"beautiful_dreamer", 53.0, 86, true},
+    {"boccherini_minuet", 56.5, 144, false},
+    {"bolero", 78.6, 130, true},
+    {"bridal_chorus", 48.0, 54, true},
+    {"camptown_races", 59.1, 138, false},
+    {"can_can", 64.0, 192, false},
+    {"carol_of_the_bells", 49.0, 109, false},
+    {"clementine", 49.7, 92, false},
+    {"coventry_carol", 61.4, 57, true},
+    {"daar_was_laatst_een_meisje_loos", 49.1, 108, false},
+    {"dance_of_the_knights", 72.0, 104, false},
+    {"dark_eyes", 51.4, 83, false},
+    {"deck_the_halls", 68.6, 136, false},
+    {"ding_dong_merrily_on_high", 58.2, 96, false},
+    {"drunken_sailor", 57.6, 162, false},
+    {"early_one_morning", 57.6, 153, false},
+    {"eine_kleine_nachtmusik", 64.5, 106, false},
+    {"el_choclo", 75.3, 208, false},
+    {"er_is_een_kindeke_geboren_op_aard", 48.0, 84, false},
+    {"fifth_symphony", 54.3, 107, false},
+    {"frere_jacques", 68.6, 128, false},
+    {"funeral_march", 64.0, 60, true},
+    {"funiculi_funicula", 78.2, 123, false},
+    {"go_down_moses", 45.0, 51, true},
+    {"god_rest_ye_merry_gentlemen", 74.8, 132, false},
+    {"good_king_wenceslas", 68.0, 106, false},
+    {"greensleeves", 71.1, 112, true},
+    {"habanera", 53.8, 97, false},
+    {"haenschen_klein", 57.6, 147, false},
+    {"hallelujah_chorus", 74.3, 120, false},
+    {"handel_sarabande", 72.0, 47, true},
+    {"happy_birthday_to_you", 57.6, 84, false},
+    {"hark_the_herald_angels_sing", 85.7, 152, false},
+    {"hava_nagila", 51.2, 128, false},
+    {"here_we_go_round_the_mulberry_bush", 53.3, 124, false},
+    {"hickory_dickory_dock", 64.0, 120, false},
+    {"hot_cross_buns", 48.0, 85, false},
+    {"humoresque_no_7", 64.0, 115, false},
+    {"humpty_dumpty", 68.6, 144, false},
+    {"hungarian_dance_5", 48.9, 85, false},
+    {"i_saw_three_ships", 51.4, 128, false},
+    {"in_dulci_jubilo", 84.5, 112, false},
+    {"jack_and_jill", 66.7, 140, false},
+    {"jesu_joy_of_mans_desiring", 45.0, 143, true},
+    {"jingle_bells", 46.2, 118, false},
+    {"jolly_old_saint_nicholas", 57.6, 144, false},
+    {"joy_to_the_world", 71.2, 147, false},
+    {"jupiter", 49.1, 84, true},
+    {"kalinka", 48.5, 106, false},
+    {"korobeiniki", 64.0, 148, false},
+    {"kuckuck_kuckuck", 77.1, 104, false},
+    {"la_cucaracha", 79.9, 200, false},
+    {"la_donna_e_mobile", 64.8, 177, false},
+    {"la_paloma", 83.8, 152, true},
+    {"lang_zal_hij_leven", 50.4, 81, false},
+    {"largo_al_factotum", 63.0, 158, false},
+    {"lavenders_blue", 65.5, 120, false},
+    {"little_bo_peep", 57.6, 140, false},
+    {"loch_lomond", 46.4, 85, true},
+    {"london_bridge_is_falling_down", 51.4, 72, false},
+    {"londonderry_air", 53.3, 92, true},
+    {"mary_had_a_little_lamb", 64.0, 104, false},
+    {"meditation_thais", 47.1, 45, true},
+    {"merck_toch_hoe_sterck", 60.0, 116, false},
+    {"michael_row_the_boat_ashore", 57.6, 69, false},
+    {"mo_li_hua", 64.0, 134, true},
+    {"morning_has_broken", 86.4, 80, true},
+    {"morning_mood", 64.0, 176, true},
+    {"my_bonnie_lies_over_the_ocean", 76.8, 126, false},
+    {"nearer_my_god_to_thee", 50.9, 44, true},
+    {"new_world_largo", 60.0, 66, true},
+    {"nobody_knows_the_trouble_ive_seen", 48.0, 93, true},
+    {"nu_zijt_wellekome", 83.1, 102, false},
+    {"o_christmas_tree", 47.7, 84, false},
+    {"o_come_all_ye_faithful", 85.7, 124, false},
+    {"o_du_lieber_augustin", 74.5, 178, false},
+    {"o_holy_night", 81.7, 64, true},
+    {"o_little_town_of_bethlehem", 85.3, 114, true},
+    {"oh_susanna", 54.9, 146, false},
+    {"old_macdonald_had_a_farm", 68.6, 118, false},
+    {"oranges_and_lemons", 74.5, 140, false},
+    {"pavane", 46.1, 56, true},
+    {"peter_and_the_wolf", 52.2, 105, false},
+    {"piet_hein", 52.2, 130, false},
+    {"polly_put_the_kettle_on", 57.6, 153, false},
+    {"pomp_and_circumstance", 57.1, 64, false},
+    {"pop_goes_the_weasel", 60.0, 135, false},
+    {"queen_of_the_night", 67.0, 130, false},
+    {"radetzky_march", 72.0, 179, false},
+    {"red_river_valley", 57.6, 114, false},
+    {"ride_of_the_valkyries", 45.0, 78, true},
+    {"rock_of_ages", 72.0, 84, true},
+    {"row_row_row_your_boat", 51.4, 108, false},
+    {"sakura", 82.9, 100, true},
+    {"santa_lucia", 72.0, 148, false},
+    {"scarborough_fair", 57.6, 68, true},
+    {"schubert_serenade", 72.0, 58, true},
+    {"shell_be_coming_round_the_mountain", 66.3, 147, false},
+    {"shenandoah", 48.8, 72, true},
+    {"silent_night", 83.1, 92, true},
+    {"simple_gifts", 76.8, 170, false},
+    {"sing_a_song_of_sixpence", 71.1, 192, false},
+    {"skip_to_my_lou", 55.3, 140, false},
+    {"sobre_las_olas", 76.0, 120, false},
+    {"spring", 73.4, 164, false},
+    {"sugar_plum_fairy", 72.0, 181, false},
+    {"sur_le_pont_d_avignon", 64.3, 198, false},
+    {"surprise_symphony", 64.0, 108, false},
+    {"swan_lake", 45.0, 70, false},
+    {"swanee_river", 63.3, 82, true},
+    {"swing_low_sweet_chariot", 64.0, 128, true},
+    {"symphony_40", 46.1, 98, false},
+    {"tarantella_napoletana", 72.0, 198, false},
+    {"the_blue_bells_of_scotland", 62.6, 148, false},
+    {"the_blue_danube", 68.3, 146, false},
+    {"the_farmer_in_the_dell", 55.4, 96, false},
+    {"the_first_noel", 84.7, 146, false},
+    {"the_holly_and_the_ivy", 80.0, 177, false},
+    {"the_irish_washerwoman", 50.5, 188, false},
+    {"the_muffin_man", 68.6, 124, false},
+    {"the_swan", 50.9, 59, true},
+    {"the_trout", 63.2, 124, false},
+    {"the_twelve_days_of_christmas", 63.8, 151, false},
+    {"three_blind_mice", 48.0, 94, false},
+    {"toreador_song", 46.2, 76, false},
+    {"trepak", 51.4, 192, false},
+    {"trumpet_tune", 80.0, 118, false},
+    {"trumpet_voluntary", 85.3, 122, false},
+    {"twinkle_twinkle", 83.1, 126, false},
+    {"up_on_the_housetop", 68.6, 132, false},
+    {"va_pensiero", 63.0, 76, true},
+    {"volga_boatmen", 54.0, 76, false},
+    {"waltz_of_the_flowers", 57.6, 108, false},
+    {"waltzing_matilda", 66.2, 164, false},
+    {"water_music_hornpipe", 49.7, 106, false},
+    {"we_three_kings", 80.0, 124, false},
+    {"wedding_march", 46.7, 64, false},
+    {"what_a_friend_we_have_in_jesus", 46.1, 60, true},
+    {"when_johnny_comes_marching_home", 49.7, 112, false},
+    {"when_the_saints_go_marching_in", 53.3, 94, false},
+    {"while_shepherds_watched_their_flocks", 80.0, 130, false},
+    {"wilhelmus", 49.2, 62, false},
+    {"william_tell", 48.0, 180, false},
+    {"yankee_doodle", 51.4, 165, false},
+    {"zie_de_maan_schijnt_door_de_bomen", 49.7, 116, false},
 };
+
+// Runs `check` for every song of the table on all processors: the checks below render or replay each one
+static void forEverySong(const std::function<void(const Expected&)>& check) {
+    std::atomic<size_t> next{0};
+    std::vector<std::thread> workers;
+    for (unsigned i = 0; i < std::max(1u, std::thread::hardware_concurrency()); ++i) {
+        workers.emplace_back([&] {
+            for (size_t song; (song = next++) < std::size(kSongs);) check(kSongs[song]);
+        });
+    }
+    for (std::thread& worker : workers) worker.join();
+}
+
+// The table names every song file, and no other
+static void songTable_everySongFile_isListed() {
+    std::set<std::string> files, listed;
+    for (const auto& file : std::filesystem::directory_iterator(std::filesystem::path(ASSETS) / "songs")) {
+        files.insert(file.path().stem().string());
+    }
+    for (const Expected& expected : kSongs) listed.insert(expected.name);
+    CHECK(files == listed);
+    CHECK(listed.size() == std::size(kSongs));
+}
 
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
 static Song small() {
@@ -420,9 +618,9 @@ static void render_everySong_atEverySpeed_staysClean() {
     CHECK(piano.samples.size() == 26);
     if (piano.samples.empty()) return;
     constexpr int rate = 48000, block = 96;
-    for (const Expected& expected : kSongs) {
+    forEverySong([&](const Expected& expected) {
         const Song song = loadSong(expected.name);
-        if (song.tiles.empty()) continue;
+        if (song.tiles.empty()) return;  // the test above fails on it
         double last = song.tiles.back().start;
         for (const Note& note : song.left) last = std::max(last, note.start);
         for (const double speed : {0.6, 1.0, 1.5}) {
@@ -448,7 +646,7 @@ static void render_everySong_atEverySpeed_staysClean() {
             CHECK_SONG(share <= 0.5, expected.name);
             CHECK_SONG(mixer.cutOff() == 0, expected.name);
         }
-    }
+    });
 }
 
 // Every song renders at about the same loudness at 100% speed, measured on the rendered audio: the whole
@@ -461,9 +659,10 @@ static void render_everySong_equalLoudness_staysWithin2Db() {
         return count ? sum / static_cast<double>(count) : 0.0;
     };
     std::vector<double> wholes, peaks;
-    for (const Expected& expected : kSongs) {
+    std::mutex both;
+    forEverySong([&](const Expected& expected) {
         const Song song = loadSong(expected.name);
-        if (song.tiles.empty()) continue;
+        if (song.tiles.empty()) return;
         const double end = loudness().soundingEnd(song);
         Mixer mixer;
         mixer.prepare(&realPiano(), rate);
@@ -485,9 +684,10 @@ static void render_everySong_equalLoudness_staysWithin2Db() {
         const double peakDb = 10.0 * std::log10(peak + 1e-12);
         std::printf("%-24s gain %.3f  whole %6.2f dB  loudest 3 s %6.2f dB\n", expected.name, song.gain, whole,
                     peakDb);
+        const std::lock_guard lock(both);
         wholes.push_back(whole);
         peaks.push_back(peakDb);
-    }
+    });
     const auto spread = [](const std::vector<double>& values) {
         const auto [low, high] = std::minmax_element(values.begin(), values.end());
         return *high - *low;
@@ -790,9 +990,9 @@ static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
     const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
     // The red line on a screen 844 dp high at each height from Lowest to High, as `LineHeight` in Settings.kt
     constexpr int kLines[] = {667, 625, 580, 540, 490};
-    for (const Expected& expected : kSongs) {
+    forEverySong([&](const Expected& expected) {
         const Song song = loadSong(expected.name);
-        if (song.tiles.empty()) continue;
+        if (song.tiles.empty()) return;
         int worst = 0;
         for (const int line : kLines) {
             for (int percent = 60; percent <= 150; percent += 10) {
@@ -804,7 +1004,7 @@ static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
             }
         }
         std::printf("%-24s most flashing height %d dp (limit %.0f)\n", expected.name, worst, limit);
-    }
+    });
 }
 
 // A right and a wrong finger at once: the tap and the stop wait for the same block, and the note must fade
@@ -930,6 +1130,7 @@ int main() {
     render_tapOnAChord_playsEveryNote();
     render_songAlone_playsTilesAtTheirFrameAndEnds();
     render_mistake_playsNoneOfTheTile();
+    songTable_everySongFile_isListed();
     parseSong_everySong_asksNoImpossibleTap();
     render_everySong_atEverySpeed_staysClean();
     render_everySong_equalLoudness_staysWithin2Db();
@@ -940,6 +1141,6 @@ int main() {
     clock_withAnOffset_movesTilesAndTapsButNotTheSound();
     render_automatic_playsEveryNoteWithoutATap();
     flashes_everySong_atEverySpeed_staysUnderTheLimit();
-    std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures);
+    std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures.load());
     return failures ? 1 : 0;
 }

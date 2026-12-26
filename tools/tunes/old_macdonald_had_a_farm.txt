@@ -1,0 +1,12 @@
+title: Old MacDonald Had a Farm
+by: Traditional
+print: https://fr.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm
+speed: 112
+meter: 4/4
+play: oompah, broken+12
+pedal: off
+---
+[G] g4 g4 g4 d4 | [C] e4 e4 [G] d4:2 | b4 b4 [D7] a4 a4 | [G] g4:3 d4 |
+[G] g4 g4 g4 d4 | [C] e4 e4 [G] d4:2 | b4 b4 [D7] a4 a4 | [G] g4:3 d4:0.5 d4:0.5 |
+[G] g4 g4 g4 d4:0.5 d4:0.5 | g4 g4 g4:2 | g4:0.5 g4:0.5 g4 g4:0.5 g4:0.5 g4 | g4:0.5 g4:0.5 g4:0.5 g4:0.5 g4 g4 |
+[G] g4 g4 g4 d4 | [C] e4 e4 [G] d4:2 | b4 b4 [D7] a4 a4 | [G] g4:4 |

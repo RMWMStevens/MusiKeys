@@ -1,0 +1,12 @@
+title: Jolly Old Saint Nicholas
+by: Traditional
+print: https://archive.org/details/goldenbookoffavo0021john
+speed: 100
+meter: 2/4
+play: oompah, broken+12, oompah
+pedal: off
+---
+[G] b4:0.5 b4:0.5 b4:0.5 b4:0.5 | [D] a4:0.5 a4:0.5 a4 | [Em] g4:0.5 g4:0.5 g4:0.5 g4:0.5 | [Bm] b4:2 |
+[C] e4:0.5 e4:0.5 e4:0.5 e4:0.5 | [G] d4:0.5 d4:0.5 g4 | [D] f#4:0.5 g4:0.5 a4:0.5 b4:0.5 | a4:2 |
+[G] b4:0.5 b4:0.5 b4:0.5 b4:0.5 | [D] a4:0.5 a4:0.5 a4 | [Em] g4:0.5 g4:0.5 g4:0.5 g4:0.5 | [Bm] b4:2 |
+[C] e4:0.5 e4:0.5 e4:0.5 e4:0.5 | [G] d4:0.5 d4:0.5 g4 | [D7] a4:0.5 g4:0.5 a4:0.5 b4:0.5 | [G] g4:2 |

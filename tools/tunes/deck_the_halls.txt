@@ -1,0 +1,12 @@
+title: Deck the Halls
+by: Traditional
+print: https://archive.org/details/goldenbookoffavo0021john
+speed: 112
+meter: 4/4
+play: oompah, broken
+pedal: off
+---
+[F] c5:1.5 a#4:0.5 a4 [C] g4 | [Dm] f4 [C] g4 [F] a4 f4 | [C7] g4:0.5 a4:0.5 a#4:0.5 g4:0.5 [F] a4:1.5 [C] g4:0.5 | [F] f4 [C7] e4 [F] f4:2 |
+[F] c5:1.5 a#4:0.5 a4 [C] g4 | [Dm] f4 [C] g4 [F] a4 f4 | [C7] g4:0.5 a4:0.5 a#4:0.5 g4:0.5 [F] a4:1.5 [C] g4:0.5 | [F] f4 [C7] e4 [F] f4:2 |
+[C] g4:1.5 a4:0.5 a#4 g4 | [F] a4:1.5 a#4:0.5 c5 [C] g4 | [F] a4:0.5 [G7] b4:0.5 [C] c5 [Dm] d5:0.5 e5:0.5 f5 | [C] e5 [G7] d5 [C] c5:2 |
+[F] c5:1.5 a#4:0.5 a4 [C] g4 | [Dm] f4 [C] g4 [F] a4 f4 | [C7] g4:0.5 a4:0.5 a#4:0.5 g4:0.5 [F] a4:1.5 [C] g4:0.5 | [F] f4 [C7] e4 [F] f4:2 |

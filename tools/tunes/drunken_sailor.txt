@@ -1,0 +1,12 @@
+title: Drunken Sailor
+by: Traditional
+print: https://de.wikipedia.org/wiki/Drunken_Sailor
+speed: 100
+meter: 2/4
+play: oompah, broken, oompah
+pedal: off
+---
+[Dm] a4:0.5 a4:0.25 a4:0.25 a4:0.5 a4:0.25 a4:0.25 | a4:0.5 d4:0.5 f4:0.5 a4:0.5 | [C] g4:0.5 g4:0.25 g4:0.25 g4:0.5 g4:0.25 g4:0.25 | g4:0.5 c4:0.5 e4:0.5 g4:0.5 |
+[Dm] a4:0.5 a4:0.25 a4:0.25 a4:0.5 a4:0.25 a4:0.25 | a4:0.5 b4:0.5 c5:0.5 d5:0.5 | [C] c5:0.5 a4:0.5 g4:0.5 e4:0.5 | [Dm] d4 d4 |
+[Dm] a4 a4:0.76 a4:0.24 | a4:0.5 d4:0.5 f4:0.5 a4:0.5 | [C] g4 g4:0.76 g4:0.24 | g4:0.5 c4:0.5 e4:0.5 g4:0.5 |
+[Dm] a4 a4:0.76 a4:0.24 | a4:0.5 b4:0.5 c5:0.5 d5:0.5 | [C] c5:0.5 a4:0.5 g4:0.5 e4:0.5 | [Dm] d4 d4 |

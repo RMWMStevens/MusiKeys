@@ -16,6 +16,19 @@ class ThirdPartyTest {
         assertTrue("Not named in THIRD-PARTY.md: $missing", missing.isEmpty())
     }
 
+    // Each tune and piece file names the printed score it was checked against
+    @Test
+    fun tunesAndPieces_everyPrint_isLinkedInItsSongsRow() {
+        val prints = listOf("tunes" to Regex("(?m)^print: (\\S+)"), "pieces" to Regex("\"print\": \"([^\"]+)\""))
+        for ((folder, print) in prints) {
+            for (file in File("../tools/$folder").listFiles()!!) {
+                val url = print.find(file.readText())!!.groupValues[1].replace("(", "%28").replace(")", "%29")
+                val row = list.lines().single { "`songs/${file.nameWithoutExtension}.txt`" in it }
+                assertTrue("The row of ${file.nameWithoutExtension} does not link $url", "($url)" in row)
+            }
+        }
+    }
+
     @Test
     fun canonInD_isNotPublicDomain_namesItsMakerLicenceAndChange() {
         val line = list.lines().single { "`songs/canon_in_d.txt`" in it }

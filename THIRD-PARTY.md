@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, which also puts right the notes that differ from a printed score. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`tools/midi_to_song.py` makes each file. Most of the classical pieces come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The other songs are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
@@ -31,6 +31,172 @@ Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, 
 | `songs/minute_waltz.txt` | Minute Waltz (Op. 64 No. 1) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 483](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=483) |
 | `songs/fantaisie_impromptu.txt` | Fantaisie-Impromptu (Op. 66) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 1693](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1693) |
 | `songs/revolutionary_etude.txt` | Revolutionary Étude (Op. 10 No. 12) | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 743](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=743) |
+| `songs/abide_with_me.txt` | Abide with Me | William Henry Monk | Public domain | [print](https://openhymnal.org/Abc/Abide_With_Me-Eventide.abc) |
+| `songs/aida_triumphal_march.txt` | Triumphal March from Aida | Giuseppe Verdi | Public domain | [print](https://archive.org/details/adaoperainfourac1897verd) |
+| `songs/air_on_the_g_string.txt` | Air on the G String | Johann Sebastian Bach | Public domain | [print](https://www.mutopiaproject.org/ftp/BachJS/BWV1068/bach-air/bach-air-lys.zip) |
+| `songs/all_things_bright_and_beautiful.txt` | All Things Bright and Beautiful | William Henry Monk | Public domain | [print](https://archive.org/details/hymnsancientmode0000unse_s5f3/page/n500) |
+| `songs/alle_meine_entchen.txt` | Alle meine Entchen | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/Alle_meine_Entchen) |
+| `songs/aloha_oe.txt` | Aloha 'Oe | Queen Liliuokalani | Public domain | [print](https://archive.org/details/alohaoefarewellt01lili/page/n2) |
+| `songs/alouette.txt` | Alouette | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Alouette_%28song%29) |
+| `songs/amazing_grace.txt` | Amazing Grace | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Amazing_Grace) |
+| `songs/angels_we_have_heard_on_high.txt` `songs/god_rest_ye_merry_gentlemen.txt` `songs/the_first_noel.txt` | Angels We Have Heard on High; God Rest Ye Merry, Gentlemen; The First Noel | Traditional | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/anitras_dance.txt` | Anitra's Dance | Edvard Grieg | Public domain | [print](https://www.mutopiaproject.org/ftp/GriegE/O46/03-anitrasdance/03-anitrasdance-lys.zip) |
+| `songs/aquarium.txt` | Aquarium | Camille Saint-Saëns | Public domain | [print](https://commons.wikimedia.org/wiki/File:Orchesterwerke_Romantik_Themen.pdf) |
+| `songs/arirang.txt` | Arirang | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Arirang) |
+| `songs/au_clair_de_la_lune.txt` | Au clair de la lune | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Au_clair_de_la_lune) |
+| `songs/auld_lang_syne.txt` | Auld Lang Syne | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Auld_Lang_Syne) |
+| `songs/aura_lee.txt` | Aura Lee | George R. Poulton | Public domain | [print](https://en.wikipedia.org/wiki/Aura_Lea) |
+| `songs/ave_maria.txt` | Ave Maria | Franz Schubert | Public domain | [print](https://www.mutopiaproject.org/ftp/SchubertF/D839/SchubertF-D839_AveMaria/SchubertF-D839_AveMaria.ly) |
+| `songs/away_in_a_manger.txt` | Away in a Manger | James R. Murray | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/badinerie.txt` | Badinerie | Johann Sebastian Bach | Public domain | [print](https://commons.wikimedia.org/wiki/File:Charles_Gallois_6_transcriptions_pour_piano._2e_Sicilienne_et_Badinerie_de_Bach._%28BWV_1031,_1067%29_-_bpt6k317398t_%2808_of_12%29.jpg) |
+| `songs/barbara_allen.txt` | Barbara Allen | Traditional | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n262) |
+| `songs/barcarolle.txt` | Barcarolle | Jacques Offenbach | Public domain | [print](https://archive.org/details/barcarollefromta00offe) |
+| `songs/beautiful_dreamer.txt` | Beautiful Dreamer | Stephen Foster | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n129) |
+| `songs/boccherini_minuet.txt` | Minuet | Luigi Boccherini | Public domain | [print](https://en.wikipedia.org/wiki/String_Quintet_in_E_major,_Op._11,_No._5_%28Boccherini%29) |
+| `songs/bolero.txt` | Boléro | Maurice Ravel | Public domain | [print](https://archive.org/details/imslp-104723-pmlp-03667-ravel-bolero-cropped) |
+| `songs/bridal_chorus.txt` | Bridal Chorus | Richard Wagner | Public domain | [print](https://archive.org/details/bridal-chorus-from-lohengrin) |
+| `songs/camptown_races.txt` | Camptown Races | Stephen Foster | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n369) |
+| `songs/can_can.txt` | Can-can | Jacques Offenbach | Public domain | [print](https://archive.org/details/imslp-to-offenbachs-opera-orphe-aux-enfers-binder-carl) |
+| `songs/carol_of_the_bells.txt` | Carol of the Bells | Mykola Leontovych | Public domain | [print](https://en.wikipedia.org/wiki/Shchedryk_%28song%29) |
+| `songs/clementine.txt` | Clementine | Traditional | Public domain | [print](https://archive.org/details/scottishstudents00scot_0/page/n283) |
+| `songs/coventry_carol.txt` | Coventry Carol | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Coventry_Carol) |
+| `songs/daar_was_laatst_een_meisje_loos.txt` | Daar was laatst een meisje loos | Traditional | Public domain | [print](https://archive.org/details/hetoudenederlan01duysgoog/page/n149) |
+| `songs/dance_of_the_knights.txt` | Dance of the Knights | Sergei Prokofiev | Public domain | [print](https://archive.org/details/31761034940494) |
+| `songs/dark_eyes.txt` | Dark Eyes | Florian Hermann | Public domain | [print](https://commons.wikimedia.org/wiki/File:Florian_Hermann_-_Hommage-Valse.pdf) |
+| `songs/deck_the_halls.txt` `songs/jolly_old_saint_nicholas.txt` | Deck the Halls; Jolly Old Saint Nicholas | Traditional | Public domain | [print](https://archive.org/details/goldenbookoffavo0021john) |
+| `songs/ding_dong_merrily_on_high.txt` | Ding Dong Merrily on High | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Ding_Dong_Merrily_on_High) |
+| `songs/drunken_sailor.txt` | Drunken Sailor | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/Drunken_Sailor) |
+| `songs/early_one_morning.txt` | Early One Morning | Traditional | Public domain | [print](https://archive.org/details/nationalsongbook00stan_0/page/n34) |
+| `songs/easy_winners.txt` | The Easy Winners | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 352](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=352), [print](https://archive.org/details/joplin-the-missouri-rags-1979) |
+| `songs/eine_kleine_nachtmusik.txt` | Eine kleine Nachtmusik | Wolfgang Amadeus Mozart | Public domain | [print](https://www.mutopiaproject.org/ftp/MozartWA/KV525/eine-kleine-nachtmusik-mvt1/eine-kleine-nachtmusik-mvt1-lys.zip) |
+| `songs/el_choclo.txt` | El Choclo | Ángel Villoldo | Public domain | [print](https://archive.org/details/jbc.bj.uj.edu.pl.NDIGMUZ035222) |
+| `songs/elite_syncopations.txt` | Elite Syncopations | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 1540](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1540), [print](https://archive.org/details/joplin-the-missouri-rags-1979) |
+| `songs/er_is_een_kindeke_geboren_op_aard.txt` | Er is een kindeke geboren op aard | Traditional | Public domain | [print](https://archive.org/details/hetoudenederlan00duysgoog/page/n178) |
+| `songs/fifth_symphony.txt` | Fifth Symphony, opening | Ludwig van Beethoven | Public domain | [print](https://www.mutopiaproject.org/ftp/BeethovenLv/O67/beethoven_fifth_op67/beethoven_fifth_op67-lys.zip) |
+| `songs/frere_jacques.txt` | Frère Jacques | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques) |
+| `songs/funeral_march.txt` | Funeral March | Frédéric Chopin | Public domain | [print](https://archive.org/details/b10004877) |
+| `songs/funiculi_funicula.txt` | Funiculì, funiculà | Luigi Denza | Public domain | [print](https://it.wikipedia.org/wiki/Funicul%C3%AC_funicul%C3%A0) |
+| `songs/go_down_moses.txt` | Go Down, Moses | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/Go_down_Moses) |
+| `songs/good_king_wenceslas.txt` | Good King Wenceslas | Traditional | Public domain | [print](https://www.mutopiaproject.org/ftp/Anonymous/GoodKingWenceslas/GoodKingWenceslas.ly) |
+| `songs/greensleeves.txt` | Greensleeves | Traditional | Public domain | [print](https://openhymnal.org/Abc/What_Child_Is_This-Greensleeves.abc) |
+| `songs/habanera.txt` | Habanera | Georges Bizet | Public domain | [print](https://archive.org/details/carmenoperainfou00bize) |
+| `songs/haenschen_klein.txt` | Hänschen klein | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/H%C3%A4nschen_klein) |
+| `songs/hallelujah_chorus.txt` | Hallelujah Chorus | George Frideric Handel | Public domain | [print](https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-lys.zip) |
+| `songs/handel_sarabande.txt` | Sarabande | George Frideric Handel | Public domain | [print](https://archive.org/details/imslp-con-variazioni-thme-de-hndel-halvorsen-johan) |
+| `songs/happy_birthday_to_you.txt` | Happy Birthday to You | Mildred and Patty Hill | Public domain | [print](https://en.wikipedia.org/wiki/Happy_Birthday_to_You) |
+| `songs/hark_the_herald_angels_sing.txt` | Hark! The Herald Angels Sing | Felix Mendelssohn | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/hava_nagila.txt` | Hava Nagila | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Hava_Nagila) |
+| `songs/here_we_go_round_the_mulberry_bush.txt` | Here We Go Round the Mulberry Bush | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Here_We_Go_Round_the_Mulberry_Bush) |
+| `songs/hickory_dickory_dock.txt` | Hickory Dickory Dock | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Hickory_Dickory_Dock) |
+| `songs/hot_cross_buns.txt` | Hot Cross Buns | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Hot_Cross_Buns_%28song%29) |
+| `songs/humoresque_no_7.txt` | Humoresque No. 7 | Antonín Dvořák | Public domain | [print](https://archive.org/details/imslp-humoresques-op101-dvok-antonn) |
+| `songs/humpty_dumpty.txt` | Humpty Dumpty | J. W. Elliott | Public domain | [print](https://en.wikipedia.org/wiki/Humpty_Dumpty) |
+| `songs/hungarian_dance_5.txt` | Hungarian Dance No. 5 | Johannes Brahms | Public domain | [print](https://archive.org/details/hungariandances01brah) |
+| `songs/i_saw_three_ships.txt` | I Saw Three Ships | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/I_Saw_Three_Ships) |
+| `songs/in_dulci_jubilo.txt` | In dulci jubilo | Traditional | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
+| `songs/jack_and_jill.txt` | Jack and Jill | J. W. Elliott | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/jackandjill.xml) |
+| `songs/jesu_joy_of_mans_desiring.txt` | Jesu, Joy of Man's Desiring | Johann Sebastian Bach | Public domain | [print](https://archive.org/details/jesujoyofmansdes00bach) |
+| `songs/jingle_bells.txt` | Jingle Bells | James Lord Pierpont | Public domain | [print](https://archive.org/details/goldenbookoffavo0021john) |
+| `songs/joy_to_the_world.txt` | Joy to the World | Lowell Mason | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/jupiter.txt` | Jupiter | Gustav Holst | Public domain | [print](https://www.mutopiaproject.org/ftp/HolstGT/Thaxted/Thaxted.ly) |
+| `songs/kalinka.txt` | Kalinka | Ivan Larionov | Public domain | [print](http://web.archive.org/web/20070929035733/http://www.sheetmusic.ru/others/other-910-p.pdf) |
+| `songs/korobeiniki.txt` | Korobeiniki | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Korobe%C3%AFniki) |
+| `songs/kuckuck_kuckuck.txt` | Kuckuck, Kuckuck | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/Kuckuck%2C_Kuckuck%2C_ruft%E2%80%99s_aus_dem_Wald) |
+| `songs/la_cucaracha.txt` | La Cucaracha | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/La_Cucaracha) |
+| `songs/la_donna_e_mobile.txt` | La donna è mobile | Giuseppe Verdi | Public domain | [print](https://archive.org/details/loc-american-sheet-mus-2023809914-la-donna-e-mobile-from-rigoletto) |
+| `songs/la_paloma.txt` | La Paloma | Sebastián Iradier | Public domain | [print](https://archive.org/details/lapalomadovecanc00yrad) |
+| `songs/lang_zal_hij_leven.txt` | Lang zal hij leven | Traditional | Public domain | [print](https://nl.wikipedia.org/wiki/Lang_zal_hij_leven) |
+| `songs/largo_al_factotum.txt` | Largo al factotum | Gioachino Rossini | Public domain | [print](https://archive.org/details/ilbarbieredisivi1890ross) |
+| `songs/lavenders_blue.txt` | Lavender's Blue | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/lavender.xml) |
+| `songs/little_bo_peep.txt` | Little Bo-Peep | J. W. Elliott | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/bopeep.xml) |
+| `songs/loch_lomond.txt` | Loch Lomond | Traditional | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n425) |
+| `songs/london_bridge_is_falling_down.txt` | London Bridge Is Falling Down | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/London_Bridge_Is_Falling_Down) |
+| `songs/londonderry_air.txt` | Londonderry Air (Danny Boy) | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Londonderry_Air) |
+| `songs/mary_had_a_little_lamb.txt` | Mary Had a Little Lamb | Traditional | Public domain | [print](https://it.wikipedia.org/wiki/Mary_had_a_little_lamb) |
+| `songs/meditation_thais.txt` | Meditation from Thaïs | Jules Massenet | Public domain | [print](https://archive.org/details/thaismditationre00mass_0) |
+| `songs/merck_toch_hoe_sterck.txt` | Merck toch hoe sterck | Traditional | Public domain | [print](https://archive.org/details/hetoudenederlan01duysgoog/page/n910) |
+| `songs/michael_row_the_boat_ashore.txt` | Michael, Row the Boat Ashore | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Michael,_Row_the_Boat_Ashore) |
+| `songs/minuet_in_g_minor.txt` | Minuet in G minor | Christian Petzold; typeset for the Mutopia Project | Public domain | [Mutopia piece 76](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=76), [print](https://archive.org/details/31761108662891) |
+| `songs/mo_li_hua.txt` | Jasmine Flower (Mo Li Hua) | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Mo_Li_Hua) |
+| `songs/morning_has_broken.txt` | Morning Has Broken | Traditional | Public domain | [print](https://archive.org/details/songshymnsofgael00macb/page/n79) |
+| `songs/morning_mood.txt` | Morning Mood | Edvard Grieg | Public domain | [print](https://archive.org/details/PeerGyntSuiteNo.1Op.46morningMood) |
+| `songs/my_bonnie_lies_over_the_ocean.txt` | My Bonnie Lies over the Ocean | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/My_Bonnie_Lies_over_the_Ocean) |
+| `songs/nearer_my_god_to_thee.txt` | Nearer, My God, to Thee | Lowell Mason | Public domain | [print](https://openhymnal.org/Abc/Nearer_My_God_To_Thee-Bethany.abc) |
+| `songs/new_world_largo.txt` | New World Symphony, Largo | Antonín Dvořák | Public domain | [print](https://fr.wikipedia.org/wiki/Symphonie_no_9_de_Dvo%C5%99%C3%A1k) |
+| `songs/nobody_knows_the_trouble_ive_seen.txt` | Nobody Knows the Trouble I've Seen | Traditional | Public domain | [print](https://archive.org/details/cu31924022282713/page/n148) |
+| `songs/nu_zijt_wellekome.txt` | Nu zijt wellekome | Traditional | Public domain | [print](https://nl.wikipedia.org/wiki/Nu_zijt_wellekome) |
+| `songs/o_christmas_tree.txt` | O Christmas Tree | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/O_Tannenbaum) |
+| `songs/o_come_all_ye_faithful.txt` | O Come, All Ye Faithful | John Francis Wade | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/o_du_lieber_augustin.txt` | O du lieber Augustin | Traditional | Public domain | [print](https://www.gutenberg.org/files/25432/25432-h/music/buyabroom.xml) |
+| `songs/o_holy_night.txt` | O Holy Night | Adolphe Adam | Public domain | [print](https://archive.org/details/cantiquedenelchr00adam) |
+| `songs/o_little_town_of_bethlehem.txt` | O Little Town of Bethlehem | Lewis Redner | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/oh_susanna.txt` | Oh! Susanna | Stephen Foster | Public domain | [print](https://fr.wikipedia.org/wiki/Oh!_Susanna_%28chanson%29) |
+| `songs/old_french_song.txt` | Old French Song | Pyotr Ilyich Tchaikovsky; typeset for the Mutopia Project | Public domain | [Mutopia piece 2080](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2080), [print](https://archive.org/details/albumforyoungtwe00tcha) |
+| `songs/old_macdonald_had_a_farm.txt` | Old MacDonald Had a Farm | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Old_MacDonald_Had_a_Farm) |
+| `songs/oranges_and_lemons.txt` | Oranges and Lemons | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/oranges.xml) |
+| `songs/pavane.txt` | Pavane | Gabriel Fauré | Public domain | [print](https://www.mutopiaproject.org/ftp/FaureG/O50/GF_pavane50/GF_pavane50-lys.zip) |
+| `songs/peter_and_the_wolf.txt` | Peter and the Wolf | Sergei Prokofiev | Public domain | [print](https://en.wikipedia.org/wiki/Peter_and_the_Wolf) |
+| `songs/piet_hein.txt` | De Zilvervloot (Piet Hein) | J. J. Viotta | Public domain | [print](https://commons.wikimedia.org/wiki/File:16_De_Zilvervloot,_pagina_20_%26_21.jpg) |
+| `songs/polly_put_the_kettle_on.txt` | Polly Put the Kettle On | Traditional | Public domain | [print](https://www.gutenberg.org/files/25432/25432-h/music/polly.xml) |
+| `songs/pomp_and_circumstance.txt` | Pomp and Circumstance | Edward Elgar | Public domain | [print](https://archive.org/details/SM002155) |
+| `songs/pop_goes_the_weasel.txt` | Pop Goes the Weasel | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Pop_Goes_the_Weasel) |
+| `songs/prelude_in_a.txt` | Prelude in A | Frédéric Chopin; typeset for the Mutopia Project | Public domain | [Mutopia piece 470](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=470), [print](https://archive.org/details/31761086240850) |
+| `songs/queen_of_the_night.txt` | Queen of the Night | Wolfgang Amadeus Mozart | Public domain | [print](https://www.mutopiaproject.org/ftp/MozartWA/KV620/magicflute-14-aria/magicflute-14-aria-lys.zip) |
+| `songs/radetzky_march.txt` | Radetzky March | Johann Strauss I | Public domain | [print](https://archive.org/details/gml-us1850s-45-strau-radet) |
+| `songs/red_river_valley.txt` | Red River Valley | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Red_River_Valley_%28song%29) |
+| `songs/ride_of_the_valkyries.txt` | Ride of the Valkyries | Richard Wagner | Public domain | [print](https://archive.org/details/b10336151) |
+| `songs/rock_of_ages.txt` | Rock of Ages | Thomas Hastings | Public domain | [print](https://openhymnal.org/Abc/Rock_of_Ages-Toplady.abc) |
+| `songs/row_row_row_your_boat.txt` | Row, Row, Row Your Boat | Eliphalet Oram Lyte | Public domain | [print](https://en.wikipedia.org/wiki/Row%2C_Row%2C_Row_Your_Boat) |
+| `songs/sakura.txt` | Sakura | Traditional | Public domain | [print](https://commons.wikimedia.org/wiki/File:Sakura.song.png) |
+| `songs/santa_lucia.txt` | Santa Lucia | Teodoro Cottrau | Public domain | [print](https://archive.org/details/santaluciachanso00cott) |
+| `songs/scarborough_fair.txt` | Scarborough Fair | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Scarborough_Fair_%28ballad%29) |
+| `songs/schubert_serenade.txt` | Serenade | Franz Schubert | Public domain | [print](https://archive.org/details/serenade-schubert-park-hunter) |
+| `songs/shell_be_coming_round_the_mountain.txt` | She'll Be Coming Round the Mountain | Traditional | Public domain | [print](https://archive.org/details/americansongbag029895mbp/page/n399) |
+| `songs/shenandoah.txt` | Shenandoah | Traditional | Public domain | [print](https://www.gutenberg.org/cache/epub/20774/pg20774-images.html) |
+| `songs/silent_night.txt` | Silent Night | Franz Xaver Gruber | Public domain | [print](https://en.wikipedia.org/wiki/Silent_Night) |
+| `songs/simple_gifts.txt` | Simple Gifts | Joseph Brackett | Public domain | [print](https://openhymnal.org/Abc/His_Gifts-Simple_Gifts.abc) |
+| `songs/sing_a_song_of_sixpence.txt` | Sing a Song of Sixpence | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/sixpence.xml) |
+| `songs/skip_to_my_lou.txt` | Skip to My Lou | Traditional | Public domain | [print](https://archive.org/details/playpartyinindia00wolfiala/page/n95) |
+| `songs/sobre_las_olas.txt` | Over the Waves | Juventino Rosas | Public domain | [print](https://archive.org/details/over-the-waves-waltz-juventino-rosas-arr-havelock-mason) |
+| `songs/sonatina_in_c.txt` | Sonatina Op. 36 No. 1 | Muzio Clementi; typeset for the Mutopia Project | Public domain | [Mutopia piece 804](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=804), [print](https://archive.org/details/sonatinaalbumfor51kohl) |
+| `songs/spring.txt` | Spring, The Four Seasons | Antonio Vivaldi | Public domain | [print](https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-lys.zip) |
+| `songs/sugar_plum_fairy.txt` `songs/trepak.txt` `songs/waltz_of_the_flowers.txt` | Dance of the Sugar Plum Fairy; Trepak; Waltz of the Flowers | Pyotr Ilyich Tchaikovsky | Public domain | [print](https://archive.org/details/nutcrackersuiteo00tcha) |
+| `songs/sur_le_pont_d_avignon.txt` | Sur le pont d'Avignon | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Sur_le_pont_d%27Avignon) |
+| `songs/surprise_symphony.txt` | Surprise Symphony | Joseph Haydn | Public domain | [print](https://en.wikipedia.org/wiki/Symphony_No._94_%28Haydn%29) |
+| `songs/swan_lake.txt` | Swan Lake | Pyotr Ilyich Tchaikovsky | Public domain | [print](https://ja.wikipedia.org/wiki/%E7%99%BD%E9%B3%A5%E3%81%AE%E6%B9%96) |
+| `songs/swanee_river.txt` | Swanee River (Old Folks at Home) | Stephen Foster | Public domain | [print](https://www.mutopiaproject.org/ftp/FosterSC/oldfolks/oldfolks.ly) |
+| `songs/swing_low_sweet_chariot.txt` | Swing Low, Sweet Chariot | Traditional | Public domain | [print](https://archive.org/details/cu31924022282713/page/n149) |
+| `songs/symphony_40.txt` | Symphony No. 40 | Wolfgang Amadeus Mozart | Public domain | [print](https://it.wikipedia.org/wiki/Sinfonia_n._40_%28Mozart%29) |
+| `songs/tarantella_napoletana.txt` | Tarantella Napoletana | Traditional | Public domain | [print](https://archive.org/details/loc-american-sheet-mus-2024746909-tarantella-napolitana) |
+| `songs/the_blue_bells_of_scotland.txt` | The Blue Bells of Scotland | Traditional | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n406) |
+| `songs/the_blue_danube.txt` | The Blue Danube | Johann Strauss II | Public domain | [print](https://www.mutopiaproject.org/ftp/StraussJJ/O314/blue_danube/blue_danube.ly) |
+| `songs/the_farmer_in_the_dell.txt` | The Farmer in the Dell | Traditional | Public domain | [print](https://www.gutenberg.org/files/25660/25660-h/music/dell.midi) |
+| `songs/the_holly_and_the_ivy.txt` | The Holly and the Ivy | Traditional | Public domain | [print](https://www.mutopiaproject.org/ftp/Traditional/thehollyandtheivy/thehollyandtheivy.ly) |
+| `songs/the_irish_washerwoman.txt` | The Irish Washerwoman | Traditional | Public domain | [print](https://archive.org/details/OldTimeJigsAndReels/page/n3) |
+| `songs/the_muffin_man.txt` | The Muffin Man | Traditional | Public domain | [print](https://www.gutenberg.org/files/25660/25660-h/music/muffinman.midi) |
+| `songs/the_swan.txt` | The Swan | Camille Saint-Saëns | Public domain | [print](https://archive.org/details/lecygneswanfromc00sain) |
+| `songs/the_trout.txt` | The Trout | Franz Schubert | Public domain | [print](https://www.mutopiaproject.org/ftp/SchubertF/D550/forelle/forelle-lys.zip) |
+| `songs/the_twelve_days_of_christmas.txt` | The Twelve Days of Christmas | Traditional, Frederic Austin | Public domain | [print](https://archive.org/details/austin_1909) |
+| `songs/three_blind_mice.txt` | Three Blind Mice | Traditional | Public domain | [print](https://commons.wikimedia.org/wiki/File:3BlindMice.jpg) |
+| `songs/toreador_song.txt` | Toreador Song | Georges Bizet | Public domain | [print](https://www.mutopiaproject.org/ftp/BizetG/prelude/prelude.ly) |
+| `songs/trumpet_tune.txt` | Trumpet Tune | Henry Purcell | Public domain | [print](https://archive.org/details/trumpet_tune_purcell) |
+| `songs/trumpet_voluntary.txt` | Trumpet Voluntary | Jeremiah Clarke | Public domain | [print](https://archive.org/details/imslp-tune-clarke-jeremiah) |
+| `songs/twinkle_twinkle.txt` | Twinkle, Twinkle, Little Star | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Ah_%21_vous_dirai-je%2C_maman) |
+| `songs/up_on_the_housetop.txt` | Up on the Housetop | Benjamin Hanby | Public domain | [print](https://archive.org/details/goldenbookoffavo0021john) |
+| `songs/va_pensiero.txt` | Va, pensiero | Giuseppe Verdi | Public domain | [print](https://commons.wikimedia.org/wiki/File:Va,_pensiero.jpg) |
+| `songs/volga_boatmen.txt` | Song of the Volga Boatmen | Traditional | Public domain | [print](https://archive.org/details/otufm-01-8-130) |
+| `songs/waltzing_matilda.txt` | Waltzing Matilda | Marie Cowan | Public domain | [print](https://de.wikipedia.org/wiki/Waltzing_Matilda) |
+| `songs/water_music_hornpipe.txt` | Hornpipe from Water Music | George Frideric Handel | Public domain | [print](https://archive.org/details/31761040797300) |
+| `songs/we_three_kings.txt` | We Three Kings | John Henry Hopkins Jr. | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
+| `songs/wedding_march.txt` | Wedding March | Felix Mendelssohn | Public domain | [print](https://www.mutopiaproject.org/ftp/Mendelssohn-BartholdyF/O61/Sommernachtstraum-wedding-march/Sommernachtstraum-wedding-march.ly) |
+| `songs/what_a_friend_we_have_in_jesus.txt` | What a Friend We Have in Jesus | Charles Crozat Converse | Public domain | [print](https://openhymnal.org/Abc/What_A_Friend_We_Have_In_Jesus-untitled.abc) |
+| `songs/when_johnny_comes_marching_home.txt` | When Johnny Comes Marching Home | Patrick Gilmore | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n503) |
+| `songs/when_the_saints_go_marching_in.txt` | When the Saints Go Marching In | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/When_the_Saints_Go_Marching_In) |
+| `songs/while_shepherds_watched_their_flocks.txt` | While Shepherds Watched Their Flocks | George Frideric Handel | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
+| `songs/wilhelmus.txt` | Wilhelmus | Traditional | Public domain | [print](https://nl.wikipedia.org/wiki/Wilhelmus) |
+| `songs/william_tell.txt` | William Tell finale | Gioachino Rossini | Public domain | [print](https://archive.org/details/guillaumetellouv00ross) |
+| `songs/yankee_doodle.txt` | Yankee Doodle | Traditional | Public domain | [print](https://ja.wikipedia.org/wiki/%E3%83%A4%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%89%E3%82%A5%E3%83%BC%E3%83%89%E3%82%A5%E3%83%AB) |
+| `songs/zie_de_maan_schijnt_door_de_bomen.txt` | Zie de maan schijnt door de bomen | J. J. Viotta | Public domain | [print](https://commons.wikimedia.org/wiki/File:123_St_Nicolaas,_pagina_176_%26_124_Sinterklaas_-_Feest,_pagina_177.jpg) |
 
 ## Piano sound
 
