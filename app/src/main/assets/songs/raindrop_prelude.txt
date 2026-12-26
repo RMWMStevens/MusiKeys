@@ -1,6 +1,5 @@
 # Raindrop Prelude, Frédéric Chopin. From Mutopia 471 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
-gain 0.4
 0.0000 0.5357 77 4
 0.0000 0.3571 49 L
 0.3571 0.3571 56 L

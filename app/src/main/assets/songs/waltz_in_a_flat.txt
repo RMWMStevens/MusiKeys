@@ -1,6 +1,5 @@
 # Waltz in A-flat, Johannes Brahms. From Mutopia 794 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
-gain 0.3
 0.0000 0.8333 63 4
 0.0000 0.8333 72 4
 0.0000 0.5556 44 L

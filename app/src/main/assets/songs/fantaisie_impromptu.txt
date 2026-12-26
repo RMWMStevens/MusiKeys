@@ -1,7 +1,6 @@
 # Fantaisie-Impromptu, Frédéric Chopin. From Mutopia 1693 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
-gain 0.35
 0.0000 4.0000 44 L
 0.0000 4.0000 56 L
 4.0000 0.1667 37 L

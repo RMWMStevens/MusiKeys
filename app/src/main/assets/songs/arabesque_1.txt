@@ -1,6 +1,5 @@
 # Arabesque No. 1, Claude Debussy. From Mutopia 1777 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
-gain 0.4
 0.0000 0.1818 61 L
 0.1818 0.1818 64 L
 0.3636 0.1818 69 L

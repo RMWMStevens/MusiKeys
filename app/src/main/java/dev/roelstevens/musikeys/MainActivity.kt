@@ -37,6 +37,13 @@ import android.window.OnBackInvokedDispatcher
 import java.util.concurrent.Executors
 
 /**
+ * True when a change of sound focus ends what plays: a phone call or other music does. A message sound only
+ * asks the others to play softer, and the song goes on.
+ */
+fun endsSound(focusChange: Int): Boolean =
+    focusChange < 0 && focusChange != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
+
+/**
  * The one activity: the song list, the songs to earn, the settings, the game and the end screen. The game
  * itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down, and keeps
  * the best results and the opened songs.
@@ -171,9 +178,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build(),
             )
-            // A phone call or another app's sound ends the song
+            // A phone call or another app's music ends the song
             .setOnAudioFocusChangeListener { change ->
-                if (change < 0) {
+                if (endsSound(change)) {
                     stopSong()
                     earn.stopListening()
                     if (screen == Screen.Timing) show(Screen.Settings)
@@ -200,6 +207,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         askText = findViewById(R.id.ask_text)
         playButton = findViewById(R.id.play)
         stopButton = findViewById(R.id.stop)
+        stopButton.accessibilityDelegate = asButton  // a plain View: TalkBack would not say it can be pressed
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
         toEarnTitle = findViewById(R.id.to_earn_title)
@@ -398,11 +406,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         setUpAbout(R.id.bluetooth_about, R.id.bluetooth_about_text)
 
         val lessMotion = findViewById<Switch>(R.id.less_motion)
-        // A click toggles the switch before the listener runs, so isChecked is the new value; setting the
-        // switch in code stores nothing
-        lessMotion.setOnClickListener {
-            settings.setLessMotion(lessMotion.isChecked)
-            artMayHaveChanged()
+        // On a change, not a click: a swipe sends no click. Setting the switch to what is in use, as
+        // `refreshSettings` does, stores nothing, so the phone's "Remove animations" still counts
+        lessMotion.setOnCheckedChangeListener { _, checked ->
+            if (checked != lessMotionNow()) {
+                settings.setLessMotion(checked)
+                artMayHaveChanged()
+            }
         }
         setUpAbout(R.id.less_motion_about, R.id.less_motion_about_text)
 

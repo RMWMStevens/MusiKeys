@@ -1,7 +1,6 @@
 # In the Hall of the Mountain King, Edvard Grieg. From Mutopia 1888 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
-gain 0.45
 0.0000 0.1705 47 4
 0.0000 0.3409 23 L
 0.3409 0.1705 49 3

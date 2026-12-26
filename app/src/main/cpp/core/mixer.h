@@ -118,6 +118,8 @@ public:
 
     // Fades the sound out and drops the rest of the song.
     void stop() {
+        // Also drops a song started just before, which `render` has not taken yet
+        song_.store(nullptr, std::memory_order_release);
         stops_.fetch_add(1, std::memory_order_acq_rel);
         listening_.store(0, std::memory_order_release);
     }
@@ -143,6 +145,9 @@ public:
         const uint32_t generation = generation_.load(std::memory_order_acquire);
         if (stops != seenStops_) {
             seenStops_ = stops;
+            // A tap that waits came before the stop (a right and a wrong finger at once): start it first, so
+            // the stop fades it too
+            startTaps(firstFrame);
             for (auto& voice : voices_) release(voice);
             left_ = nullptr;
         }
@@ -159,12 +164,7 @@ public:
                 pedal_ = left_->pedal;
             }
         }
-        Tap tapped{};
-        while (taps_.pop(tapped)) {
-            play(*tapped.tile, 0);
-            if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
-        }
-        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+        startTaps(firstFrame);
         // The frame within this block at which a note of the song starts, or -1 when it comes later
         const auto delayOf = [this, firstFrame, frames](double start) {
             const int64_t frame = leftStart_ + std::llround(start * rate_ / speedNow_);
@@ -206,6 +206,16 @@ private:
         uint64_t age = 0;
     };
 
+    // Starts the tiles tapped since the last block, at its first frame
+    void startTaps(int64_t firstFrame) {
+        Tap tapped{};
+        while (taps_.pop(tapped)) {
+            play(*tapped.tile, 0);
+            if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
+        }
+        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+    }
+
     void release(Voice& voice) {
         if (!voice.sample) return;
         voice.held = 0;
@@ -231,6 +241,7 @@ private:
         const double step = std::pow(2.0, (pitch - sample->pitch) / 12.0) * sample->rate / rate_;
         // With the pedal of the score a note rings for at least a second; without it, notes must not blur.
         // At a higher speed the note rings shorter, so the mix stays as clean as at 100%.
+        // loudness.h predicts each song's level from these same hold and fade times
         const int64_t held = std::llround(std::max(pedal_ ? 1.0 : 0.3, length) * rate_ / speedNow_);
         const double fade = pedal_ ? 0.5 : 0.2;
         // Above 100% more notes sound at once, and a short sample still rings its full natural length:

@@ -11,12 +11,14 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <mutex>
 #include <string>
 
 #include "assets.h"
 #include "audio.h"
 #include "core/clock.h"
 #include "core/game.h"
+#include "core/java_thread.h"
 #include "renderer.h"
 
 namespace musikeys {
@@ -72,6 +74,8 @@ public:
     jmethodID onSoundLost = nullptr;
 
     bool load(AAssetManager* assets, const std::vector<std::string>& names) {
+        // A rebuilt screen's new worker can ask while the old one still loads
+        const std::lock_guard<std::mutex> guard(loading);
         if (ready) return true;
         std::vector<Song> parsed;
         if (!loadAssets(assets, names, piano, parsed)) return false;
@@ -144,10 +148,8 @@ public:
         if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
         audio.takeDisconnect();
         offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
-        startClock(1.0);
-        scheduledBeats = 1;  // beat 0 is scheduled below
-        timingTiles.clear();
-        mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
+        // The draw thread starts the notes: a frame may still be reading what a start writes
+        timingStarts = true;
         phase = Phase::Timing;
         renderer.redraw();
         return true;
@@ -155,8 +157,9 @@ public:
 
     void stopTiming() {
         if (phase != Phase::Timing) return;
-        mixer.stop();
+        // Before the stop: `timingScene` stops a note it scheduled meanwhile once it sees this
         phase = Phase::Waiting;
+        mixer.stop();
         renderer.redraw();
     }
 
@@ -206,9 +209,10 @@ public:
         bool ended = false;
         if (current == Phase::Playing) {
             followSound(now);
+            const int64_t offset = offsetNs.load(std::memory_order_relaxed);
+            clock.snap(shown - offset, Game::kLead);
             clock.advance(now);
             if (audio.takeDisconnect()) game.stop();
-            const int64_t offset = offsetNs.load(std::memory_order_relaxed);
             const double songNow = clock.at(now - offset);
             if (autoplay) {
                 const Game::State state = game.state();
@@ -242,6 +246,7 @@ public:
     }
 
     // The one call into Kotlin, made when a song ends on its own
+    // On the draw thread, which never ends, so it stays attached
     void notify(jint end) {
         JNIEnv* env = nullptr;
         if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
@@ -295,9 +300,10 @@ private:
     // Calls a no-argument method on the Kotlin activity, from any thread
     void callListener(jmethodID method) {
         if (!vm || !listener || !method) return;
-        JNIEnv* env = nullptr;
-        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
-        env->CallVoidMethod(listener, method);
+        // An Oboe thread lives for one route change
+        withJavaThread<JNIEnv>(*vm, JNI_VERSION_1_6, [this, method](JNIEnv* env) {
+            env->CallVoidMethod(listener, method);
+        });
     }
 
     // Starts the clock and the sound together: song time 0 lies `delay` ahead. The tiles hold still for 1 s,
@@ -315,7 +321,8 @@ private:
         lastStamp = 0;
     }
 
-    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it
+    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it, and `snap`
+    // takes it at once while song time is below its `stillUntil`
     void followSound(int64_t now) {
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};
@@ -329,7 +336,14 @@ private:
     Scene timingScene(int64_t now, int64_t shown, Scene scene) {
         // The stream was lost and opened again: Kotlin starts the notes again
         if (audio.takeDisconnect()) soundLost();
+        if (timingStarts.exchange(false)) {
+            startClock(1.0);
+            scheduledBeats = 1;  // beat 0 is scheduled here
+            mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
+        }
         followSound(now);
+        // These tiles already move, so the first one may jump once: better than seconds out of step
+        clock.snap(shown - offsetNs.load(std::memory_order_relaxed), Game::kLead);
         clock.advance(now);
         // Each beat's note is scheduled once the previous one has sounded
         const int rate = audio.sampleRate();
@@ -338,6 +352,8 @@ private:
                             SongMode::Automatic);
             ++scheduledBeats;
         }
+        // The screen was left while this frame ran: no note may sound after it
+        if (phase != Phase::Timing) mixer.stop();
         const double songNow = clock.at(shown - offsetNs.load(std::memory_order_relaxed));
         timingTiles.clear();
         const int beat = static_cast<int>(std::floor(songNow));
@@ -355,6 +371,8 @@ private:
         return scene;
     }
 
+    std::mutex loading;
+    std::atomic<bool> timingStarts{false};  // the Timing screen's notes start in the next frame
     int64_t startFrame = 0;
     int64_t lastStamp = 0;
     double frozen = Game::kLead;

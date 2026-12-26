@@ -16,8 +16,10 @@ android {
         applicationId = "dev.roelstevens.musikeys"
         minSdk = 31
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // The release workflow passes its run number, so each release has a higher code than the last
+        val build = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        versionCode = build
+        versionName = "0.1.$build"
 
         // One processor type keeps the file small; every phone with Android 12 that we support has it
         ndk { abiFilters += "arm64-v8a" }

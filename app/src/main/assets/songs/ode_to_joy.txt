@@ -1,7 +1,6 @@
 # Ode to Joy, Ludwig van Beethoven. From Mutopia 528 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
-gain 0.4
 0.0000 0.6818 67 4
 0.0000 0.6818 71 4
 0.0000 0.6818 55 L

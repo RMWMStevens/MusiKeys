@@ -35,6 +35,13 @@ class ThirdPartyTest {
         }
     }
 
+    // The app shows no licence text itself, so its text says where they and the sources are
+    @Test
+    fun licencesText_namesTheRepo_andTheLlvmExceptionShips() {
+        assertTrue("github.com/RMWMStevens/MusiKeys" in File("src/main/res/values/strings.xml").readText())
+        assertTrue("LLVM Exceptions" in File(assets, "licences/LLVM-exception.txt").readText())
+    }
+
     // Every name in the Maker column of THIRD-PARTY.md's tables. A cell holds names, sometimes with a
     // qualifier ("typeset for the X", "typeset by Y for the X"); a new kind of qualifier fails the test
     // until the text or this rule names it

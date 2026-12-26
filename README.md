@@ -1,6 +1,6 @@
 # MusiKeys
 
-A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the rest plays by itself. MusiKeys is the working name.
+A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the rest plays by itself.
 
 Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 14; you can listen to each of them first. No internet permission, no ads, no payments.
 
@@ -10,13 +10,20 @@ Best results and opened songs go into Google's backup, only from a phone that ca
 
 - Tap when a tile touches the red line, anywhere in its column. A tap counts when a tile there is due within 120 ms.
 - A tile with a chord plays all its notes with one tap.
-- A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call or leaving the app.
+- A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
 - "Tap every note" in the settings (off at first): Prelude in C and Rondo alla Turca play slower, with each note of the melody tapped. Both versions share one best result.
 - The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
+- Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves and your taps only judge.
 - Less motion takes away the glow and the fading of the tiles during a song.
+
+## Install and update
+
+Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, opened songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
+
+The releases come from `.github/workflows/release.yml`, started by hand on `main` only (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job runs in the `release` environment, which holds the signing secrets and runs no build code: it signs the APK, checks the certificate against the repo variable `MUSIKEYS_CERT_SHA256`, and attaches `musikeys-{version}.apk`, `mapping.txt` (R8's name mapping) and `native-debug-symbols.zip` (the C++ symbols), both for readable crash reports, to a GitHub release. The version code is the workflow's run number, the version name `0.1.{version code}`.
 
 ## Build
 

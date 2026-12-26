@@ -45,7 +45,7 @@ Each file is made from a MIDI file in `tools/midi/` by `tools/midi_to_song.py`, 
 | `fonts/Marcellus-Regular.ttf` | Marcellus, unchanged | Brian J. Bonislawsky (Astigmatic) | SIL Open Font License 1.1 (`licences/OFL-Marcellus.txt`) | [Google Fonts](https://fonts.google.com/specimen/Marcellus) |
 | `fonts/AlegreyaSans-Regular.ttf` `fonts/AlegreyaSans-Bold.ttf` | Alegreya Sans, unchanged | The Alegreya Sans Project Authors | SIL Open Font License 1.1 (`licences/OFL-AlegreyaSans.txt`) | [huertatipografica/Alegreya-Sans](https://github.com/huertatipografica/Alegreya-Sans) |
 
-The licence texts themselves: `licences/CC0-UprightPianoKW.txt` `licences/OFL-Marcellus.txt` `licences/OFL-AlegreyaSans.txt` `licences/Apache-2.0.txt`
+The licence texts themselves: `licences/CC0-UprightPianoKW.txt` `licences/OFL-Marcellus.txt` `licences/OFL-AlegreyaSans.txt` `licences/Apache-2.0.txt` `licences/LLVM-exception.txt`
 
 ## Libraries
 
@@ -54,7 +54,7 @@ The licence texts themselves: `licences/CC0-UprightPianoKW.txt` `licences/OFL-Ma
 | Oboe 1.11.2 | Google | Apache 2.0 (`licences/Apache-2.0.txt`) | [google/oboe](https://github.com/google/oboe) |
 | Frame Pacing (Swappy) 2.3.0-beta01 | Google, The Android Open Source Project | Apache 2.0 | [Android Game Development Kit](https://developer.android.com/games/sdk/frame-pacing) |
 | Kotlin standard library 2.2.10, with JetBrains annotations 13.0 | JetBrains | Apache 2.0 | [JetBrains/kotlin](https://github.com/JetBrains/kotlin) |
-| libc++ (the C++ standard library of the NDK) | The LLVM Project | Apache 2.0 with LLVM exception | [llvm.org](https://libcxx.llvm.org/) |
+| libc++ (the C++ standard library of the NDK) | The LLVM Project | Apache 2.0 with LLVM exception (`licences/Apache-2.0.txt`, `licences/LLVM-exception.txt`) | [llvm.org](https://libcxx.llvm.org/) |
 | dr_flac 0.13.5, in `app/src/main/cpp/third_party/` | David Reid | Public domain or MIT No Attribution, as the end of the file says | [mackron/dr_libs](https://github.com/mackron/dr_libs) |
 
 ## Only for building and testing

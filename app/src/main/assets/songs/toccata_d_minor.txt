@@ -1,7 +1,6 @@
 # Toccata in D minor, Johann Sebastian Bach. From Mutopia 1780 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
-gain 0.4
 0.0000 0.5000 69 4
 0.0000 0.5000 81 4
 0.6250 0.0625 67 L

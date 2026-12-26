@@ -4,6 +4,7 @@
 
 #include <cstring>
 
+#include "core/loudness.h"
 #include "flac_note.h"
 
 namespace musikeys {
@@ -46,6 +47,9 @@ bool loadAssets(AAssetManager* assets, const std::vector<std::string>& names, Pi
     // All notes or none: a second try never adds to half a piano
     Piano loaded;
     if (!loadPiano(assets, loaded)) return false;
+    // Every song gets its level from its notes, so a new song file needs no hand-set gain
+    const Loudness loudness(loaded);
+    for (Song& song : parsed) song.gain = loudness.gainFor(song);
     piano = std::move(loaded);
     songs = std::move(parsed);
     return true;

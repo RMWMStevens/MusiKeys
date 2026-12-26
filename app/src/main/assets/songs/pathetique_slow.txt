@@ -1,6 +1,5 @@
 # Pathétique Sonata, slow part, Ludwig van Beethoven. From Mutopia 295 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
-gain 0.3
 0.0000 0.2500 56 4
 0.0000 1.0000 60 4
 0.0000 1.0000 44 L
