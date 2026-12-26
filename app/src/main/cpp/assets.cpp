@@ -21,17 +21,17 @@ static std::string readAsset(AAssetManager* assets, const std::string& path) {
     return data;
 }
 
-// Calls `work` with every index below `count`, on four threads: one thread alone keeps Play waiting too long
+// Calls `work` with every index below `count`, on two threads: one alone keeps Play waiting longer, and more
+// than two slow the first frame down
 template <typename Work>
-static void onFourThreads(size_t count, const Work& work) {
+static void onTwoThreads(size_t count, const Work& work) {
     std::atomic<size_t> next{0};
     const auto run = [&] {
         for (size_t i; (i = next++) < count;) work(i);
     };
-    std::vector<std::thread> helpers;
-    for (int i = 0; i < 3; ++i) helpers.emplace_back(run);
+    std::thread helper(run);
     run();
-    for (std::thread& helper : helpers) helper.join();
+    helper.join();
 }
 
 static bool loadPiano(AAssetManager* assets, Piano& piano) {
@@ -41,7 +41,7 @@ static bool loadPiano(AAssetManager* assets, Piano& piano) {
     while (const char* name = AAssetDir_getNextFileName(directory)) names.emplace_back(name);
     AAssetDir_close(directory);
     std::vector<Piano> notes(names.size());  // each note gets its own, so the threads share nothing
-    onFourThreads(names.size(), [&](size_t i) {
+    onTwoThreads(names.size(), [&](size_t i) {
         addFlac(notes[i], names[i].c_str(), readAsset(assets, "piano/" + names[i]));
     });
     for (size_t i = 0; i < names.size(); ++i) {
@@ -62,8 +62,8 @@ bool loadAssets(AAssetManager* assets, const std::vector<std::string>& names, Pi
     // Every song gets its level from its notes, so a new song file needs no hand-set gain
     const Loudness loudness(loaded);
     std::vector<Song> parsed(names.size());
-    onFourThreads(names.size(), [&](size_t i) {
-        parsed[i] = parseSong(readAsset(assets, "songs/" + names[i] + ".txt"));
+    onTwoThreads(names.size(), [&](size_t i) {
+        parsed[i] =parseSong(readAsset(assets, "songs/" + names[i] + ".txt"));
         parsed[i].gain = loudness.gainFor(parsed[i]);
     });
     for (size_t i = 0; i < names.size(); ++i) {
