@@ -305,8 +305,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             ),
             bold to listOf(
                 R.id.every_note_label, R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
-                R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value, R.id.line_label, R.id.line_value,
-                R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
+                R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
+                R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
             ),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
