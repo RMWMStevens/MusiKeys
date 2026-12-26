@@ -22,7 +22,8 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
 - "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions after the first note. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
-- The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
+- The song speed in the settings (Slow, Normal or Fast) moves the tiles and the judging with the music. At Fast the sound is a little quieter, so the limiter stays clean when many notes ring at once.
+- The red line height in the settings (Low, Medium or High) puts the line where your thumbs are comfortable. A higher line shows each tile a little shorter before you tap it. Its screen shows the tiles falling without sound, so your own music plays on.
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
 - The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
 - Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves after your first tap, and your other taps only judge.
@@ -62,7 +63,7 @@ It writes one line with the sound numbers to the log when the song ends (`adb lo
 
 The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages).
 
-Two more extras set what a check needs: `--es speed 150` (the song speed, 60 to 150) and `--ez bluetooth true` (pretend the sound goes to Bluetooth).
+Two more extras set what a check needs: `--es speed 125` (the song speed: 80 Slow, 100 Normal, 125 Fast) and `--ez bluetooth true` (pretend the sound goes to Bluetooth).
 
 ## Licence
 

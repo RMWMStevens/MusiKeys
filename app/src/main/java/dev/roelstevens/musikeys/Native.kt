@@ -11,6 +11,8 @@ import android.view.Surface
  * [listening] turns false when it has ended. [play] takes the song speed in percent, the timing offset in
  * ms and whether Bluetooth mode is on for this song. [startTiming] runs the metronome of the Timing screen
  * with the offset it is given; [setTimingOffset] changes it at once, so a press shows at the next tile.
+ * [startFalling] shows the same tiles without sound, until [stopTiming]. [setLine] moves the red line and the
+ * label below it, without drawing a picture again.
  */
 object Native {
     init {
@@ -22,6 +24,7 @@ object Native {
     external fun choose(song: Int)
     external fun setArt(layout: FloatArray, pictures: Array<Bitmap>)
     external fun setTopBars(waiting: Bitmap, playing: Bitmap)
+    external fun setLine(lineY: Float, labelTop: Float)
     external fun setSurface(surface: Surface?)
     external fun openSound(): Boolean
     external fun closeSound()
@@ -40,5 +43,6 @@ object Native {
 
     external fun startTiming(offsetMs: Int): Boolean
     external fun setTimingOffset(offsetMs: Int)
+    external fun startFalling()
     external fun stopTiming()
 }

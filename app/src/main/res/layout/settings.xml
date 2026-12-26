@@ -66,56 +66,32 @@
                 android:paddingEnd="14dp"
                 android:paddingBottom="8dp">
 
+                <!-- The (i) stays right after the label, and large text wraps the label -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:minHeight="48dp"
                     android:orientation="horizontal">
 
-                    <!-- The (i) stays right after the label, and large text wraps the label -->
-                    <FrameLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            tools:ignore="UselessParent">
-
-                            <TextView
-                                android:id="@+id/speed_label"
-                                tools:ignore="InefficientWeight"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="@string/song_speed"
-                                android:textColor="@color/ink"
-                                android:textSize="20sp" />
-
-                            <ImageButton
-                                android:id="@+id/speed_about"
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_marginStart="4dp"
-                                android:background="@drawable/press"
-                                android:contentDescription="@string/about_song_speed"
-                                android:src="@drawable/icon_info" />
-                        </LinearLayout>
-                    </FrameLayout>
-
                     <TextView
-                        android:id="@+id/speed_value"
+                        android:id="@+id/speed_label"
+                        tools:ignore="InefficientWeight"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFeatureSettings="lnum"
-                        android:importantForAccessibility="no"
+                        android:layout_weight="1"
+                        android:text="@string/song_speed"
                         android:textColor="@color/ink"
-                        android:textSize="24sp"
-                        tools:text="100%" />
+                        android:textSize="20sp" />
+
+                    <ImageButton
+                        android:id="@+id/speed_about"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:background="@drawable/press"
+                        android:contentDescription="@string/about_song_speed"
+                        android:src="@drawable/icon_info" />
                 </LinearLayout>
 
                 <TextView
@@ -129,47 +105,32 @@
                     android:textSize="17sp"
                     android:visibility="gone" />
 
-                <SeekBar
-                    android:id="@+id/speed_slider"
+                <dev.roelstevens.musikeys.Choices
+                    android:id="@+id/speed_choices"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:contentDescription="@string/song_speed"
-                    android:max="9"
-                    android:minHeight="48dp"
-                    android:progress="4"
-                    android:progressDrawable="@drawable/seek_track"
-                    android:thumb="@drawable/seek_thumb" />
+                    android:divider="@drawable/choice_gap"
+                    android:orientation="horizontal"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="6dp"
+                    android:showDividers="middle">
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
+                    <RadioButton
+                        android:id="@+id/speed_slow"
+                        style="@style/Choice"
+                        android:text="@string/speed_slow" />
 
-                    <TextView
-                        android:id="@+id/speed_min"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="lnum"
-                        android:importantForAccessibility="no"
-                        android:text="@string/speed_min"
-                        android:textColor="@color/quiet"
-                        android:textSize="14sp" />
+                    <RadioButton
+                        android:id="@+id/speed_normal"
+                        style="@style/Choice"
+                        android:text="@string/speed_normal" />
 
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
-
-                    <TextView
-                        android:id="@+id/speed_max"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFeatureSettings="lnum"
-                        android:importantForAccessibility="no"
-                        android:text="@string/speed_max"
-                        android:textColor="@color/quiet"
-                        android:textSize="14sp" />
-                </LinearLayout>
+                    <RadioButton
+                        android:id="@+id/speed_fast"
+                        style="@style/Choice"
+                        android:text="@string/speed_fast" />
+                </dev.roelstevens.musikeys.Choices>
             </LinearLayout>
 
             <!-- Tap every note -->
@@ -286,6 +247,51 @@
                     android:textColor="@color/ink"
                     android:textSize="20sp"
                     tools:text="0 ms" />
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_marginStart="8dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_chevron" />
+            </LinearLayout>
+
+            <!-- Red line height: opens its own screen -->
+            <LinearLayout
+                android:id="@+id/line_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/card"
+                android:clickable="true"
+                android:enabled="false"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="64dp"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="8dp">
+
+                <TextView
+                    android:id="@+id/line_label"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:importantForAccessibility="no"
+                    android:text="@string/line_height"
+                    android:textColor="@color/ink"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/line_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no"
+                    android:textColor="@color/ink"
+                    android:textSize="20sp"
+                    tools:text="Medium" />
 
                 <ImageView
                     android:layout_width="26dp"

@@ -26,7 +26,8 @@ class SettingsTest {
     @Test
     fun settings_freshInstall_haveTheirDefaults() {
         val settings = settings(store())
-        assertEquals(100, settings.speedPercent)
+        assertEquals(SongSpeed.Normal, settings.speed)
+        assertEquals(LineHeight.Medium, settings.lineHeight)
         assertEquals(0, settings.timingMs)
         assertEquals(0, settings.timingBluetoothMs)
         assertTrue(settings.bluetoothMode)
@@ -53,7 +54,8 @@ class SettingsTest {
         val store = store()
         val settings = settings(store)
         settings.tapEveryNote = true
-        settings.speedPercent = 80
+        settings.speed = SongSpeed.Slow
+        settings.lineHeight = LineHeight.High
         settings.timingMs = -30
         settings.timingBluetoothMs = 250
         settings.bluetoothMode = false
@@ -61,7 +63,8 @@ class SettingsTest {
         // A new Settings over the same store, as after a restart or an update
         val again = settings(store)
         assertTrue(again.tapEveryNote)
-        assertEquals(80, again.speedPercent)
+        assertEquals(SongSpeed.Slow, again.speed)
+        assertEquals(LineHeight.High, again.lineHeight)
         assertEquals(-30, again.timingMs)
         assertEquals(250, again.timingBluetoothMs)
         assertFalse(again.bluetoothMode)
@@ -69,14 +72,40 @@ class SettingsTest {
     }
 
     @Test
-    fun speedAndTiming_areLimitedInTheSetter() {
+    fun speed_storedByAnOlderVersion_isTheNearestChoice() {
+        val old = mapOf(
+            60 to SongSpeed.Slow, 70 to SongSpeed.Slow, 80 to SongSpeed.Slow, 90 to SongSpeed.Normal,
+            100 to SongSpeed.Normal, 110 to SongSpeed.Normal, 120 to SongSpeed.Fast, 130 to SongSpeed.Fast,
+            140 to SongSpeed.Fast, 150 to SongSpeed.Fast,
+        )
+        for ((percent, speed) in old) {
+            val store = store()
+            store["speed"] = percent
+            assertEquals("$percent", speed, settings(store).speed)
+            assertEquals("Reading writes nothing", percent, store["speed"])
+        }
+    }
+
+    @Test
+    fun lineHeight_isStoredAsTheChoice_onlyWhenChosen() {
+        val store = store()
+        assertEquals(LineHeight.Medium, settings(store).lineHeight)
+        assertFalse("line_height" in store)
+        settings(store).lineHeight = LineHeight.Low
+        assertEquals(LineHeight.Low.ordinal, store["line_height"])
+        assertEquals(LineHeight.Low, settings(store).lineHeight)
+    }
+
+    @Test
+    fun lineHeight_heights_riseFromWhereTheLineStood() {
+        assertEquals(1 - 580f / 844f, LineHeight.Low.share, 0.0001f)
+        assertEquals(.36f, LineHeight.Medium.share)
+        assertEquals(.42f, LineHeight.High.share)
+    }
+
+    @Test
+    fun timing_isLimitedInTheSetter() {
         val settings = settings(store())
-        settings.speedPercent = 137
-        assertEquals(130, settings.speedPercent)  // the speed keeps its steps of 10
-        settings.speedPercent = 200
-        assertEquals(150, settings.speedPercent)
-        settings.speedPercent = 10
-        assertEquals(60, settings.speedPercent)
         settings.timingMs = 7
         assertEquals(7, settings.timingMs)  // the timings are not rounded to steps
         settings.timingMs = 503

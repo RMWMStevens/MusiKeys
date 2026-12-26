@@ -83,6 +83,8 @@ public:
     void setArt(Layout layout, std::vector<Picture> pictures);
     // Replaces only the two top bars, after `setArt`
     void setTopBars(Picture waiting, Picture playing);
+    // Moves only the line and the label below it. A later `setArt` brings its own places
+    void setLine(float lineY, float labelTop);
     void redraw();
 
     // The time from the start of a frame until it was on screen, as last measured

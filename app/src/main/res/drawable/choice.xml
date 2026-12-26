@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used with color/choice_text. One of a few choices: the chosen one filled, the others with an edge only -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#40F1F5EC">
+    <item>
+        <selector>
+            <!-- A ring for a keyboard or switch user -->
+            <item android:state_checked="true" android:state_focused="true">
+                <shape>
+                    <corners android:radius="27dp" />
+                    <solid android:color="@color/ivory" />
+                    <stroke android:width="3dp" android:color="@color/gold" />
+                </shape>
+            </item>
+            <item android:state_checked="true">
+                <shape>
+                    <corners android:radius="27dp" />
+                    <solid android:color="@color/ivory" />
+                </shape>
+            </item>
+            <item android:state_focused="true">
+                <shape>
+                    <corners android:radius="27dp" />
+                    <stroke android:width="3dp" android:color="@color/gold" />
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <corners android:radius="27dp" />
+                    <stroke android:width="2dp" android:color="@color/edge" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape>
+            <corners android:radius="27dp" />
+            <solid android:color="@color/ink" />
+        </shape>
+    </item>
+</ripple>

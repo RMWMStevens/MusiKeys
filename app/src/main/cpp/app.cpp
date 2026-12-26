@@ -149,11 +149,22 @@ public:
         if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
         audio.takeDisconnect();
         offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
+        silent = false;
         // The draw thread starts the notes: a frame may still be reading what a start writes
         timingStarts = true;
         phase = Phase::Timing;
         renderer.redraw();
         return true;
+    }
+
+    // The red line height screen: the Timing screen's tiles, on the computer's clock and without any sound, so
+    // other music plays on. Not while a song plays
+    void startFalling() {
+        if (phase == Phase::Playing) return;
+        silent = true;
+        timingStarts = true;
+        phase = Phase::Timing;
+        renderer.redraw();
     }
 
     void stopTiming() {
@@ -357,6 +368,11 @@ private:
 
     // The Timing screen's frame: the metronome's tiles, one a second, and its notes at exact frames
     Scene timingScene(int64_t now, int64_t shown, Scene scene) {
+        if (silent) {
+            // The first tile starts on the line
+            if (timingStarts.exchange(false)) silentStart = shown;
+            return fallingTiles(static_cast<double>(shown - silentStart) / 1e9, scene);
+        }
         // The stream was lost and opened again: Kotlin starts the notes again
         if (audio.takeDisconnect()) soundLost();
         if (timingStarts.exchange(false)) {
@@ -377,7 +393,11 @@ private:
         }
         // The screen was left while this frame ran: no note may sound after it
         if (phase != Phase::Timing) mixer.stop();
-        const double songNow = clock.at(shown - offsetNs.load(std::memory_order_relaxed));
+        return fallingTiles(clock.at(shown - offsetNs.load(std::memory_order_relaxed)), scene);
+    }
+
+    // The tiles around `songNow`, one a second
+    Scene fallingTiles(double songNow, Scene scene) {
         timingTiles.clear();
         const int beat = static_cast<int>(std::floor(songNow));
         const int first = std::max(0, beat - 2);
@@ -399,6 +419,8 @@ private:
 
     std::mutex loading;
     std::atomic<bool> timingStarts{false};  // the Timing screen's notes start in the next frame
+    std::atomic<bool> silent{false};        // the falling tiles without sound, for the red line's screen
+    int64_t silentStart = 0;                // when they started, on the draw thread
     std::atomic<bool> running{false};       // the first tap was taken, and the song's clock runs
     bool timed = false;                     // the clock has had a timestamp of the sound since its start
     int64_t startFrame = 0;
@@ -493,6 +515,8 @@ NATIVE(void, setTopBars)(JNIEnv* env, jobject, jobject waiting, jobject playing)
     app().renderer.setTopBars(std::move(first), std::move(second));
 }
 
+NATIVE(void, setLine)(JNIEnv*, jobject, jfloat lineY, jfloat labelTop) { app().renderer.setLine(lineY, labelTop); }
+
 NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
     ANativeWindow* window = surface ? ANativeWindow_fromSurface(env, surface) : nullptr;
     app().renderer.setWindow(window);
@@ -518,6 +542,7 @@ NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().st
 NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {
     app().offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
 }
+NATIVE(void, startFalling)(JNIEnv*, jobject) { app().startFalling(); }
 NATIVE(void, stopTiming)(JNIEnv*, jobject) { app().stopTiming(); }
 
 NATIVE(jstring, stats)(JNIEnv* env, jobject) {

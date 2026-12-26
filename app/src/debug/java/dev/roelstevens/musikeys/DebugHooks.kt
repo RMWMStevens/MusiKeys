@@ -12,7 +12,7 @@ object DebugHooks {
 
     /**
      * Shows the app over the lock screen. The `best` extra ("ode_to_joy=100,minuet_in_g=30") sets best results,
-     * so a check need not earn stars. The `speed` extra ("150") sets the song speed, and `bluetooth` pretends
+     * so a check need not earn stars. The `speed` extra ("125") sets the song speed, and `bluetooth` pretends
      * the sound goes to Bluetooth. With the `autoplay` extra the app plays the whole song itself, and this
      * returns true.
      */
@@ -28,7 +28,7 @@ object DebugHooks {
             }
             results.apply()
         }
-        intent.getStringExtra("speed")?.let { settings.speedPercent = it.toInt() }
+        intent.getStringExtra("speed")?.let { settings.speed = SongSpeed.nearest(it.toInt()) }
         if (intent.getBooleanExtra("bluetooth", false)) pretendBluetooth(true)
         if (!intent.getBooleanExtra("autoplay", false)) return false
         autoplay()

@@ -28,7 +28,6 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -49,7 +48,7 @@ fun endsSound(focusChange: Int): Boolean =
  * the best results and the opened songs.
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
-    private enum class Screen { Songs, Earn, Settings, Timing, Ask, Playing, Stopping, End }
+    private enum class Screen { Songs, Earn, Settings, Timing, Line, Ask, Playing, Stopping, End }
 
     private val worker = Executors.newSingleThreadExecutor()
     private val serif: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Marcellus-Regular.ttf") }
@@ -144,6 +143,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var songs: View
     private var settingsScreen: View? = null  // inflated on first use, so the cold start stays fast
     private var timingScreenView: View? = null
+    private var lineScreen: View? = null
     private lateinit var ask: View
     private lateinit var askText: TextView
     private lateinit var playButton: Button
@@ -211,7 +211,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
         toEarnTitle = findViewById(R.id.to_earn_title)
-        earn = SongsToEarn(this, progress, ::addRow, ::takeSound, ::giveSoundBack, ::choose) { settings.speedPercent }
+        earn = SongsToEarn(this, progress, ::addRow, ::takeSound, ::giveSoundBack, ::choose) { settings.speed.percent }
         setUpSongs(rebuilt = savedInstanceState != null)
         dress()
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
@@ -274,12 +274,22 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             serif to listOf(R.id.settings_title),
             plain to listOf(
                 R.id.about_text, R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
-                R.id.licences_text, R.id.speed_min, R.id.speed_max,
+                R.id.licences_text,
             ),
             bold to listOf(
-                R.id.every_note_label, R.id.speed_label, R.id.speed_value, R.id.timing_label, R.id.timing_value,
+                R.id.every_note_label, R.id.speed_label, R.id.speed_slow, R.id.speed_normal, R.id.speed_fast,
+                R.id.timing_label, R.id.timing_value, R.id.line_label, R.id.line_value,
                 R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
             ),
+        )
+        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
+    }
+
+    /** The look of the red line height screen; called once its views inflate. */
+    private fun dressLine() {
+        val faces = mapOf(
+            serif to listOf(R.id.line_title),
+            bold to listOf(R.id.line_low, R.id.line_medium, R.id.line_high),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
     }
@@ -370,6 +380,26 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         timingScreen = TimingScreen(this, ::timingNow, ::setTimingNow)
     }
 
+    /** The red line height screen inflates the first time it opens, for the same reason. */
+    private fun ensureLine() {
+        if (lineScreen != null) return
+        findViewById<ViewStub>(R.id.line_stub).inflate()
+        lineScreen = findViewById(R.id.line)
+        dressLine()
+        findViewById<View>(R.id.line_back).setOnClickListener { show(Screen.Settings) }
+        findViewById<Choices>(R.id.line_choices).onPress { index ->
+            settings.lineHeight = LineHeight.entries[index]
+            showLine()
+        }
+    }
+
+    /** Puts the red line at the chosen height. The pictures stay: only their places move. */
+    private fun showLine() {
+        val shown = art ?: return
+        val share = settings.lineHeight.share
+        Native.setLine(shown.lineY(share), shown.labelTop(share))
+    }
+
     private fun setUpSettings() {
         findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
         val timingRow = findViewById<View>(R.id.timing_row)
@@ -377,22 +407,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         timingRow.isEnabled = art != null
         timingRow.setOnClickListener { openTiming() }
 
-        // Song speed: a slider of 10 steps from 60% to 150%
-        val slider = findViewById<SeekBar>(R.id.speed_slider)
-        val speedValue = findViewById<TextView>(R.id.speed_value)
-        slider.setOnSeekBarChangeListener(
-            object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                    val percent = Settings.MIN_SPEED + progress * Settings.SPEED_STEP
-                    settings.speedPercent = percent
-                    speedValue.text = getString(R.string.percent, percent)
-                    bar.stateDescription = getString(R.string.percent, percent)
-                }
+        // Disabled with the Timing row: its screen shows the pictures
+        val lineRow = findViewById<View>(R.id.line_row)
+        lineRow.isEnabled = art != null
+        lineRow.accessibilityDelegate = asButton
+        lineRow.setOnClickListener { openLine() }
 
-                override fun onStartTrackingTouch(bar: SeekBar) {}
-                override fun onStopTrackingTouch(bar: SeekBar) {}
-            },
-        )
+        findViewById<Choices>(R.id.speed_choices).onPress { settings.speed = SongSpeed.entries[it] }
         setUpAbout(R.id.speed_about, R.id.speed_about_text)
 
         val everyNote = findViewById<Switch>(R.id.every_note)
@@ -441,11 +462,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Fills the Settings screen with the stored values; called when it opens. */
     private fun refreshSettings() {
-        val percent = settings.speedPercent
-        val slider = findViewById<SeekBar>(R.id.speed_slider)
-        slider.progress = (percent - Settings.MIN_SPEED) / Settings.SPEED_STEP
-        findViewById<TextView>(R.id.speed_value).text = getString(R.string.percent, percent)
-        slider.stateDescription = getString(R.string.percent, percent)
+        findViewById<Choices>(R.id.speed_choices).mark(settings.speed.ordinal)
+        val height = getString(settings.lineHeight.word)
+        findViewById<TextView>(R.id.line_value).text = height
+        findViewById<View>(R.id.line_row).contentDescription = getString(R.string.line_row, height)
         findViewById<Switch>(R.id.every_note).isChecked = settings.tapEveryNote
         findViewById<Switch>(R.id.bluetooth_mode).isChecked = settings.bluetoothMode
         findViewById<Switch>(R.id.less_motion).isChecked = lessMotionNow()
@@ -464,9 +484,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         show(Screen.Timing)
     }
 
+    /** Opens the red line height screen. It asks for no sound, so other music plays on. */
+    private fun openLine() {
+        ensureLine()
+        findViewById<Choices>(R.id.line_choices).mark(settings.lineHeight.ordinal)
+        Native.startFalling()
+        show(Screen.Line)
+    }
+
     /** Shows one screen, with what belongs to it. */
     private fun show(next: Screen) {
-        // The Settings and Timing screens inflate on first use
+        // The Settings, Timing and red line screens inflate on first use
         if (next == Screen.Settings) ensureSettings()
         if (next == Screen.Timing) ensureTiming()
         // Leaving the Timing screen stops its notes
@@ -474,6 +502,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             Native.stopTiming()
             giveSoundBack()
         }
+        if (screen == Screen.Line && next != Screen.Line) Native.stopTiming()
         screen = next
         // Listening stops when the player goes elsewhere
         if (next != Screen.Earn) earn.stopListening()
@@ -485,11 +514,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         earnScreen.visibility = visibleIf(next == Screen.Earn)
         settingsScreen?.visibility = visibleIf(next == Screen.Settings)
         timingScreenView?.visibility = visibleIf(next == Screen.Timing)
+        lineScreen?.visibility = visibleIf(next == Screen.Line)
         ask.visibility = visibleIf(next == Screen.Ask)
         end.visibility = visibleIf(next == Screen.End)
         stopButton.visibility = visibleIf(next == Screen.Ask || next == Screen.Playing)
         stopButton.contentDescription = getString(if (next == Screen.Playing) R.string.stop else R.string.back_to_songs)
-        // TalkBack must not find the game behind a menu; on Timing the field is decoration
+        // TalkBack must not find the game behind a menu; on Timing and the red line screen the field is decoration
         val game = next == Screen.Ask || next == Screen.Playing || next == Screen.Stopping
         field.importantForAccessibility =
             if (game) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -516,7 +546,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         when (screen) {
             Screen.Playing -> stopSong()
             Screen.Stopping -> showEnd()
-            Screen.Timing -> show(Screen.Settings)
+            Screen.Timing, Screen.Line -> show(Screen.Settings)
             else -> showSongs()
         }
     }
@@ -566,10 +596,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         field.contentDescription = next.title
         ask.accessibilityPaneTitle = next.title
         drawTopBars()
-        val percent = settings.speedPercent
+        val speed = settings.speed
         findViewById<TextView>(R.id.ask_speed).apply {
-            text = getString(R.string.song_speed_percent, percent)
-            visibility = visibleIf(percent != 100)
+            text = getString(R.string.song_speed_is, getString(speed.word))
+            visibility = visibleIf(speed != SongSpeed.Normal)
         }
         Native.choose(Song.files.indexOf(next.file(settings.tapEveryNote)))
         show(Screen.Ask)
@@ -597,8 +627,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onPause() {
         stopSong()
         earn.stopListening()
-        // Leaving the Timing screen stops its notes
-        if (screen == Screen.Timing) show(Screen.Settings)
+        // Leaving the Timing screen stops its notes, and the red line screen goes back the same way
+        if (screen == Screen.Timing || screen == Screen.Line) show(Screen.Settings)
         // Leaving the app shows the end screen at once, so it is there on return
         if (ending != null) showEnd()
         Native.closeSound()
@@ -641,11 +671,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             .map { getString(it) }
         val next = GameArt(this, width, height, animations, labels, serif, bold)
         val title = song.title
+        val line = settings.lineHeight.share
         // On the same thread as the loading, so Play turns on only once the songs and piano are there too
         worker.execute {
             if (!loaded) return@execute
             val pictures = next.pictures(title)
-            Native.setArt(next.layout(), pictures)
+            Native.setArt(next.layout(line), pictures)
             // C++ has its own copy: without this, tens of MB stay until the next garbage collection
             pictures.forEach { it.recycle() }
             runOnUiThread { artIsReady(next, title) }
@@ -661,10 +692,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun artIsReady(ready: GameArt, drawnTitle: String) {
         art = ready
-        // A song may have been chosen while the pictures were drawn
+        // A song may have been chosen, or the line moved, while the pictures were drawn
         if (song.title != drawnTitle) drawTopBars()
+        showLine()
         playButton.isEnabled = true
         settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = true
+        settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = true
         earn.allowListening()
         if (autoplayWaits) {
             autoplayWaits = false
@@ -697,7 +730,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun play() {
         if (art == null || !takeSound()) return
         val bluetooth = outputBluetooth
-        if (!Native.play(settings.speedPercent, timingNow(), settings.automatic(bluetooth))) {
+        if (!Native.play(settings.speed.percent, timingNow(), settings.automatic(bluetooth))) {
             giveSoundBack()
             return
         }

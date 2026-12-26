@@ -40,19 +40,18 @@
             android:textColor="@color/ink"
             android:textSize="21sp" />
 
-        <!-- Only when the song speed is not 100% -->
+        <!-- Only when the song speed is not Normal -->
         <TextView
             android:id="@+id/ask_speed"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="18dp"
-            android:fontFeatureSettings="lnum"
             android:gravity="center"
             android:textColor="@color/ink"
             android:textSize="21sp"
             android:textStyle="bold"
             android:visibility="gone"
-            tools:text="Song speed 80%" />
+            tools:text="Song speed: Slow" />
 
         <Button
             android:id="@+id/play"
@@ -469,6 +468,11 @@
     <ViewStub
         android:id="@+id/timing_stub"
         android:layout="@layout/timing"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+    <ViewStub
+        android:id="@+id/line_stub"
+        android:layout="@layout/line"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 </merge>

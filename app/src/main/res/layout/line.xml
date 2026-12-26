@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The red line height screen, inflated by the line_stub ViewStub in main.xml when it first opens.
+     The field shows through between the top bar and the bottom panel -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/line"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:accessibilityPaneTitle="@string/line_height"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="36dp"
+        android:paddingBottom="12dp">
+
+        <ImageButton
+            android:id="@+id/line_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/press"
+            android:contentDescription="@string/back_to_settings"
+            android:src="@drawable/icon_back" />
+
+        <TextView
+            android:id="@+id/line_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:accessibilityHeading="true"
+            android:text="@string/line_height"
+            android:textColor="@color/ink"
+            android:textSize="24sp" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <dev.roelstevens.musikeys.Choices
+        android:id="@+id/line_choices"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ground"
+        android:contentDescription="@string/line_height"
+        android:divider="@drawable/choice_gap"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="24dp"
+        android:showDividers="middle">
+
+        <RadioButton
+            android:id="@+id/line_low"
+            style="@style/Choice"
+            android:text="@string/line_low" />
+
+        <RadioButton
+            android:id="@+id/line_medium"
+            style="@style/Choice"
+            android:text="@string/line_medium" />
+
+        <RadioButton
+            android:id="@+id/line_high"
+            style="@style/Choice"
+            android:text="@string/line_high" />
+    </dev.roelstevens.musikeys.Choices>
+</LinearLayout>
