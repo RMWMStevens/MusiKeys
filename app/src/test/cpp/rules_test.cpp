@@ -119,6 +119,7 @@ static constexpr Expected kSongs[] = {
     {"barbara_allen", 60.0, 124, true},
     {"barcarolle", 66.4, 112, true},
     {"beautiful_dreamer", 53.3, 86, true},
+    {"bethena", 60.0, 133, false},
     {"boccherini_minuet", 56.5, 144, false},
     {"bolero", 78.6, 128, true},
     {"bridal_chorus", 48.0, 54, true},
@@ -155,6 +156,7 @@ static constexpr Expected kSongs[] = {
     {"happy_birthday_to_you", 57.6, 84, false},
     {"happy_farmer", 80.0, 216, false},
     {"hark_the_herald_angels_sing", 85.7, 152, false},
+    {"harlem_rag", 70.5, 171, false},
     {"hava_nagila", 51.7, 128, false},
     {"here_we_go_round_the_mulberry_bush", 53.3, 124, false},
     {"hickory_dickory_dock", 64.0, 120, false},
@@ -214,6 +216,7 @@ static constexpr Expected kSongs[] = {
     {"pavane", 46.8, 56, true},
     {"peter_and_the_wolf", 52.2, 105, false},
     {"piet_hein", 52.2, 130, false},
+    {"pine_apple_rag", 70.9, 215, false},
     {"polly_put_the_kettle_on", 57.6, 153, false},
     {"pomp_and_circumstance", 57.1, 64, false},
     {"pop_goes_the_weasel", 60.0, 135, false},
@@ -235,6 +238,7 @@ static constexpr Expected kSongs[] = {
     {"sing_a_song_of_sixpence", 71.1, 192, false},
     {"skip_to_my_lou", 55.3, 140, false},
     {"sobre_las_olas", 76.4, 120, false},
+    {"solace", 70.5, 199, false},
     {"sonata_in_c_k545", 50.5, 96, false},
     {"spring", 73.4, 164, false},
     {"sugar_plum_fairy", 72.0, 181, false},
@@ -725,6 +729,16 @@ static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0}) == 2);
 }
 
+// The piano files come in no fixed order, and a song's level follows the recording picked
+static void nearest_twoRecordingsAsFar_picksTheLowerInAnyOrder() {
+    for (const auto& [first, second] : {std::pair{35, 39}, std::pair{39, 35}}) {
+        Piano piano;
+        piano.samples = {{{}, 48000, first}, {{}, 48000, second}};
+        CHECK(piano.nearest(37)->pitch == 35);
+        CHECK(piano.nearest(38)->pitch == 39);
+    }
+}
+
 // A recording cut into its sound at either end would click there
 static void addSample_soundAtBothEnds_rampsFromAndToSilence() {
     Piano piano;
@@ -947,7 +961,7 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
         {160, "arabesque maple_leaf_rag alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein "
               "hava_nagila jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley invention_no_8"},
         {170, "minute_waltz carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
-              "the_irish_washerwoman three_blind_mice waltzing_matilda nocturne_in_e_flat"},
+              "the_irish_washerwoman three_blind_mice waltzing_matilda nocturne_in_e_flat pine_apple_rag"},
         {180, "boccherini_minuet bolero hot_cross_buns la_paloma row_row_row_your_boat sur_le_pont_d_avignon "
               "the_twelve_days_of_christmas zie_de_maan_schijnt_door_de_bomen"},
         {190, "alle_meine_entchen badinerie humoresque_no_7 jingle_bells largo_al_factotum lavenders_blue "
@@ -1421,6 +1435,7 @@ int main() {
     render_everySong_atEverySpeed_staysClean();
     render_everySong_equalLoudness_staysWithin2Db();
     soundStart_leadingSilence_isSkipped();
+    nearest_twoRecordingsAsFar_picksTheLowerInAnyOrder();
     tap_atEverySpeed_counts200msEarlyTo120msLateReal();
     addSample_soundAtBothEnds_rampsFromAndToSilence();
     play_atEverySpeed_sameHitsAndStars();

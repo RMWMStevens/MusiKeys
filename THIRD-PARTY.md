@@ -52,6 +52,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/barbara_allen.txt` | Barbara Allen | Traditional | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n262) |
 | `songs/barcarolle.txt` | Barcarolle | Jacques Offenbach | Public domain | [print](https://archive.org/details/barcarollefromta00offe) |
 | `songs/beautiful_dreamer.txt` | Beautiful Dreamer | Stephen Foster | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n129) |
+| `songs/bethena.txt` | Bethena, bars 1-24 and the return of the first theme | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 463](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=463), [print](https://www.ragtimepiano.ca/images/bethena.pdf) |
 | `songs/boccherini_minuet.txt` | Minuet | Luigi Boccherini | Public domain | [print](https://en.wikipedia.org/wiki/String_Quintet_in_E_major,_Op._11,_No._5_%28Boccherini%29) |
 | `songs/bolero.txt` | Boléro | Maurice Ravel | Public domain | [print](https://archive.org/details/imslp-104723-pmlp-03667-ravel-bolero-cropped) |
 | `songs/bridal_chorus.txt` | Bridal Chorus | Richard Wagner | Public domain | [print](https://archive.org/details/bridal-chorus-from-lohengrin) |
@@ -89,6 +90,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/happy_birthday_to_you.txt` | Happy Birthday to You | Mildred and Patty Hill | Public domain | [print](https://en.wikipedia.org/wiki/Happy_Birthday_to_You) |
 | `songs/happy_farmer.txt` | The Happy Farmer (Op. 68 No. 10), played twice | Robert Schumann | Public domain | [print](https://archive.org/details/jugendalbumalbu00vogrgoog) |
 | `songs/hark_the_herald_angels_sing.txt` | Hark! The Herald Angels Sing | Felix Mendelssohn | Public domain | [print](https://openhymnal.org/OpenHymnal2026.11.abc) |
+| `songs/harlem_rag.txt` | The Harlem Rag, bars 1-21 with the written repeat | Tom Turpin; arranged by William H. Tyers; typeset for the Mutopia Project | Public domain | [Mutopia piece 443](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=443), [print](https://asset.library.wisc.edu/1711.dl/WB64BW4JC452R8F/E/file-4c944.pdf) |
 | `songs/hava_nagila.txt` | Hava Nagila | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Hava_Nagila) |
 | `songs/here_we_go_round_the_mulberry_bush.txt` | Here We Go Round the Mulberry Bush | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Here_We_Go_Round_the_Mulberry_Bush) |
 | `songs/hickory_dickory_dock.txt` | Hickory Dickory Dock | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Hickory_Dickory_Dock) |
@@ -149,6 +151,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/pavane.txt` | Pavane | Gabriel Fauré | Public domain | [print](https://www.mutopiaproject.org/ftp/FaureG/O50/GF_pavane50/GF_pavane50-lys.zip) |
 | `songs/peter_and_the_wolf.txt` | Peter and the Wolf | Sergei Prokofiev | Public domain | [print](https://en.wikipedia.org/wiki/Peter_and_the_Wolf) |
 | `songs/piet_hein.txt` | De Zilvervloot (Piet Hein) | J. J. Viotta | Public domain | [print](https://commons.wikimedia.org/wiki/File:16_De_Zilvervloot,_pagina_20_%26_21.jpg) |
+| `songs/pine_apple_rag.txt` | Pine Apple Rag, bars 1-22 | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 1899](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1899), [print](https://archive.org/details/b106961846) |
 | `songs/polly_put_the_kettle_on.txt` | Polly Put the Kettle On | Traditional | Public domain | [print](https://www.gutenberg.org/files/25432/25432-h/music/polly.xml) |
 | `songs/pomp_and_circumstance.txt` | Pomp and Circumstance | Edward Elgar | Public domain | [print](https://archive.org/details/SM002155) |
 | `songs/pop_goes_the_weasel.txt` | Pop Goes the Weasel | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Pop_Goes_the_Weasel) |
@@ -171,6 +174,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/sing_a_song_of_sixpence.txt` | Sing a Song of Sixpence | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/sixpence.xml) |
 | `songs/skip_to_my_lou.txt` | Skip to My Lou | Traditional | Public domain | [print](https://archive.org/details/playpartyinindia00wolfiala/page/n95) |
 | `songs/sobre_las_olas.txt` | Over the Waves | Juventino Rosas | Public domain | [print](https://archive.org/details/over-the-waves-waltz-juventino-rosas-arr-havelock-mason) |
+| `songs/solace.txt` | Solace, bars 1-21 | Scott Joplin; typeset for the Mutopia Project | Public domain | [Mutopia piece 482](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=482), [print](https://www.mfiles.co.uk/scores/Solace.htm) |
 | `songs/sonata_in_c_k545.txt` | Piano Sonata in C (K. 545), first movement, bars 1-28 | Wolfgang Amadeus Mozart | Public domain | [print](https://archive.org/details/imslp-sonata-no16-in-c-major-k545-mozart-wolfgang-amadeus) |
 | `songs/sonatina_in_c.txt` | Sonatina Op. 36 No. 1 | Muzio Clementi; typeset for the Mutopia Project | Public domain | [Mutopia piece 804](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=804), [print](https://archive.org/details/sonatinaalbumfor51kohl) |
 | `songs/spring.txt` | Spring, The Four Seasons | Antonio Vivaldi | Public domain | [print](https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-lys.zip) |

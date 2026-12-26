@@ -27,10 +27,14 @@ struct Sample {
 struct Piano {
     std::vector<Sample> samples;
 
+    // Of two recordings as far from the pitch, the lower one: the piano files come in no fixed order
     const Sample* nearest(int pitch) const {
+        const auto rank = [pitch](const Sample& sample) {
+            return std::pair(std::abs(sample.pitch - pitch), sample.pitch);
+        };
         const Sample* best = nullptr;
         for (const auto& sample : samples) {
-            if (!best || std::abs(sample.pitch - pitch) < std::abs(best->pitch - pitch)) best = &sample;
+            if (!best || rank(sample) < rank(*best)) best = &sample;
         }
         return best;
     }

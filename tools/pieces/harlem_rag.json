@@ -1,0 +1,3 @@
+{"title": "The Harlem Rag, Tom Turpin", "mutopia": 443, "midi": "turpinhar.mid", "grid": 0.25,
+ "parts": [[0, 40, 60], [8, 38, 60], [40, 40.5, 60]], "melody_only": false, "left_first": false, "pedal": false, "licence": "public domain",
+ "tune": [], "fixes": [["right", 38, 72, 72, 1.25], ["right", 39, 60, null]], "print": "https://asset.library.wisc.edu/1711.dl/WB64BW4JC452R8F/E/file-4c944.pdf"}
