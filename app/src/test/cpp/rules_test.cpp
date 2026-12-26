@@ -1162,11 +1162,12 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
             int count = 0;
             bool beam = false;  // the column of a held tile is lit
             const std::vector<const SongTile*>& tiles = inColumn[column];
-            size_t& old = first[column];
-            while (old < tiles.size() && tiles[old]->start + std::max(tiles[old]->full, tiles[old]->length) <= now - 2) {
-                ++old;
+            size_t& live = first[column];
+            while (live < tiles.size() &&
+                   tiles[live]->start + std::max(tiles[live]->full, tiles[live]->length) <= now - 2) {
+                ++live;
             }
-            for (size_t i = old; i < tiles.size() && tiles[i]->start - now < 1.5; ++i) {
+            for (size_t i = live; i < tiles.size() && tiles[i]->start - now < 1.5; ++i) {
                 const SongTile& tile = *tiles[i];
                 const bool holds = hold && tile.isLong();
                 const double length = holds ? tile.full : tile.length;
