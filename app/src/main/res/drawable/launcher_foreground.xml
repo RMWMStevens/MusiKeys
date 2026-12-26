@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo A, as roelstevens.dev draws it (wwwroot/logos/musikeys.svg): the same numbers, on its 512 square.
+     That square fills the middle 72dp of the 108dp layer, which is what a launcher shows -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="768"
+    android:viewportHeight="768">
+    <group
+        android:translateX="128"
+        android:translateY="128">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M126,128h60a14,14 0,0 1,14 14v228a14,14 0,0 1,-14 14h-60a14,14 0,0 1,-14 -14v-228a14,14 0,0 1,14 -14z
+                M226,128h60a14,14 0,0 1,14 14v228a14,14 0,0 1,-14 14h-60a14,14 0,0 1,-14 -14v-228a14,14 0,0 1,14 -14z
+                M326,128h60a14,14 0,0 1,14 14v228a14,14 0,0 1,-14 14h-60a14,14 0,0 1,-14 -14v-228a14,14 0,0 1,14 -14z" />
+        <path android:pathData="M188,128h36a12,12 0,0 1,12 12v126a12,12 0,0 1,-12 12h-36a12,12 0,0 1,-12 -12v-126a12,12 0,0 1,12 -12z
+                M288,128h36a12,12 0,0 1,12 12v126a12,12 0,0 1,-12 12h-36a12,12 0,0 1,-12 -12v-126a12,12 0,0 1,12 -12z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0"
+                    android:startY="128"
+                    android:endX="0"
+                    android:endY="278">
+                    <item
+                        android:color="#FFA24A"
+                        android:offset="0" />
+                    <item
+                        android:color="#FF7040"
+                        android:offset="0.5" />
+                    <item
+                        android:color="#FF4D42"
+                        android:offset="1" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

@@ -8,4 +8,6 @@
     <color name="gold">#F2C95C</color>
     <color name="edge">#8FA39A</color>
     <color name="panel">#1D2523</color>
+    <!-- Behind the keys of the app icon -->
+    <color name="icon_ground">#0D1C3D</color>
 </resources>
