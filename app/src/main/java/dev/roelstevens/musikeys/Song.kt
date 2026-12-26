@@ -40,7 +40,8 @@ data class Song(
             Song("maple_leaf_rag", "Maple Leaf Rag", "Joplin", toEarn = true),
             Song("arabesque_1", "Arabesque No. 1", "Debussy", toEarn = true),
             Song("minute_waltz", "Minute Waltz", "Chopin", toEarn = true),
-            Song("fantaisie_impromptu", "Fantaisie-Impromptu", "Chopin", toEarn = true),
+            // The zero-width space lets the end screen break the name after its hyphen, not inside a word
+            Song("fantaisie_impromptu", "Fantaisie-\u200BImpromptu", "Chopin", toEarn = true),
             Song("revolutionary_etude", "Revolutionary Étude", "Chopin", toEarn = true),
         )
 
