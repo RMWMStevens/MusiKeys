@@ -21,7 +21,7 @@ long bar, with the whole length as its meter (`59/4`): the bar check is then off
 
 A piece whose accompaniment matters writes it out: after another `---` comes a voice of every note that is not
 tapped, in bars as above and of the same length. Voices that overlap (a held bass under moving notes) each get
-their own `---` part. The style `written` plays them, and the semitones of `play` do not move them. A voice note
+their own `---` part. The style `written` plays them and takes no semitones. A voice note
 with the place and pitch of a tune note does not sound twice: the tune note takes the longer of the two lengths,
 which holds it past the next note of the tune. A length may be a fraction (`1/3` for a triplet eighth).
 
@@ -30,7 +30,8 @@ short note sounds, but it gets no tile and cannot take the tile of the note afte
 
 The left hand's styles: `block` (the chord held), `oompah` (low note, chord, second bass note, chord on the
 quarter notes), `waltz` (low note, chord, chord), `lilt` (for 6/8: low note, chord, on each half of the bar),
-`broken` (eighth notes over the chord), `written` (the voices), `none`. The semitones of `play` move the tune only, not the chords.
+`broken` (eighth notes over the chord), `written` (the voices), `none`. The semitones of `play` move the tune only, not
+the chords.
 """
 import re
 from fractions import Fraction
@@ -192,6 +193,8 @@ def read_tune(path):
             raise ValueError(f"{path}: '{style}' is no left-hand style")
         if (style == "written") != bool(voices):
             raise ValueError(f"{path}: voices and the style 'written' go together")
+        if style == "written" and shift:
+            raise ValueError(f"{path}: 'written' takes no semitones: the voices would not move with the tune")
         right += [(base + place, length, note + int(shift or 0)) for place, length, note in notes]
         header["beats"] |= {round(base + place, 3) for place, _, _ in notes
                             if abs((place - pickup) / beat - round((place - pickup) / beat)) < 1e-3}

@@ -77,7 +77,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/frere_jacques.txt` | Frère Jacques | Traditional | Public domain | [print](https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques) |
 | `songs/funeral_march.txt` | Funeral March | Frédéric Chopin | Public domain | [print](https://archive.org/details/b10004877) |
 | `songs/funiculi_funicula.txt` | Funiculì, funiculà | Luigi Denza | Public domain | [print](https://it.wikipedia.org/wiki/Funicul%C3%AC_funicul%C3%A0) |
-| `songs/gnossienne_1.txt` | Gnossienne No. 1 | Erik Satie | Public domain | [print](https://commons.wikimedia.org/wiki/File:Trois_Gnossiennes,_pour_piano_-_btv1b20000137m_%284_of_8%29.jpg) |
+| `songs/gnossienne_1.txt` | Gnossienne No. 1, the opening up to "Questionnez" | Erik Satie | Public domain | [print](https://commons.wikimedia.org/wiki/File:Trois_Gnossiennes,_pour_piano_-_btv1b20000137m_%284_of_8%29.jpg) |
 | `songs/go_down_moses.txt` | Go Down, Moses | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/Go_down_Moses) |
 | `songs/good_king_wenceslas.txt` | Good King Wenceslas | Traditional | Public domain | [print](https://www.mutopiaproject.org/ftp/Anonymous/GoodKingWenceslas/GoodKingWenceslas.ly) |
 | `songs/greensleeves.txt` | Greensleeves | Traditional | Public domain | [print](https://openhymnal.org/Abc/What_Child_Is_This-Greensleeves.abc) |
@@ -170,6 +170,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/sing_a_song_of_sixpence.txt` | Sing a Song of Sixpence | Traditional | Public domain | [print](https://www.gutenberg.org/files/25418/25418-h/music/sixpence.xml) |
 | `songs/skip_to_my_lou.txt` | Skip to My Lou | Traditional | Public domain | [print](https://archive.org/details/playpartyinindia00wolfiala/page/n95) |
 | `songs/sobre_las_olas.txt` | Over the Waves | Juventino Rosas | Public domain | [print](https://archive.org/details/over-the-waves-waltz-juventino-rosas-arr-havelock-mason) |
+| `songs/sonata_in_c_k545.txt` | Piano Sonata in C (K. 545), first movement, bars 1-28 | Wolfgang Amadeus Mozart | Public domain | [print](https://archive.org/details/imslp-sonata-no16-in-c-major-k545-mozart-wolfgang-amadeus) |
 | `songs/sonatina_in_c.txt` | Sonatina Op. 36 No. 1 | Muzio Clementi; typeset for the Mutopia Project | Public domain | [Mutopia piece 804](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=804), [print](https://archive.org/details/sonatinaalbumfor51kohl) |
 | `songs/spring.txt` | Spring, The Four Seasons | Antonio Vivaldi | Public domain | [print](https://www.mutopiaproject.org/ftp/VivaldiA/O8/spring/spring-lys.zip) |
 | `songs/sugar_plum_fairy.txt` `songs/trepak.txt` `songs/waltz_of_the_flowers.txt` | Dance of the Sugar Plum Fairy; Trepak; Waltz of the Flowers | Pyotr Ilyich Tchaikovsky | Public domain | [print](https://archive.org/details/nutcrackersuiteo00tcha) |
@@ -204,8 +205,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/when_johnny_comes_marching_home.txt` | When Johnny Comes Marching Home | Patrick Gilmore | Public domain | [print](https://archive.org/details/heartsongs0000vari_d0q8/page/n503) |
 | `songs/when_the_saints_go_marching_in.txt` | When the Saints Go Marching In | Traditional | Public domain | [print](https://de.wikipedia.org/wiki/When_the_Saints_Go_Marching_In) |
 | `songs/while_shepherds_watched_their_flocks.txt` | While Shepherds Watched Their Flocks | George Frideric Handel | Public domain | [print](https://archive.org/details/carolsoldcarolsn00hutc) |
-| `songs/sonata_in_c_k545.txt` | Piano Sonata in C (K. 545), first movement, bars 1-28 | Wolfgang Amadeus Mozart | Public domain | [print](https://archive.org/details/imslp-sonata-no16-in-c-major-k545-mozart-wolfgang-amadeus) |
-| `songs/wild_horseman.txt` | The Wild Horseman (Op. 68 No. 8), with repeats | Robert Schumann | Public domain | [print](https://archive.org/details/b26976821) |
+| `songs/wild_horseman.txt` | The Wild Horseman (Op. 68 No. 8), with the printed repeat, and bars 9-24 played twice too | Robert Schumann | Public domain | [print](https://archive.org/details/b26976821) |
 | `songs/wilhelmus.txt` | Wilhelmus | Traditional | Public domain | [print](https://nl.wikipedia.org/wiki/Wilhelmus) |
 | `songs/william_tell.txt` | William Tell finale | Gioachino Rossini | Public domain | [print](https://archive.org/details/guillaumetellouv00ross) |
 | `songs/yankee_doodle.txt` | Yankee Doodle | Traditional | Public domain | [print](https://ja.wikipedia.org/wiki/%E3%83%A4%E3%83%B3%E3%82%AD%E3%83%BC%E3%83%89%E3%82%A5%E3%83%BC%E3%83%89%E3%82%A5%E3%83%AB) |
