@@ -13,6 +13,10 @@ Best results and opened songs go into Google's backup, only from a phone that ca
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call or leaving the app.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
 - "Tap every note" in the settings (off at first): Prelude in C and Rondo alla Turca play slower, with each note of the melody tapped. Both versions share one best result.
+- The song speed in the settings (60% to 150%) moves the tiles and the judging with the music. Above 100% the sound is a little quieter, so the limiter stays clean when many notes ring at once.
+- The timing in the settings shifts the tiles and when a tap counts, kept separate for Bluetooth sound and other sound. Its own screen plays one note a second, to set it by ear.
+- Bluetooth mode (on at first): while the sound goes to a Bluetooth device, the notes play by themselves and your taps only judge.
+- Less motion takes away the glow and the fading of the tiles during a song.
 
 ## Build
 
@@ -22,7 +26,7 @@ Needs JDK 21, the Android SDK (platform 37), NDK `30.0.16248370`, CMake `4.1.2`,
 ./gradlew build
 ```
 
-This builds the debug and release app, runs lint, the Kotlin tests and the C++ tests, and fails if the app asks for internet access. The app runs on Android 12 and newer, on 64-bit ARM.
+This builds the debug and release app, runs lint, the Kotlin tests and the C++ tests, and fails if the app asks for any permission. The app runs on Android 12 and newer, on 64-bit ARM.
 
 ## How it is made
 
@@ -47,6 +51,8 @@ adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys
 It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`).
 
 The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages).
+
+Two more extras set what a check needs: `--es speed 150` (the song speed, 60 to 150) and `--ez bluetooth true` (pretend the sound goes to Bluetooth).
 
 ## Licence
 

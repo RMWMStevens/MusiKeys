@@ -24,7 +24,8 @@ bool Audio::openLocked() {
         ->setFormatConversionAllowed(true)
         ->setChannelCount(oboe::ChannelCount::Stereo)
         ->setDataCallback(this)
-        ->setErrorCallback(this);
+        ->setErrorCallback(this)
+        ->setRoutingCallback(routing_);
     std::shared_ptr<oboe::AudioStream> stream;
     const oboe::Result result = builder.openStream(stream);
     if (result != oboe::Result::OK) {
@@ -85,6 +86,11 @@ int Audio::bufferFrames() {
 bool Audio::exclusive() {
     std::lock_guard<std::mutex> guard(lock_);
     return stream_ && stream_->getSharingMode() == oboe::SharingMode::Exclusive;
+}
+
+int Audio::deviceId() {
+    std::lock_guard<std::mutex> guard(lock_);
+    return stream_ ? stream_->getDeviceId() : 0;
 }
 
 oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream* stream, void* data, int32_t count) {

@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <set>
 #include <sstream>
 
@@ -218,28 +219,32 @@ static Piano click() {
     return piano;
 }
 
-static void render_notesThatPlayByThemselves_startAtTheirFrame() {
+static void render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame() {
     const Song song = loadSong("fur_elise");
     constexpr int rate = 1000, buffer = 96;
     constexpr int64_t startFrame = 250;
     const Piano piano = click();
-    Mixer mixer;
-    mixer.prepare(&piano, rate);
-    mixer.startSong(&song, startFrame);
-    std::vector<float> out;
-    std::vector<float> block(buffer);
-    for (int64_t frame = 0; frame < startFrame + 70 * rate; frame += buffer) {
-        mixer.render(block.data(), buffer, frame);
-        out.insert(out.end(), block.begin(), block.end());
+    double last = 0;
+    for (const Note& note : song.left) last = std::max(last, note.start);
+    for (const double speed : {0.6, 1.0, 1.5}) {
+        Mixer mixer;
+        mixer.prepare(&piano, rate);
+        mixer.startSong(&song, startFrame, speed);
+        std::vector<float> out;
+        std::vector<float> block(buffer);
+        for (int64_t frame = 0; frame < startFrame + static_cast<int64_t>((last + 2) / speed * rate); frame += buffer) {
+            mixer.render(block.data(), buffer, frame);
+            out.insert(out.end(), block.begin(), block.end());
+        }
+        std::set<int64_t> expected, heard;
+        for (const Note& note : song.left) expected.insert(startFrame + std::llround(note.start * rate / speed));
+        // Pitch shifting stretches the click over a few frames: count where each sound begins
+        for (size_t i = 0; i < out.size(); ++i) {
+            if (out[i] != 0 && (i == 0 || out[i - 1] == 0)) heard.insert(static_cast<int64_t>(i));
+        }
+        CHECK(expected.size() > 100);
+        for (const int64_t frame : expected) CHECK(heard.count(frame) == 1);
     }
-    std::set<int64_t> expected, heard;
-    for (const Note& note : song.left) expected.insert(startFrame + std::llround(note.start * rate));
-    // Pitch shifting stretches the click over a few frames: count where each sound begins
-    for (size_t i = 0; i < out.size(); ++i) {
-        if (out[i] != 0 && (i == 0 || out[i - 1] == 0)) heard.insert(static_cast<int64_t>(i));
-    }
-    CHECK(expected.size() > 100);
-    for (const int64_t frame : expected) CHECK(heard.count(frame) == 1);
 }
 
 static SongTile tileOf(std::vector<int> pitches) {
@@ -296,7 +301,7 @@ static void render_songAlone_playsTilesAtTheirFrameAndEnds() {
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     CHECK(!mixer.listening());
-    mixer.startSong(&song, 250, true);
+    mixer.startSong(&song, 250, 1.0, SongMode::Listen);
     CHECK(mixer.listening());
     std::vector<float> out;
     std::vector<float> block(96);
@@ -309,7 +314,7 @@ static void render_songAlone_playsTilesAtTheirFrameAndEnds() {
     for (size_t i = 0; i < 250; ++i) CHECK(out[i] == 0);
     CHECK(!mixer.listening());
 
-    mixer.startSong(&song, 3200, true);
+    mixer.startSong(&song, 3200, 1.0, SongMode::Listen);
     mixer.stop();
     CHECK(!mixer.listening());
     mixer.startSong(&song, 3200);  // a game
@@ -365,9 +370,9 @@ static void parseSong_everySong_asksNoImpossibleTap() {
     }
 }
 
-// The whole song through the mixer, every tile tapped on time: the limiter rarely bends the sound, and no
-// note is cut off to make room
-static void render_everySong_staysClean() {
+// The whole song through the mixer at every speed, every tile tapped on time: the limiter rarely bends the
+// sound, and no note is cut off to make room
+static void render_everySong_atEverySpeed_staysClean() {
     const Piano piano = loadPiano(std::filesystem::path(ASSETS) / "piano");
     CHECK(piano.samples.size() == 26);
     if (piano.samples.empty()) return;
@@ -375,33 +380,233 @@ static void render_everySong_staysClean() {
     for (const Expected& expected : kSongs) {
         const Song song = loadSong(expected.name);
         if (song.tiles.empty()) continue;
-        Mixer mixer;
-        mixer.prepare(&piano, rate);
-        mixer.startSong(&song, 0);
-        std::vector<float> part(block);
-        size_t bent = 0, total = 0, tile = 0;
-        int most = 0;
         double last = song.tiles.back().start;
         for (const Note& note : song.left) last = std::max(last, note.start);
-        for (int64_t frame = 0; frame < static_cast<int64_t>((last + 4) * rate); frame += block) {
-            while (tile < song.tiles.size() && std::llround(song.tiles[tile].start * rate) < frame + block) {
-                mixer.autoTap(song.tiles[tile++]);
+        for (const double speed : {0.6, 1.0, 1.5}) {
+            Mixer mixer;
+            mixer.prepare(&piano, rate);
+            mixer.startSong(&song, 0, speed);
+            std::vector<float> part(block);
+            size_t bent = 0, total = 0, tile = 0;
+            int most = 0;
+            for (int64_t frame = 0; frame < static_cast<int64_t>((last + 4) / speed * rate); frame += block) {
+                while (tile < song.tiles.size() &&
+                       std::llround(song.tiles[tile].start * rate / speed) < frame + block) {
+                    mixer.autoTap(song.tiles[tile++]);
+                }
+                mixer.render(part.data(), block, frame);
+                most = std::max(most, mixer.sounding());
+                for (const float value : part) bent += std::fabs(value) > 0.7f;
+                total += block;
             }
-            mixer.render(part.data(), block, frame);
-            most = std::max(most, mixer.sounding());
-            for (const float value : part) bent += std::fabs(value) > 0.7f;
-            total += block;
+            const double share = 100.0 * static_cast<double>(bent) / static_cast<double>(total);
+            std::printf("%-24s %3.0f%% %.2f%% of the samples bent, at most %d notes\n", expected.name, speed * 100,
+                        share, most);
+            CHECK_SONG(share <= 0.5, expected.name);
+            CHECK_SONG(mixer.cutOff() == 0, expected.name);
         }
-        const double share = 100.0 * static_cast<double>(bent) / static_cast<double>(total);
-        std::printf("%-24s %.2f%% of the samples bent, at most %d notes\n", expected.name, share, most);
-        CHECK_SONG(share <= 0.5, expected.name);
-        CHECK_SONG(mixer.cutOff() == 0, expected.name);
     }
 }
 
 static void soundStart_leadingSilence_isSkipped() {
     CHECK(soundStart({0, 0, 3, 1000, 5}) == 3);
     CHECK(soundStart({0, 0}) == 2);
+}
+
+// At every speed a tap counts within 120 ms of its tile in real time, and not outside it
+static void tap_atEverySpeed_countsWithin120msReal() {
+    const Song song = small();
+    for (const double speed : {0.6, 1.0, 1.5}) {
+        const double window = Game::kWindow * speed;  // real seconds, in song seconds
+        Game insideEarly, insideLate, outsideEarly, outsideLate;
+        CHECK(insideEarly.reset(&song, speed));
+        CHECK(insideEarly.tap(0, 0 - window + 0.001) == 0);
+        CHECK(insideLate.reset(&song, speed));
+        CHECK(insideLate.tap(0, 0 + window - 0.001) == 0);
+        CHECK(outsideEarly.reset(&song, speed));
+        CHECK(outsideEarly.tap(0, 0 - window - 0.001) == -1);
+        CHECK(outsideEarly.state().reason == Reason::TooEarly);
+        CHECK(outsideLate.reset(&song, speed));
+        CHECK(outsideLate.tap(0, 0 + window + 0.001) == -1);
+        CHECK(outsideLate.state().reason == Reason::TooLate);
+        // A missed tile is seen after the window plus the grace, in real time too
+        Game missed;
+        CHECK(missed.reset(&song, speed));
+        missed.update(0 + (Game::kWindow + Game::kGrace) * speed - 0.001);
+        CHECK(missed.state().reason == Reason::None);
+        missed.update(0 + (Game::kWindow + Game::kGrace) * speed + 0.001);
+        CHECK(missed.state().reason == Reason::Missed);
+    }
+}
+
+// Stars and the best result are the same at every speed: the same taps give the same hits
+static void play_atEverySpeed_sameHitsAndStars() {
+    const Song song = small();
+    for (const double speed : {0.6, 1.0, 1.5}) {
+        Game game;
+        CHECK(game.reset(&song, speed));
+        for (const SongTile& tile : song.tiles) CHECK(game.tap(tile.column, tile.start) >= 0);
+        game.update(song.tiles.back().start + Game::kTail * speed + 0.01);
+        CHECK(game.state().reason == Reason::Finished);
+        CHECK(game.state().next == game.total());
+        CHECK(percentFor(game.state().next, game.total()) == 100);
+    }
+}
+
+// The timing offset moves the tiles and the check of the taps together, and never reaches the mixer:
+// a note that plays by itself keeps its sound frame
+static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
+    constexpr int64_t second = 1'000'000'000;
+    const double speed = 1.5;
+    const int64_t offset = 250'000'000;  // 250 ms: the sound comes later than the app thinks
+    const Song song = parseSong("1 0.25 60 1\n");
+    SongClock clock;
+    clock.start(5 * second, 5 * second, speed);
+    // The app reads the clock at (now - offset): the tile touches the line offset later in real time
+    const int64_t touchNs = 5 * second + offset + static_cast<int64_t>(1.0 / speed * second);
+    CHECK(std::fabs(clock.at(touchNs - offset) - 1.0) < 1e-9);
+    Game game;
+    CHECK(game.reset(&song, speed));
+    CHECK(game.tap(0, clock.at(touchNs - offset)) == 0);
+    // At the moment the tile would touch without the offset, the tap is too early by the offset
+    Game early;
+    CHECK(early.reset(&song, speed));
+    CHECK(early.tap(0, clock.at(touchNs - 2 * offset)) == -1);
+    CHECK(early.state().reason == Reason::TooEarly);
+
+    // The mixer never sees the offset: the tile's note starts at its own frame
+    const Piano piano = click();
+    constexpr int rate = 1000;
+    const int64_t startFrame = 250;
+    Mixer mixer;
+    mixer.prepare(&piano, rate);
+    mixer.startSong(&song, startFrame, speed, SongMode::Automatic);
+    std::vector<float> out;
+    std::vector<float> block(96);
+    for (int64_t frame = 0; frame < startFrame + static_cast<int64_t>(2.0 / speed * rate); frame += 96) {
+        mixer.render(block.data(), 96, frame);
+        out.insert(out.end(), block.begin(), block.end());
+    }
+    const int64_t heard = startFrame + std::llround(1.0 * rate / speed);
+    CHECK(out[heard - 1] == 0 && out[heard] != 0);
+}
+
+// In Bluetooth mode the mixer plays every note, also the tiles', without a tap, and is not a listen
+static void render_automatic_playsEveryNoteWithoutATap() {
+    const Piano piano = click();
+    const Song song = small();
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    mixer.startSong(&song, 250, 1.0, SongMode::Automatic);
+    CHECK(!mixer.listening());
+    std::vector<float> out;
+    std::vector<float> block(96);
+    for (int64_t frame = 0; frame < 3000; frame += 96) {
+        mixer.render(block.data(), 96, frame);
+        out.insert(out.end(), block.begin(), block.end());
+    }
+    for (const size_t frame : {250, 1250, 1500}) CHECK(out[frame - 1] == 0 && out[frame] != 0);
+    CHECK(!mixer.listening());
+}
+
+// The flash count (WCAG 2.3.1) over a song at a speed, as the test below counts it. A flash is two opposite changes
+// of relative luminance of at least 0.1, the darker under 0.8; the limit is 5.4 cm², here in dp of column
+// height. Every tap is exactly in time; with `fades` off a hit tile does not fade (less motion).
+struct FlashResult {
+    int height;   // the most dp of column height flashing more than 3 times in the same second
+    double most;  // the most flashes a second anywhere
+};
+
+static FlashResult flashes(const Song& song, double speed, bool fades) {
+    constexpr int FPS = 60;
+    constexpr double PIXELS = 464, GAP = 12, FADE = 0.55;
+    constexpr int TOP = 128, LINE = 580, BOTTOM = 844, POINT = 12;
+    constexpr double DARK = 0.01, WHITE = 0.9;
+    constexpr int POINTS = (BOTTOM - TOP) / POINT + 1;  // range(TOP, BOTTOM, POINT) in Python
+    struct Series {
+        double extreme = DARK;
+        int way = 0;
+        std::vector<int> changes;
+    };
+    Series series[4][POINTS];
+    const double end = song.tiles.back().start + 1;
+    for (int frame = static_cast<int>(-0.75 / speed * FPS); frame < static_cast<int>(end / speed * FPS); ++frame) {
+        const double now = frame / static_cast<double>(FPS) * speed;
+        for (int column = 0; column < 4; ++column) {
+            // The tiles of this column near now, as (top, bottom, alpha), in song order
+            struct Span {
+                double top, bottom, alpha;
+            };
+            Span shown[32];
+            int count = 0;
+            for (const SongTile& tile : song.tiles) {
+                if (tile.column != column || !(-2 < tile.start - now && tile.start - now < 1.5)) continue;
+                const double bottom = LINE - (tile.start - now) * PIXELS;
+                const double alpha = fades && now > tile.start ? std::max(0.0, 1 - (now - tile.start) / FADE) : 1.0;
+                if (count < 32) shown[count++] = {bottom - tile.length * PIXELS + GAP, bottom, alpha};
+            }
+            for (int point = 0; point < POINTS; ++point) {
+                const double y = TOP + point * POINT;
+                double light = DARK;
+                for (int i = 0; i < count; ++i) {
+                    if (shown[i].top <= y && y < shown[i].bottom) {
+                        light = DARK + (WHITE - DARK) * std::pow(shown[i].alpha, 2.2);
+                    }
+                }
+                Series& s = series[column][point];
+                const double difference = light - s.extreme;
+                if ((std::fabs(difference) >= 0.1 && (light > s.extreme) != (s.way > 0)) ||
+                    (s.way == 0 && difference >= 0.1)) {
+                    const bool up = light > s.extreme;
+                    s.changes.push_back(frame);
+                    s.way = up ? 1 : -1;
+                    s.extreme = light;
+                } else if (s.way != 0 && difference * s.way > 0) {
+                    s.extreme = light;
+                }
+            }
+        }
+    }
+    FlashResult result{0, 0};
+    std::map<int, int> frames;
+    for (auto& column : series) {
+        for (Series& s : column) {
+            const std::vector<int>& times = s.changes;
+            for (size_t i = 0; i < times.size(); ++i) {
+                int within = 0;
+                for (size_t j = i; j < times.size() && times[j] < times[i] + FPS; ++j) ++within;
+                result.most = std::max(result.most, static_cast<double>(within));
+            }
+            std::set<int> seconds;
+            for (size_t i = 0; i + 6 < times.size(); ++i) {
+                if (times[i + 6] < times[i] + FPS) {  // 7 changes: more than 3 flashes
+                    for (int frame = times[i + 6]; frame < times[i] + FPS; ++frame) seconds.insert(frame);
+                }
+            }
+            for (const int frame : seconds) frames[frame] += POINT;
+        }
+    }
+    for (const auto& [frame, height] : frames) result.height = std::max(result.height, height);
+    result.most /= 2;
+    return result;
+}
+
+// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed
+static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
+    const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+    for (const Expected& expected : kSongs) {
+        const Song song = loadSong(expected.name);
+        if (song.tiles.empty()) continue;
+        int worst = 0;
+        for (int percent = 60; percent <= 150; percent += 10) {
+            for (const bool fades : {true, false}) {
+                const FlashResult result = flashes(song, percent / 100.0, fades);
+                worst = std::max(worst, result.height);
+                CHECK_SONG(result.height <= limit, expected.name);
+            }
+        }
+        std::printf("%-24s most flashing height %d dp (limit %.0f)\n", expected.name, worst, limit);
+    }
 }
 
 int main() {
@@ -412,14 +617,19 @@ int main() {
     stop_duringASong_keepsTheResult();
     percentFor_almostAll_isRoundedDown();
     observe_driftingSoundChip_isFollowed();
-    render_notesThatPlayByThemselves_startAtTheirFrame();
+    render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame();
     render_tapThenStop_soundsAndFades();
     render_tapOnAChord_playsEveryNote();
     render_songAlone_playsTilesAtTheirFrameAndEnds();
     render_mistake_playsNoneOfTheTile();
     parseSong_everySong_asksNoImpossibleTap();
-    render_everySong_staysClean();
+    render_everySong_atEverySpeed_staysClean();
     soundStart_leadingSilence_isSkipped();
+    tap_atEverySpeed_countsWithin120msReal();
+    play_atEverySpeed_sameHitsAndStars();
+    clock_withAnOffset_movesTilesAndTapsButNotTheSound();
+    render_automatic_playsEveryNoteWithoutATap();
+    flashes_everySong_atEverySpeed_staysUnderTheLimit();
     std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures);
     return failures ? 1 : 0;
 }

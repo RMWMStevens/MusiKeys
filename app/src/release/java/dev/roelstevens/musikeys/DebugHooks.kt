@@ -6,5 +6,6 @@ import android.content.Intent
 /** The release build has no hooks. */
 object DebugHooks {
     @Suppress("UNUSED_PARAMETER")
-    fun apply(activity: Activity, intent: Intent): Boolean = false
+    fun apply(activity: Activity, intent: Intent, settings: Settings, pretendBluetooth: (Boolean) -> Unit): Boolean =
+        false
 }

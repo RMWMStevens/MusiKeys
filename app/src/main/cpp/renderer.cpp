@@ -368,6 +368,7 @@ void Renderer::draw(const Scene& scene) {
     }
 
     quad(kLine, 0, layout_.lineY, 1);
+    if (scene.bare) return;  // the Timing screen: Kotlin draws its own top bar and panel over the field
     quad(scene.waiting ? kHudWaiting : kHudPlaying, 0, 0, 1);
 
     const int total = static_cast<int>(tiles.size());

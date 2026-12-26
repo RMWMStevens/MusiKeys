@@ -5,10 +5,14 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Typeface
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.MotionEvent
@@ -16,12 +20,15 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewStub
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
@@ -35,7 +42,7 @@ import java.util.concurrent.Executors
  * the best results and the opened songs.
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
-    private enum class Screen { Songs, Earn, Settings, Ask, Playing, Stopping, End }
+    private enum class Screen { Songs, Earn, Settings, Timing, Ask, Playing, Stopping, End }
 
     private val worker = Executors.newSingleThreadExecutor()
     private val serif: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Marcellus-Regular.ttf") }
@@ -59,12 +66,77 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
     private val settings by lazy {
         val stored = getSharedPreferences("settings", MODE_PRIVATE)
-        Settings(stored::getBoolean) { key, value -> stored.edit().putBoolean(key, value).apply() }
+        Settings(
+            stored::getBoolean,
+            { key, value -> stored.edit().putBoolean(key, value).apply() },
+            stored::getInt,
+            { key, value -> stored.edit().putInt(key, value).apply() },
+        )
     }
+
+    // The sound output: which device the stream plays to, and whether that is Bluetooth
+    private val audioManager by lazy { getSystemService(AudioManager::class.java) }
+    private var outputBluetooth = false
+    private var pretendBluetooth = false  // the debug build can pretend the sound goes to Bluetooth
+
+    private fun soundGoesToBluetooth(): Boolean {
+        if (pretendBluetooth) return true
+        val id = Native.soundDeviceId()
+        if (id <= 0) return false
+        val device = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).find { it.id == id } ?: return false
+        return device.type in BLUETOOTH_TYPES
+    }
+
+    /** Checks the sound output; true when it changed. A change ends a song and restarts the Timing screen. */
+    private fun pushOutput(): Boolean {
+        val bluetooth = soundGoesToBluetooth()
+        if (bluetooth == outputBluetooth) return false
+        outputBluetooth = bluetooth
+        outputChanged()
+        return true
+    }
+
+    /** The output changed: a song ends as when you leave the app, and the Timing screen starts its notes
+     * again, or leaves with a message when the stream stays gone. */
+    private fun outputChanged() {
+        stopSong()
+        if (screen == Screen.Timing) restartTiming()
+        if (screen == Screen.Settings) refreshTimingRow()
+    }
+
+    /** Starts the Timing screen's notes again with the timing in use now; leaves for Settings with a
+     * message when the stream cannot be opened. */
+    private fun restartTiming() {
+        // The stream may be gone for good: leave with a message, or the tiles fall without a sound
+        if (!Native.openSound()) {
+            say(R.string.no_sound)
+            show(Screen.Settings)
+            return
+        }
+        // The reopen can land on another output than the caller sampled while the stream was down.
+        // Set it directly, not via pushOutput(): that recurses into outputChanged() and restartTiming()
+        outputBluetooth = soundGoesToBluetooth()
+        Native.stopTiming()
+        if (Native.startTiming(timingNow())) timingScreen?.refresh()
+    }
+
+    private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(added: Array<AudioDeviceInfo>) { pushOutput() }
+        override fun onAudioDevicesRemoved(removed: Array<AudioDeviceInfo>) { pushOutput() }
+    }
+
+    /** The timing in use now: the Bluetooth value while the sound goes to Bluetooth, else the other. */
+    private fun timingNow() = settings.timingNow(outputBluetooth)
+
+    private fun setTimingNow(value: Int) = settings.setTimingNow(outputBluetooth, value)
+
+    /** Less motion: the player's choice once stored, until then the phone's "Remove animations". */
+    private fun lessMotionNow() = settings.lessMotion(!ValueAnimator.areAnimatorsEnabled())
 
     private lateinit var field: SurfaceView
     private lateinit var songs: View
-    private lateinit var settingsScreen: View
+    private var settingsScreen: View? = null  // inflated on first use, so the cold start stays fast
+    private var timingScreenView: View? = null
     private lateinit var ask: View
     private lateinit var askText: TextView
     private lateinit var playButton: Button
@@ -72,6 +144,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var end: ScrollView
     private lateinit var earnScreen: View
     private lateinit var earn: SongsToEarn
+    private var timingScreen: TimingScreen? = null  // built when the Timing screen inflates
     private var rows = listOf<View>()
     private var lockedRows = listOf<View>()
     private lateinit var toEarnTitle: View
@@ -103,6 +176,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 if (change < 0) {
                     stopSong()
                     earn.stopListening()
+                    if (screen == Screen.Timing) show(Screen.Settings)
                 }
             }
             .build()
@@ -122,7 +196,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         setContentView(R.layout.main)
         field = findViewById(R.id.field)
         songs = findViewById(R.id.songs)
-        settingsScreen = findViewById(R.id.settings)
         ask = findViewById(R.id.ask)
         askText = findViewById(R.id.ask_text)
         playButton = findViewById(R.id.play)
@@ -130,10 +203,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
         toEarnTitle = findViewById(R.id.to_earn_title)
-        earn = SongsToEarn(this, progress, ::addRow, ::takeSound, ::giveSoundBack, ::choose)
+        earn = SongsToEarn(this, progress, ::addRow, ::takeSound, ::giveSoundBack, ::choose) { settings.speedPercent }
         setUpSongs(rebuilt = savedInstanceState != null)
         dress()
-        setUpSettings()
+        findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
+        audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
 
         Native.attach(this, applicationContext)
         Native.reset()
@@ -144,7 +218,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<Button>(R.id.to_songs).setOnClickListener { showSongs() }
         stopButton.setOnClickListener { back() }
         // For the checks on a phone: the debug build sets results it is given, so the list shows them
-        autoplayWaits = DebugHooks.apply(this, intent)
+        autoplayWaits = DebugHooks.apply(this, intent, settings) { pretendBluetooth = it }
         showSongs()
         // And it plays by itself, the song it is told or the first
         if (autoplayWaits) {
@@ -170,21 +244,46 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun dress() {
-        for (menu in listOf(songs, earnScreen, settingsScreen, end)) menu.background = Lacquer()
+        for (menu in listOf(songs, earnScreen, end)) menu.background = Lacquer()
         findViewById<GrandPianoView>(R.id.grand).face = bold
         findViewById<StarsView>(R.id.count_stars).size = 26 * resources.displayMetrics.density
         val faces = mapOf(
-            serif to listOf(
-                R.id.songs_title, R.id.settings_title, R.id.to_earn_title, R.id.tune, R.id.percent, R.id.end_title,
-            ),
-            plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.about_text, R.id.stars_text),
+            serif to listOf(R.id.songs_title, R.id.to_earn_title, R.id.tune, R.id.percent, R.id.end_title),
+            plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text),
             bold to listOf(
-                R.id.play, R.id.again, R.id.to_songs, R.id.every_note_label, R.id.count_text, R.id.choose_a_song,
-                R.id.open_choose,
+                R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
+                R.id.ask_speed,
             ),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
         earn.setFaces(serif, plain, bold)
+    }
+
+    /** The look of the Settings screen; called once its views inflate. */
+    private fun dressSettings() {
+        settingsScreen?.background = Lacquer()
+        val faces = mapOf(
+            serif to listOf(R.id.settings_title),
+            plain to listOf(
+                R.id.about_text, R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
+                R.id.licences_text, R.id.speed_min, R.id.speed_max,
+            ),
+            bold to listOf(
+                R.id.every_note_label, R.id.speed_label, R.id.speed_value, R.id.timing_label, R.id.timing_value,
+                R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
+            ),
+        )
+        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
+    }
+
+    /** The look of the Timing screen; called once its views inflate. */
+    private fun dressTiming() {
+        val faces = mapOf(
+            serif to listOf(R.id.timing_title),
+            plain to listOf(R.id.timing_help),
+            bold to listOf(R.id.timing_screen_value),
+        )
+        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
     }
 
     /** Adds the row of one song: its title and composer, read by TalkBack as one button. */
@@ -244,28 +343,143 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
+    /** The Settings screen inflates the first time it opens, so the cold start does not pay for its views. */
+    private fun ensureSettings() {
+        if (settingsScreen != null) return
+        findViewById<ViewStub>(R.id.settings_stub).inflate()
+        settingsScreen = findViewById(R.id.settings)
+        dressSettings()
+        setUpSettings()
+    }
+
+    /** The Timing screen inflates the first time it opens, for the same reason. */
+    private fun ensureTiming() {
+        if (timingScreenView != null) return
+        findViewById<ViewStub>(R.id.timing_stub).inflate()
+        timingScreenView = findViewById(R.id.timing)
+        dressTiming()
+        findViewById<View>(R.id.timing_back).setOnClickListener { show(Screen.Settings) }
+        timingScreen = TimingScreen(this, ::timingNow, ::setTimingNow)
+    }
+
     private fun setUpSettings() {
-        findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
         findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
+        val timingRow = findViewById<View>(R.id.timing_row)
+        // Disabled until the songs are loaded, as the Play button is: a tap would do nothing
+        timingRow.isEnabled = art != null
+        timingRow.setOnClickListener { openTiming() }
+
+        // Song speed: a slider of 10 steps from 60% to 150%
+        val slider = findViewById<SeekBar>(R.id.speed_slider)
+        val speedValue = findViewById<TextView>(R.id.speed_value)
+        slider.setOnSeekBarChangeListener(
+            object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                    val percent = Settings.MIN_SPEED + progress * Settings.SPEED_STEP
+                    settings.speedPercent = percent
+                    speedValue.text = getString(R.string.percent, percent)
+                    bar.stateDescription = getString(R.string.percent, percent)
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) {}
+                override fun onStopTrackingTouch(bar: SeekBar) {}
+            },
+        )
+        setUpAbout(R.id.speed_about, R.id.speed_about_text)
+
         val everyNote = findViewById<Switch>(R.id.every_note)
-        everyNote.isChecked = settings.tapEveryNote
         everyNote.setOnCheckedChangeListener { _, checked -> settings.tapEveryNote = checked }
         setUpAbout(R.id.about, R.id.about_text)
+
+        findViewById<View>(R.id.timing_row).accessibilityDelegate = asButton
+
+        val bluetooth = findViewById<Switch>(R.id.bluetooth_mode)
+        bluetooth.setOnCheckedChangeListener { _, checked -> settings.bluetoothMode = checked }
+        setUpAbout(R.id.bluetooth_about, R.id.bluetooth_about_text)
+
+        val lessMotion = findViewById<Switch>(R.id.less_motion)
+        // A click toggles the switch before the listener runs, so isChecked is the new value; setting the
+        // switch in code stores nothing
+        lessMotion.setOnClickListener {
+            settings.setLessMotion(lessMotion.isChecked)
+            artMayHaveChanged()
+        }
+        setUpAbout(R.id.less_motion_about, R.id.less_motion_about_text)
+
+        // Music and licences: a row that opens its text, like the (i) buttons
+        val licencesRow = findViewById<View>(R.id.licences_row)
+        val licencesText = findViewById<View>(R.id.licences_text)
+        val chevron = findViewById<ImageView>(R.id.licences_chevron)
+        licencesRow.contentDescription = getString(R.string.music_licences)
+        licencesRow.accessibilityDelegate = asButton
+        licencesRow.stateDescription = getString(R.string.hidden)
+        licencesRow.setOnClickListener {
+            val open = licencesText.visibility != View.VISIBLE
+            licencesText.visibility = visibleIf(open)
+            chevron.rotation = if (open) 270f else 90f
+            licencesRow.stateDescription = getString(if (open) R.string.shown else R.string.hidden)
+        }
+    }
+
+    /** The Timing row shows the value in use now; called when Settings opens and the output changes. */
+    private fun refreshTimingRow() {
+        val row = findViewById<View>(R.id.timing_row)
+        val ms = timingNow()
+        findViewById<TextView>(R.id.timing_value).text = getString(R.string.timing_value, ms)
+        row.contentDescription = getString(R.string.timing_row, ms)
+    }
+
+    /** Fills the Settings screen with the stored values; called when it opens. */
+    private fun refreshSettings() {
+        val percent = settings.speedPercent
+        val slider = findViewById<SeekBar>(R.id.speed_slider)
+        slider.progress = (percent - Settings.MIN_SPEED) / Settings.SPEED_STEP
+        findViewById<TextView>(R.id.speed_value).text = getString(R.string.percent, percent)
+        slider.stateDescription = getString(R.string.percent, percent)
+        findViewById<Switch>(R.id.every_note).isChecked = settings.tapEveryNote
+        findViewById<Switch>(R.id.bluetooth_mode).isChecked = settings.bluetoothMode
+        findViewById<Switch>(R.id.less_motion).isChecked = lessMotionNow()
+        refreshTimingRow()
+    }
+
+    /** Opens the Timing screen with the sound ready; says why when it cannot be had. */
+    private fun openTiming() {
+        ensureTiming()
+        if (!takeSound()) return
+        if (!Native.startTiming(timingNow())) {
+            giveSoundBack()
+            return
+        }
+        timingScreen?.refresh()
+        show(Screen.Timing)
     }
 
     /** Shows one screen, with what belongs to it. */
     private fun show(next: Screen) {
+        // The Settings and Timing screens inflate on first use
+        if (next == Screen.Settings) ensureSettings()
+        if (next == Screen.Timing) ensureTiming()
+        // Leaving the Timing screen stops its notes
+        if (screen == Screen.Timing && next != Screen.Timing) {
+            Native.stopTiming()
+            giveSoundBack()
+        }
         screen = next
         // Listening stops when the player goes elsewhere
         if (next != Screen.Earn) earn.stopListening()
+        if (next == Screen.Settings) {
+            pushOutput()
+            refreshSettings()
+        }
         songs.visibility = visibleIf(next == Screen.Songs)
         earnScreen.visibility = visibleIf(next == Screen.Earn)
-        settingsScreen.visibility = visibleIf(next == Screen.Settings)
+        settingsScreen?.visibility = visibleIf(next == Screen.Settings)
+        timingScreenView?.visibility = visibleIf(next == Screen.Timing)
         ask.visibility = visibleIf(next == Screen.Ask)
         end.visibility = visibleIf(next == Screen.End)
         stopButton.visibility = visibleIf(next == Screen.Ask || next == Screen.Playing)
         stopButton.contentDescription = getString(if (next == Screen.Playing) R.string.stop else R.string.back_to_songs)
-        // TalkBack must not find the game behind a menu
+        // TalkBack must not find the game behind a menu; on Timing the field is decoration
         val game = next == Screen.Ask || next == Screen.Playing || next == Screen.Stopping
         field.importantForAccessibility =
             if (game) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -292,6 +506,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         when (screen) {
             Screen.Playing -> stopSong()
             Screen.Stopping -> showEnd()
+            Screen.Timing -> show(Screen.Settings)
             else -> showSongs()
         }
     }
@@ -341,6 +556,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         field.contentDescription = next.title
         ask.accessibilityPaneTitle = next.title
         drawTopBars()
+        val percent = settings.speedPercent
+        findViewById<TextView>(R.id.ask_speed).apply {
+            text = getString(R.string.song_speed_percent, percent)
+            visibility = visibleIf(percent != 100)
+        }
         Native.choose(Song.files.indexOf(next.file(settings.tapEveryNote)))
         show(Screen.Ask)
         Log.i("MusiKeys", "chose ${next.id} in ${SystemClock.uptimeMillis() - started} ms")
@@ -358,11 +578,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         super.onResume()
         // Opened here so the first note is not late; `play` says so when it could not be
         Native.openSound()
+        pushOutput()
+        // The phone's "Remove animations" may have changed while the app was away: the switch and the pictures
+        if (screen == Screen.Settings) refreshSettings()
+        artMayHaveChanged()
     }
 
     override fun onPause() {
         stopSong()
         earn.stopListening()
+        // Leaving the Timing screen stops its notes
+        if (screen == Screen.Timing) show(Screen.Settings)
         // Leaving the app shows the end screen at once, so it is there on return
         if (ending != null) showEnd()
         Native.closeSound()
@@ -370,6 +596,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     override fun onDestroy() {
+        audioManager.unregisterAudioDeviceCallback(deviceCallback)
         worker.shutdown()
         super.onDestroy()
     }
@@ -390,7 +617,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
         Native.setSurface(holder.surface)
-        val animations = ValueAnimator.areAnimatorsEnabled()
+        rebuildArt(width, height)
+    }
+
+    /** Redraws the pictures when the size or the less motion setting changed; keeps them otherwise. */
+    private fun rebuildArt(width: Int, height: Int) {
+        val animations = !lessMotionNow()
         // The pictures stay right when the surface comes back at the same size, as after leaving the app
         val wanted = Triple(width, height, animations)
         if (wanted == drawnFor) return
@@ -410,6 +642,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
+    /** Redraws the pictures when the phone or the player changed less motion; called from onResume and the switch. */
+    private fun artMayHaveChanged() {
+        if (field.width > 0 && field.height > 0) rebuildArt(field.width, field.height)
+    }
+
     override fun surfaceDestroyed(holder: SurfaceHolder) = Native.setSurface(null)
 
     private fun artIsReady(ready: GameArt, drawnTitle: String) {
@@ -417,6 +654,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // A song may have been chosen while the pictures were drawn
         if (song.title != drawnTitle) drawTopBars()
         playButton.isEnabled = true
+        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = true
         earn.allowListening()
         if (autoplayWaits) {
             autoplayWaits = false
@@ -448,7 +686,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun play() {
         if (art == null || !takeSound()) return
-        if (!Native.play()) {
+        val bluetooth = outputBluetooth
+        if (!Native.play(settings.speedPercent, timingNow(), settings.automatic(bluetooth))) {
             giveSoundBack()
             return
         }
@@ -461,13 +700,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun takeSound(): Boolean {
         // Opens the stream again when it was lost
         if (!Native.openSound()) return say(R.string.no_sound)
+        pushOutput()
         // Refused during a phone call: the song would play through it, and nothing would stop it
-        val asked = getSystemService(AudioManager::class.java).requestAudioFocus(focus)
+        val asked = audioManager.requestAudioFocus(focus)
         return asked == AudioManager.AUDIOFOCUS_REQUEST_GRANTED || say(R.string.sound_in_use)
     }
 
     private fun giveSoundBack() {
-        getSystemService(AudioManager::class.java).abandonAudioFocusRequest(focus)
+        audioManager.abandonAudioFocusRequest(focus)
     }
 
     private fun say(text: Int): Boolean {
@@ -490,6 +730,19 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Called on the draw thread when a song ends on its own: a missed tile, or the last note has rung. */
     fun onSongStop(reason: Int, hits: Int, total: Int) {
         runOnUiThread { if (screen == Screen.Playing) finishSong(Reason.entries[reason], hits, total) }
+    }
+
+    /** Called on an Oboe thread when the sound stream's route changes. */
+    fun onRouteChanged() {
+        runOnUiThread { pushOutput() }
+    }
+
+    /** Called on the draw thread when the sound stream was lost on the Timing screen. */
+    fun onSoundLost() {
+        runOnUiThread {
+            val changed = pushOutput()
+            if (screen == Screen.Timing && !changed) restartTiming()
+        }
     }
 
     /** Handles what [Native.tap] and [Native.stop] return. */
@@ -571,5 +824,18 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             setBackgroundResource(if (opened != null) R.drawable.outline else R.drawable.pill)
             setTextColor(getColor(if (opened != null) R.color.ink else R.color.ebony))
         }
+    }
+
+    private companion object {
+        /** The output device types that count as Bluetooth sound, which comes late. No permission needed. */
+        // TYPE_BLE_BROADCAST is from API 33; the constant is inlined, and older phones never report that type
+        @SuppressLint("InlinedApi")
+        val BLUETOOTH_TYPES = setOf(
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_BLE_HEADSET,
+            AudioDeviceInfo.TYPE_BLE_SPEAKER,
+            AudioDeviceInfo.TYPE_BLE_BROADCAST,
+            AudioDeviceInfo.TYPE_HEARING_AID,
+        )
     }
 }

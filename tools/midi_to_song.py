@@ -240,6 +240,38 @@ def columns(pitches):
     return result
 
 
+def switch_repeats(tops, where):
+    """Alternates a run of 4 or more tiles in a row with the same top pitch in one column: the even places
+    move to the nearest column that has no tile directly before or after them. One finger then need not tap
+    6 times a second at 150%, and the flashing stays under the limit (checked by the host test
+    flashes_everySong_atEverySpeed_staysUnderTheLimit in app/src/test/cpp/rules_test.cpp).
+    Returns the new columns, 0 to 3."""
+    result = list(where)
+    n = len(tops)
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and tops[j + 1] == tops[i] and result[j + 1] == result[i]:
+            j += 1
+        if j - i + 1 >= 4:
+            own = result[i]
+            for k in range(i + 1, j + 1, 2):
+                before = result[k - 1]
+                after = result[k + 1] if k + 1 < n else None
+                for candidate in (own - 1, own + 1, own - 2, own + 2, own - 3, own + 3):
+                    if 0 <= candidate <= 3 and candidate != own and candidate not in (before, after):
+                        result[k] = candidate
+                        break
+        i = j + 1
+    return result
+
+
+# Tiles that move although the repeat rule leaves them: at 150% that part has too many tiles in one column
+# (found with the host test flashes_everySong_atEverySpeed_staysUnderTheLimit).
+# (song name, start in seconds): the new column, 1 to 4.
+COLUMN_MOVES = {("rondo_alla_turca", 14.75): 2}
+
+
 def convert(song):
     """Returns the text of a song file, and the number of tiles."""
     hands = read_tracks((MIDI / song.midi).read_bytes())
@@ -252,7 +284,11 @@ def convert(song):
     tiles = tiles_of(song, right, left)
     starts = sorted(tiles)
     tops = [max(note.pitch for note in tiles[start]) for start in starts]
-    where = columns(tops)
+    where = switch_repeats(tops, columns(tops))
+    for i, start in enumerate(starts):
+        move = COLUMN_MOVES.get((song.name, round(start, 4)))
+        if move is not None:
+            where[i] = move - 1
     if any(b - a < GAP - 1e-3 for a, b in zip(starts, starts[1:])):
         sys.exit(f"{song.name}: two tiles less than {GAP} s apart")
     if any(a != b and c == d for a, b, c, d in zip(tops, tops[1:], where, where[1:])):

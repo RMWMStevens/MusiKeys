@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -21,7 +22,7 @@
 namespace musikeys {
 namespace {
 
-enum class Phase : int { Waiting, Playing, Ended };
+enum class Phase : int { Waiting, Playing, Ended, Timing };
 
 class App : public Scenes {
 public:
@@ -45,9 +46,30 @@ public:
     std::atomic<bool> reported{false};  // the end of this song went to Kotlin
     std::atomic<bool> autoplay{false};
 
+    // How this song started
+    bool automaticAtStart = false;
+    std::atomic<int64_t> offsetNs{0};  // the timing offset, subtracted where the clock is read
+
+    // The Timing screen: one note a second with its tile
+    Song timingSong = [] {
+        Song song;
+        SongTile tile{};
+        tile.start = 0;
+        tile.length = 0.25;
+        tile.column = 1;
+        tile.pitch = 60;
+        tile.notes.push_back({0, 0.25, 60});
+        song.tiles.push_back(tile);
+        return song;
+    }();
+    std::vector<Tile> timingTiles;  // as they are drawn, rebuilt each frame on the draw thread
+    int scheduledBeats = 0;       // the next beat to schedule a note for
+
     JavaVM* vm = nullptr;
     jobject listener = nullptr;
     jmethodID onSongStop = nullptr;
+    jmethodID onRouteChanged = nullptr;
+    jmethodID onSoundLost = nullptr;
 
     bool load(AAssetManager* assets, const std::vector<std::string>& names) {
         if (ready) return true;
@@ -82,25 +104,21 @@ public:
         renderer.redraw();
     }
 
-    bool play() {
+    bool play(int speedPercent, int timingMs, bool automatic) {
         const Loaded* next = chosenSong();
-        if (!next || !game.reset(&next->song)) return false;
-        const int64_t now = monotonicNs();
-        const int rate = audio.sampleRate();
-        // The tiles hold still for 1 s, and the first one reaches the line 0.75 s later
-        const double delay = 1.0 - Game::kLead;
-        startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
-        Timestamp stamp{};
-        const int64_t origin = audio.timestamp(stamp)
-            ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
-            : now + static_cast<int64_t>(delay * 1e9);
-        clock.start(origin, now);
-        mixer.startSong(&next->song, startFrame);
+        if (!next || phase == Phase::Timing) return false;
+        const double speed = speedPercent / 100.0;
+        if (!game.reset(&next->song, speed)) return false;
+        offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
+        automaticAtStart = automatic;
+        songSpeed = speed;
+        startClock(speed);
+        mixer.startSong(&next->song, startFrame, speed,
+                        automatic ? SongMode::Automatic : SongMode::Play);
         Started started{};
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.xruns();
         audio.takeDisconnect();
-        lastStamp = 0;
         frozen = Game::kLead;
         reported = false;
         phase = Phase::Playing;
@@ -109,17 +127,38 @@ public:
     }
 
     // Plays a whole song by itself, the tiles' notes too. Not while the player plays, or before the songs load
-    bool listen(int index) {
-        if (!ready || phase == Phase::Playing) return false;
+    bool listen(int index, int speedPercent) {
+        if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
         audio.takeDisconnect();
         // A tenth of a second ahead, so the first note is not cut short
         const int64_t start = audio.framesWritten() + audio.sampleRate() / 10;
-        mixer.startSong(&songs.at(static_cast<size_t>(index)).song, start, true);
+        mixer.startSong(&songs.at(static_cast<size_t>(index)).song, start, speedPercent / 100.0, SongMode::Listen);
         return true;
     }
 
     // False once the song has ended, or the sound device went away
     bool listening() { return mixer.listening() && !audio.takeDisconnect(); }
+
+    // The Timing screen: a note a second with its tile, to set the timing by ear. Not while a song plays.
+    bool startTiming(int offsetMs) {
+        if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
+        audio.takeDisconnect();
+        offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
+        startClock(1.0);
+        scheduledBeats = 1;  // beat 0 is scheduled below
+        timingTiles.clear();
+        mixer.startSong(&timingSong, startFrame, 1.0, SongMode::Automatic);
+        phase = Phase::Timing;
+        renderer.redraw();
+        return true;
+    }
+
+    void stopTiming() {
+        if (phase != Phase::Timing) return;
+        mixer.stop();
+        phase = Phase::Waiting;
+        renderer.redraw();
+    }
 
     // Packs a reason and the number of tiles hit for Kotlin, or -1 when this call did not end the song
     jint claimEnd() {
@@ -132,9 +171,10 @@ public:
     jint tap(int column, int64_t ns) {
         const Loaded* playing = chosenSong();
         if (phase != Phase::Playing || !playing) return -1;
-        const int tile = game.tap(column, clock.at(ns));
+        const int tile = game.tap(column, clock.at(ns - offsetNs.load(std::memory_order_relaxed)));
         if (tile >= 0) {
-            mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
+            // In Bluetooth mode the note already plays by itself: the tap only gets checked
+            if (!automaticAtStart) mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
             return -1;
         }
         const jint end = claimEnd();
@@ -152,6 +192,7 @@ public:
     Scene scene(int64_t now, int64_t shown) override {
         Scene scene;
         const Phase current = phase;
+        if (current == Phase::Timing) return timingScene(now, shown, scene);
         Loaded* loaded = chosenSong();
         if (!loaded) return scene;
         const Song& playing = loaded->song;
@@ -164,28 +205,24 @@ public:
         scene.waiting = false;
         bool ended = false;
         if (current == Phase::Playing) {
-            if (now - lastStamp > 250'000'000) {
-                Timestamp stamp{};
-                if (audio.timestamp(stamp)) {
-                    clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
-                    lastStamp = now;
-                }
-            }
+            followSound(now);
             clock.advance(now);
             if (audio.takeDisconnect()) game.stop();
-            const double songNow = clock.at(now);
+            const int64_t offset = offsetNs.load(std::memory_order_relaxed);
+            const double songNow = clock.at(now - offset);
             if (autoplay) {
                 const Game::State state = game.state();
                 if (state.reason == Reason::None && state.next < game.total() &&
                     songNow >= playing.tiles[static_cast<size_t>(state.next)].start) {
                     const int tile = game.tap(playing.tiles[static_cast<size_t>(state.next)].column, songNow);
-                    if (tile >= 0) mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
+                    // In Bluetooth mode the note already plays by itself: the tap only gets checked
+                    if (tile >= 0 && !automaticAtStart) mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
                 }
             }
             game.update(songNow);
             ended = game.state().reason != Reason::None;
             // When the song stops, the tiles stay where the last frame drew them
-            if (!ended) frozen = std::max(Game::kLead, clock.at(shown));
+            if (!ended) frozen = std::max(Game::kLead, clock.at(shown - offset));
         }
         const Game::State state = game.state();
         scene.songTime = frozen;
@@ -211,6 +248,13 @@ public:
         env->CallVoidMethod(listener, onSongStop, end & 0xFF, end >> 8, game.total());
     }
 
+    // The sound's route changed: Kotlin checks the output again. Called on an Oboe thread
+    void routeChanged() { callListener(onRouteChanged); }
+
+    // The stream was lost on the Timing screen: Kotlin starts its notes again, or leaves with a message
+    // when the stream stays gone. Called on the draw thread
+    void soundLost() { callListener(onSoundLost); }
+
     // What the speed checks read, one line per song
     void stats(char* out, size_t size) {
         Timestamp stamp{};
@@ -233,21 +277,88 @@ public:
         if (stamped) {
             const int64_t now = monotonicNs();
             const int64_t origin = SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate);
-            difference = (clock.at(now) - static_cast<double>(now - origin) / 1e9) * 1000;
+            // In real seconds: the clock's song time against what the timestamp says
+            difference = (clock.at(now) / songSpeed - static_cast<double>(now - origin) / 1e9) * 1000;
         }
         std::snprintf(out, size,
                       "song end: song %d, tiles %d/%d, dropouts %d, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
-                      "frame lead %.1f ms",
+                      "frame lead %.1f ms, speed %.0f%%, timing %d ms, bluetooth %s",
                       chosen.load(), game.state().next, game.total(), audio.xruns() - xrunsAtStart,
                       audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
-                      at(0.95), at(1.0), difference, renderer.leadMillis());
+                      at(0.95), at(1.0), difference, renderer.leadMillis(), songSpeed * 100,
+                      static_cast<int>(offsetNs.load(std::memory_order_relaxed) / 1'000'000),
+                      automaticAtStart ? "mode" : "off");
     }
 
 private:
+    // Calls a no-argument method on the Kotlin activity, from any thread
+    void callListener(jmethodID method) {
+        if (!vm || !listener || !method) return;
+        JNIEnv* env = nullptr;
+        if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+        env->CallVoidMethod(listener, method);
+    }
+
+    // Starts the clock and the sound together: song time 0 lies `delay` ahead. The tiles hold still for 1 s,
+    // and the first one reaches the line 0.75 s later (at 100% speed and timing 0)
+    void startClock(double speed) {
+        const int64_t now = monotonicNs();
+        const int rate = audio.sampleRate();
+        const double delay = 1.0 - Game::kLead;
+        startFrame = audio.framesWritten() + static_cast<int64_t>(delay * rate);
+        Timestamp stamp{};
+        const int64_t origin = audio.timestamp(stamp)
+                                   ? SongClock::originFrom(stamp.frame, stamp.ns, startFrame, rate)
+                                   : now + static_cast<int64_t>(delay * 1e9);
+        clock.start(origin, now, speed);
+        lastStamp = 0;
+    }
+
+    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it
+    void followSound(int64_t now) {
+        if (now - lastStamp <= 250'000'000) return;
+        Timestamp stamp{};
+        if (audio.timestamp(stamp)) {
+            clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
+            lastStamp = now;
+        }
+    }
+
+    // The Timing screen's frame: the metronome's tiles, one a second, and its notes at exact frames
+    Scene timingScene(int64_t now, int64_t shown, Scene scene) {
+        // The stream was lost and opened again: Kotlin starts the notes again
+        if (audio.takeDisconnect()) soundLost();
+        followSound(now);
+        clock.advance(now);
+        // Each beat's note is scheduled once the previous one has sounded
+        const int rate = audio.sampleRate();
+        while (startFrame + static_cast<int64_t>(scheduledBeats - 1) * rate < audio.framesWritten()) {
+            mixer.startSong(&timingSong, startFrame + static_cast<int64_t>(scheduledBeats) * rate, 1.0,
+                            SongMode::Automatic);
+            ++scheduledBeats;
+        }
+        const double songNow = clock.at(shown - offsetNs.load(std::memory_order_relaxed));
+        timingTiles.clear();
+        const int beat = static_cast<int>(std::floor(songNow));
+        const int first = std::max(0, beat - 2);
+        for (int k = first; k < first + 6; ++k) {
+            timingTiles.push_back(
+                {static_cast<float>(k), 0.25f, 1 + (k & 1), songNow >= k ? static_cast<float>(k) : 1e9f});
+        }
+        scene.tiles = &timingTiles;
+        scene.songTime = songNow;
+        scene.waiting = false;
+        scene.bare = true;
+        scene.hits = std::clamp(beat - first + 1, 0, static_cast<int>(timingTiles.size()));
+        scene.moving = true;
+        return scene;
+    }
+
     int64_t startFrame = 0;
     int64_t lastStamp = 0;
     double frozen = Game::kLead;
+    double songSpeed = 1.0;  // of the song playing now, for the stats line
     int xrunsAtStart = 0;
 };
 
@@ -292,6 +403,9 @@ NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     a.listener = env->NewGlobalRef(activity);
     jclass type = env->GetObjectClass(activity);
     a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
+    a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
+    a.onSoundLost = env->GetMethodID(type, "onSoundLost", "()V");
+    a.audio.onRouteChange = [&a] { a.routeChanged(); };
     // Once a process: Android makes a new Activity after a change such as the font size
     static const bool paced = SwappyGL_init(env, context);
     if (!paced) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
@@ -341,14 +455,24 @@ NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
 
 NATIVE(jboolean, openSound)(JNIEnv*, jobject) { return app().audio.open(); }
 NATIVE(void, closeSound)(JNIEnv*, jobject) { app().audio.close(); }
-NATIVE(jboolean, play)(JNIEnv*, jobject) { return app().play(); }
+NATIVE(jboolean, play)(JNIEnv*, jobject, jint speedPercent, jint timingMs, jboolean automatic) {
+    return app().play(speedPercent, timingMs, automatic);
+}
 NATIVE(void, reset)(JNIEnv*, jobject) { app().reset(); }
-NATIVE(jboolean, listen)(JNIEnv*, jobject, jint index) { return app().listen(index); }
+NATIVE(jboolean, listen)(JNIEnv*, jobject, jint index, jint speedPercent) {
+    return app().listen(index, speedPercent);
+}
 NATIVE(jboolean, listening)(JNIEnv*, jobject) { return app().listening(); }
 NATIVE(void, stopListening)(JNIEnv*, jobject) { app().mixer.stop(); }
 NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jlong ns) { return app().tap(column, ns); }
 NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
 NATIVE(jint, total)(JNIEnv*, jobject) { return app().game.total(); }
+NATIVE(jint, soundDeviceId)(JNIEnv*, jobject) { return app().audio.deviceId(); }
+NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().startTiming(offsetMs); }
+NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {
+    app().offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
+}
+NATIVE(void, stopTiming)(JNIEnv*, jobject) { app().stopTiming(); }
 
 NATIVE(jstring, stats)(JNIEnv* env, jobject) {
     char line[512];
