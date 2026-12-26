@@ -33,6 +33,16 @@ data class Song(
             Song("traumerei", "Träumerei", "Schumann", toEarn = true),
             Song("prelude_in_e_minor", "Prelude in E minor", "Chopin", toEarn = true),
             Song("waltz_in_a_flat", "Waltz in A-flat", "Brahms", toEarn = true),
+            Song("arabesque", "Arabesque", "Burgmüller", toEarn = true),
+            Song("pathetique_slow", "Pathétique Sonata, slow part", "Beethoven", toEarn = true),
+            Song("raindrop_prelude", "Raindrop Prelude", "Chopin", toEarn = true),
+            Song("toccata_d_minor", "Toccata in D minor", "Bach", toEarn = true),
+            Song("maple_leaf_rag", "Maple Leaf Rag", "Joplin", toEarn = true),
+            Song("arabesque_1", "Arabesque No. 1", "Debussy", toEarn = true),
+            Song("minute_waltz", "Minute Waltz", "Chopin", toEarn = true),
+            // The zero-width space lets the end screen break the name after its hyphen, not inside a word
+            Song("fantaisie_impromptu", "Fantaisie-\u200BImpromptu", "Chopin", toEarn = true),
+            Song("revolutionary_etude", "Revolutionary Étude", "Chopin", toEarn = true),
         )
 
         /** Every song file, in the order the C++ part loads them: it is told which one by its place here. */

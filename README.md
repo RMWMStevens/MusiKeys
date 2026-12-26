@@ -4,7 +4,7 @@ A piano game for Android: tap the falling tiles in 4 columns, in time with the m
 
 I made it for myself and my friends. It's an original game: the look, the note patterns and how the songs open are our own, so nothing in it comes from Piano Tiles or another game.
 
-Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 5; you can listen to each of them first. No internet permission, no ads, no payments.
+Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 14; you can listen to each of them first. No internet permission, no ads, no payments.
 
 Best results and opened songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
