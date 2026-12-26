@@ -19,3 +19,13 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 **Alternatives:** not recorded, to fill in with Roel.
 
 **Why:** progress in the game opens what is locked. **Undo:** hard once players have earned songs.
+
+## 3. When does a song start?
+
+**Decision:** only once you press the screen after Play, not after a fixed wait (Roel, 2026-12-26).
+
+**Alternatives**
+- **At your press (chosen):** you start when you are ready by tapping the first tile, which waits on the red line; no early press can end the song.
+- After a wait of about 1 second: a press right after Play did nothing or ended the song.
+
+**Why:** "Now I press right after it does nothing, and I fail right away." **Undo:** easy.

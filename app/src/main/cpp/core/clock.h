@@ -30,7 +30,8 @@ public:
     void observe(int64_t originNs) { target_ = originNs; }
 
     // Takes the last measurement at once when song time at `shownNs`, the moment the next frame is seen, is
-    // below `stillUntil` both before and after. A song's tiles stand still until then, so nothing jumps
+    // below `stillUntil` both before and after: the song time up to which a jump is fine. A song passes its first
+    // tile's time, as its tiles stand still until then
     void snap(int64_t shownNs, double stillUntil) {
         const double after = static_cast<double>(shownNs - target_) / 1e9 * speed_;
         if (at(shownNs) < stillUntil && after < stillUntil) origin_.store(target_, std::memory_order_release);

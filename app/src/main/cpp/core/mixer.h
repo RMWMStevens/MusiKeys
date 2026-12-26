@@ -84,7 +84,8 @@ struct Started {
 
 // How the mixer treats the tiles' notes:
 // Play: the player taps them. Listen: every note plays by itself and `listening` follows it.
-// Automatic: every note plays by itself (Bluetooth mode, the Timing screen), and nothing follows it.
+// Automatic: every note plays by itself (Bluetooth mode, the Timing screen), and nothing follows it. In a song
+// that waits for its first tap, that tap plays the first tile.
 enum class SongMode { Play, Listen, Automatic };
 
 class Mixer {
@@ -100,6 +101,13 @@ public:
         song_.store(nullptr, std::memory_order_release);
         listening_.store(0, std::memory_order_release);
     }
+
+    // As `startFrame`: the song waits for the first tap, which is the tap of its first tile
+    // So far ahead that no note is due until then
+    static constexpr int64_t kAtFirstTap = INT64_MAX / 2;
+
+    // The frame at which song time is 0; kAtFirstTap until the block that takes the first tap
+    int64_t startFrame() const { return startFrame_.load(std::memory_order_acquire); }
 
     // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. At a
     // speed above 1 every note comes sooner and rings shorter, at the same pitch. The song must stay as
@@ -210,10 +218,22 @@ private:
     void startTaps(int64_t firstFrame) {
         Tap tapped{};
         while (taps_.pop(tapped)) {
+            startWaiting(firstFrame);
             play(*tapped.tile, 0);
             if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
         }
-        while (autoTaps_.pop(tapped)) play(*tapped.tile, 0);
+        while (autoTaps_.pop(tapped)) {
+            startWaiting(firstFrame);
+            play(*tapped.tile, 0);
+        }
+    }
+
+    // The first tap of a song that waits: the rest of it runs from this block
+    void startWaiting(int64_t firstFrame) {
+        if (!left_ || leftStart_ != kAtFirstTap) return;
+        nextTile_ = 1;  // the first tile is the one tapped
+        leftStart_ = firstFrame - std::llround(left_->tiles.front().start * rate_ / speedNow_);
+        startFrame_.store(leftStart_, std::memory_order_release);
     }
 
     void release(Voice& voice) {

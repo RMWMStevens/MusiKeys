@@ -8,9 +8,14 @@ all. The line `pedal off` changes how the song sounds (default: pedal on). The a
 from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
-and the left hand play by themselves. Where the right hand has no tile for over 3 s, chords of the left hand
-become tiles too. The right hand is the first track of the file and all other tracks count as the left hand,
-unless `left_first` is set.
+and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile.
+Where the right hand has no tile for over 3 s, chords of the left hand become tiles too, and so do its notes
+where the song's `tune` says the tune goes on in the left hand. The first moment of a song is always a tile.
+The right hand is the first track of the file and all other tracks count as the left hand, unless `left_first`
+is set.
+
+The columns are chosen over the whole song: a higher note goes right and a lower one left as often as 4
+columns allow.
 """
 import struct
 import sys
@@ -23,7 +28,8 @@ SONGS_FOLDER = ROOT / "app/src/main/assets/songs"
 
 GAP = 0.25     # seconds: the shortest time between two tiles
 QUIET = 3.0    # seconds without a tile after which the left hand's chords become tiles
-JUMP = 3       # semitones from which a tile moves two columns
+JUMP = 3       # semitones from which a tile moves two columns where it can
+LONG = 0.4     # seconds from which a note twice as long as the tile just before it takes that tile's place
 
 
 @dataclass
@@ -38,6 +44,7 @@ class Song:
     left_first: bool = False   # the file's first track is the left hand
     pedal: bool = True         # each note rings at least a second
     licence: str = "public domain"  # of the MIDI file, as the song file says it
+    tune: tuple = ()           # (from, to) in quarter notes of the file, where the left hand has the tune
 
 
 def at_speed(speed, *ranges):
@@ -54,11 +61,12 @@ SONGS = [
          at_speed(66, (0, 76), (136, 140)), left_first=True),
     # The opening theme with its written repeats (A A B B, ending on A), slower than the score's 72
     Song("fur_elise", "Für Elise, Ludwig van Beethoven", 931, "fur_Elise_WoO59.mid", 0.25,
-         at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25))),
+         at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25)),
+         tune=((18.5, 22),)),  # the hands take turns on the high-low part
     Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117)),
          melody_only=True),
     Song("the_entertainer", "The Entertainer, Scott Joplin", 263, "entertainer.mid", 0.25, at_speed(60, (0, 71.25)),
-         pedal=False),
+         pedal=False, tune=((4.75, 6.5),)),  # the end of the intro is in the left hand alone
     # Faster per part, as the piece does
     Song("mountain_king", "In the Hall of the Mountain King, Edvard Grieg", 1888,
          "Dans_l_antre_du_roi_de_la_montagne.mid", 0.5,
@@ -311,11 +319,22 @@ def tiles_of(song, right, left):
             other.start < start - 1e-3 and other.start + other.length > start + 1e-3 and other.pitch > top
             for other in right))
 
+    def outlasts(group, before):
+        """Whether a note too close to the tile before it is the one to tap: the tune's long note."""
+        top, short = (max(notes, key=lambda note: note.pitch) for notes in (group, before))
+        return top.pitch >= short.pitch and top.length >= max(LONG, 2 * short.length) - 1e-3
+
     tiles, last = {}, -9.0
     for start, group in moments(right):
-        if start - last >= GAP - 1e-3 and wanted(start, group):
-            tiles[start] = group
-            last = start
+        if not wanted(start, group):
+            continue
+        if start - last < GAP - 1e-3:
+            # The first tile stays: add_tune_and_start would add it again, too close to the long note
+            if len(tiles) < 2 or not outlasts(group, tiles[last]):
+                continue
+            del tiles[last]
+        tiles[start] = group
+        last = start
     for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
         if after - before > QUIET:
             # Added chords keep the same shortest gap between themselves as between tiles
@@ -327,49 +346,70 @@ def tiles_of(song, right, left):
     return tiles
 
 
-def columns(pitches):
-    """A higher note goes right, a lower one left, a jump two columns; at the edge it comes back."""
-    result, column, previous = [], 3, None
-    for pitch in pitches:
-        if previous is not None and pitch != previous:
-            step = (2 if abs(pitch - previous) >= JUMP else 1) * (1 if pitch > previous else -1)
-            target = min(3, max(0, column + step))
-            column = target if target != column else column - step
-        previous = pitch
-        result.append(column)
-    return result
+def add_tune_and_start(song, tiles, right, left):
+    """Adds the left hand's notes where it has the tune, and the song's first moment."""
+    for start, group in moments(left):
+        if any(first - 1e-6 <= group[0].place < last - 1e-6 for first, last in song.tune):
+            tiles.setdefault(start, group)
+    tiles.setdefault(*moments(right + left)[0])
 
 
-def switch_repeats(tops, where):
-    """Alternates a run of 4 or more tiles in a row with the same top pitch in one column: the even places
-    move to the nearest column that has no tile directly before or after them. One finger then need not tap
-    6 times a second at 150%, and the flashing stays under the limit (checked by the host test
-    flashes_everySong_atEverySpeed_staysUnderTheLimit in app/src/test/cpp/rules_test.cpp).
-    Returns the new columns, 0 to 3."""
-    result = list(where)
-    n = len(tops)
-    i = 0
-    while i < n:
-        j = i
-        while j + 1 < n and tops[j + 1] == tops[i] and result[j + 1] == result[i]:
-            j += 1
-        if j - i + 1 >= 4:
-            own = result[i]
-            for k in range(i + 1, j + 1, 2):
-                before = result[k - 1]
-                after = result[k + 1] if k + 1 < n else None
-                for candidate in (own - 1, own + 1, own - 2, own + 2, own - 3, own + 3):
-                    if 0 <= candidate <= 3 and candidate != own and candidate not in (before, after):
-                        result[k] = candidate
-                        break
-        i = j + 1
-    return result
+def columns(tops, held):
+    """Returns a column, 0 to 3, for each tile: the best choice over the whole song. In order of weight:
+    - the fewest moves against the melody (a higher note goes right, a lower one left);
+    - the fewest jumps of JUMP semitones or more that move only one column;
+    - every other move as small as it can be: 1 column, 2 for a jump;
+    - tiles near the middle.
+    The same note again keeps its column. A run of 4 or more of one note alternates between two columns, so
+    one finger need not tap 6 times a second at 150%. Two different notes in a row are never in one column.
+    `held` gives the column of some tiles, by their place in the song."""
+    runs = []  # (top pitch, how many tiles)
+    for pitch in tops:
+        if runs and runs[-1][0] == pitch:
+            runs[-1] = (pitch, runs[-1][1] + 1)
+        else:
+            runs.append((pitch, 1))
+
+    # By the column the last run ends in: (cost, columns)
+    best = {None: ((0, 0, 0, 0), [])}
+    previous = None
+    for pitch, count in runs:
+        options = [[first] * count for first in range(4)]
+        if count >= 4:
+            options = [[(first, second)[i % 2] for i in range(count)]
+                       for first in range(4) for second in range(4) if first != second]
+        following = {}
+        for end, (cost, path) in best.items():
+            for option in options:
+                if any(held.get(len(path) + i, column) != column for i, column in enumerate(option)):
+                    continue
+                wrong, short, wide, side = cost
+                if previous is not None:
+                    move = option[0] - end
+                    if move == 0:
+                        continue
+                    jump = abs(pitch - previous) >= JUMP
+                    if (move > 0) != (pitch > previous):
+                        wrong += 1
+                    elif jump and abs(move) < 2:
+                        short += 1
+                    else:
+                        wide += abs(move) - (2 if jump else 1)
+                # The second column of a run is the nearest one where that costs nothing else
+                wide += abs(option[1] - option[0]) - 1 if count >= 4 else 0
+                side += sum(abs(2 * column - 3) for column in option)
+                total = (wrong, short, wide, side)
+                if option[-1] not in following or total < following[option[-1]][0]:
+                    following[option[-1]] = (total, path + option)
+        best, previous = following, pitch
+    return min(best.values())[1]
 
 
-# Tiles that move although the repeat rule leaves them: at 150% that part has too many tiles in one column
-# (found with the host test flashes_everySong_atEverySpeed_staysUnderTheLimit).
-# (song name, start in seconds): the new column, 1 to 4.
-COLUMN_MOVES = {("rondo_alla_turca", 14.75): 2}
+# Tiles held in a column, because without it one column has too many tiles at 150% speed there (found with
+# the host test flashes_everySong_atEverySpeed_staysUnderTheLimit in app/src/test/cpp/rules_test.cpp).
+# (song name, start in seconds): the column, 1 to 4.
+COLUMN_MOVES = {("fur_elise", 30.5): 3, ("rondo_alla_turca", 10.5): 1, ("rondo_alla_turca", 14.0): 4,
+                ("rondo_alla_turca", 33.5): 2}
 
 
 def convert(song):
@@ -382,13 +422,12 @@ def convert(song):
     fix(hands, FIXES.get(song.midi, []))
     right, left = (cut(hand, song.parts) for hand in hands)
     tiles = tiles_of(song, right, left)
+    add_tune_and_start(song, tiles, right, left)
     starts = sorted(tiles)
     tops = [max(note.pitch for note in tiles[start]) for start in starts]
-    where = switch_repeats(tops, columns(tops))
-    for i, start in enumerate(starts):
-        move = COLUMN_MOVES.get((song.name, round(start, 4)))
-        if move is not None:
-            where[i] = move - 1
+    held = {i: COLUMN_MOVES[song.name, round(start, 4)] - 1
+            for i, start in enumerate(starts) if (song.name, round(start, 4)) in COLUMN_MOVES}
+    where = columns(tops, held)
     if any(b - a < GAP - 1e-3 for a, b in zip(starts, starts[1:])):
         sys.exit(f"{song.name}: two tiles less than {GAP} s apart")
     if any(a != b and c == d for a, b, c, d in zip(tops, tops[1:], where, where[1:])):

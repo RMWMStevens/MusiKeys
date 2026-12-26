@@ -64,19 +64,19 @@ struct Expected {
 static constexpr Expected kSongs[] = {
     {"ode_to_joy", 65.5, 94, false},
     {"minuet_in_g", 60.0, 126, false},
-    {"prelude_in_c", 72.7, 115, true},
-    {"fur_elise", 65.0, 186, true},
-    {"gymnopedie_1", 82.9, 70, true},
-    {"the_entertainer", 71.2, 170, false},
+    {"prelude_in_c", 72.7, 116, true},
+    {"fur_elise", 65.0, 200, true},
+    {"gymnopedie_1", 82.9, 71, true},
+    {"the_entertainer", 71.2, 175, false},
     {"mountain_king", 87.9, 241, false},
     {"rondo_alla_turca", 64.0, 235, false},
-    {"clair_de_lune", 78.0, 86, true},
-    {"prelude_in_c_every", 80.0, 229, true},
+    {"clair_de_lune", 78.0, 87, true},
+    {"prelude_in_c_every", 80.0, 230, true},
     {"rondo_alla_turca_every", 64.0, 142, false},
     {"lullaby", 80.0, 102, true},
     {"canon_in_d", 69.5, 115, false},
     {"traumerei", 80.8, 121, true},
-    {"prelude_in_e_minor", 85.8, 74, true},
+    {"prelude_in_e_minor", 85.8, 75, true},
     {"waltz_in_a_flat", 72.8, 163, true},
     {"arabesque", 66.0, 137, false},
     {"pathetique_slow", 72.0, 130, true},
@@ -124,17 +124,36 @@ static void tap_inTime_hitsTheTile() {
     const Song song = small();
     Game game;
     CHECK(game.reset(&song));
-    CHECK(game.tap(0, -0.9) == -1);  // before the tiles move: ignored
-    CHECK(game.state().reason == Reason::None);
-    CHECK(game.tap(0, -0.119) == 0);
-    CHECK(std::fabs(game.hitTime(0) + 0.119) < 1e-6);
+    CHECK(game.tap(0, 0) == 0);
     CHECK(game.tap(2, 1.119) == 1);
+    CHECK(std::fabs(game.hitTime(1) - 1.119) < 1e-6);
     CHECK(game.tap(2, 1.25) == 2);
     game.update(1.25 + Game::kTail - 0.01);
     CHECK(game.state().reason == Reason::None);
     game.update(1.25 + Game::kTail + 0.01);
     CHECK(game.state().reason == Reason::Finished);
     CHECK(game.state().next == 3);
+}
+
+// The first tile starts the song: until its tap nothing can go wrong, and then the tap's time is the tile's
+static void tap_onTheFirstTile_startsAtAnyTime() {
+    const Song song = small();
+    for (const double at : {-100.0, 0.0, 100.0}) {
+        Game game;
+        game.reset(&song);
+        game.update(100);
+        CHECK(game.tap(1, at) == -1);
+        CHECK(game.tap(2, at) == -1);
+        CHECK(game.state().reason == Reason::None);
+        CHECK(game.state().next == 0);
+        CHECK(game.tap(0, at) == 0);
+        CHECK(game.hitTime(0) == 0);
+    }
+    Game game;
+    game.reset(&song);
+    CHECK(game.stop());  // leaving before the first tap still ends the song
+    CHECK(game.state().reason == Reason::Stopped);
+    CHECK(game.tap(0, 0) == -1);
 }
 
 static Reason afterTap(int column, double time) {
@@ -158,12 +177,13 @@ static void tap_mistake_endsTheSong() {
     const Song song = small();
     Game game;
     game.reset(&song);
-    game.update(Game::kWindow + Game::kGrace - 0.001);  // a tap made in time may still arrive
+    game.tap(0, 0);
+    game.update(1.0 + Game::kWindow + Game::kGrace - 0.001);  // a tap made in time may still arrive
     CHECK(game.state().reason == Reason::None);
-    game.update(Game::kWindow + Game::kGrace + 0.001);
+    game.update(1.0 + Game::kWindow + Game::kGrace + 0.001);
     CHECK(game.state().reason == Reason::Missed);
-    CHECK(game.state().wrong == 0);
-    CHECK(game.tap(0, 0.1) == -1);  // the first decision stands
+    CHECK(game.state().wrong == 1);
+    CHECK(game.tap(2, 1.1) == -1);  // the first decision stands
     CHECK(game.state().reason == Reason::Missed);
 }
 
@@ -265,7 +285,7 @@ static void render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame() {
         for (size_t i = 0; i < out.size(); ++i) {
             if (out[i] != 0 && (i == 0 || out[i - 1] == 0)) heard.insert(static_cast<int64_t>(i));
         }
-        CHECK(expected.size() > 100);
+        CHECK(expected.size() > 80);
         for (const int64_t frame : expected) CHECK(heard.count(frame) == 1);
     }
 }
@@ -352,7 +372,8 @@ static void render_mistake_playsNoneOfTheTile() {
     Game game;
     game.reset(&song);
     // As the app does: only a tile that was hit goes to the mixer
-    const int tile = game.tap(3, 0);
+    game.tap(0, 0);
+    const int tile = game.tap(3, 1.0);
     if (tile >= 0) mixer.tap(song.tiles[static_cast<size_t>(tile)], 7);
     std::vector<float> block(96);
     mixer.render(block.data(), 96, 0);
@@ -487,23 +508,28 @@ static void tap_atEverySpeed_countsWithin120msReal() {
     const Song song = small();
     for (const double speed : {0.6, 1.0, 1.5}) {
         const double window = Game::kWindow * speed;  // real seconds, in song seconds
+        // The second tile, at 1 s in column 2: the first one takes a tap at any time
+        const auto started = [&song, speed](Game& game) {
+            CHECK(game.reset(&song, speed));
+            CHECK(game.tap(0, 0) == 0);
+        };
         Game insideEarly, insideLate, outsideEarly, outsideLate;
-        CHECK(insideEarly.reset(&song, speed));
-        CHECK(insideEarly.tap(0, 0 - window + 0.001) == 0);
-        CHECK(insideLate.reset(&song, speed));
-        CHECK(insideLate.tap(0, 0 + window - 0.001) == 0);
-        CHECK(outsideEarly.reset(&song, speed));
-        CHECK(outsideEarly.tap(0, 0 - window - 0.001) == -1);
+        started(insideEarly);
+        CHECK(insideEarly.tap(2, 1 - window + 0.001) == 1);
+        started(insideLate);
+        CHECK(insideLate.tap(2, 1 + window - 0.001) == 1);
+        started(outsideEarly);
+        CHECK(outsideEarly.tap(2, 1 - window - 0.001) == -1);
         CHECK(outsideEarly.state().reason == Reason::TooEarly);
-        CHECK(outsideLate.reset(&song, speed));
-        CHECK(outsideLate.tap(0, 0 + window + 0.001) == -1);
+        started(outsideLate);
+        CHECK(outsideLate.tap(2, 1 + window + 0.001) == -1);
         CHECK(outsideLate.state().reason == Reason::TooLate);
         // A missed tile is seen after the window plus the grace, in real time too
         Game missed;
-        CHECK(missed.reset(&song, speed));
-        missed.update(0 + (Game::kWindow + Game::kGrace) * speed - 0.001);
+        started(missed);
+        missed.update(1 + (Game::kWindow + Game::kGrace) * speed - 0.001);
         CHECK(missed.state().reason == Reason::None);
-        missed.update(0 + (Game::kWindow + Game::kGrace) * speed + 0.001);
+        missed.update(1 + (Game::kWindow + Game::kGrace) * speed + 0.001);
         CHECK(missed.state().reason == Reason::Missed);
     }
 }
@@ -528,7 +554,7 @@ static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
     constexpr int64_t second = 1'000'000'000;
     const double speed = 1.5;
     const int64_t offset = 250'000'000;  // 250 ms: the sound comes later than the app thinks
-    const Song song = parseSong("1 0.25 60 1\n");
+    const Song song = parseSong("0 0.25 60 1\n1 0.25 60 1\n");
     SongClock clock;
     clock.start(5 * second, 5 * second, speed);
     // The app reads the clock at (now - offset): the tile touches the line offset later in real time
@@ -536,10 +562,12 @@ static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
     CHECK(std::fabs(clock.at(touchNs - offset) - 1.0) < 1e-9);
     Game game;
     CHECK(game.reset(&song, speed));
-    CHECK(game.tap(0, clock.at(touchNs - offset)) == 0);
+    CHECK(game.tap(0, 0) == 0);
+    CHECK(game.tap(0, clock.at(touchNs - offset)) == 1);
     // At the moment the tile would touch without the offset, the tap is too early by the offset
     Game early;
     CHECK(early.reset(&song, speed));
+    CHECK(early.tap(0, 0) == 0);
     CHECK(early.tap(0, clock.at(touchNs - 2 * offset)) == -1);
     CHECK(early.state().reason == Reason::TooEarly);
 
@@ -558,6 +586,88 @@ static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
     }
     const int64_t heard = startFrame + std::llround(1.0 * rate / speed);
     CHECK(out[heard - 1] == 0 && out[heard] != 0);
+}
+
+// A song that waits for its first tap: silent until then, and from the block that takes the tap every note
+// keeps its time from that tap, at every speed, in Bluetooth mode too. The first note starts as every
+// tapped note does
+static void render_startedByATap_runsFromTheTapsBlock() {
+    const Piano piano = click();
+    constexpr int rate = 1000, buffer = 96;
+    constexpr int64_t second = 1'000'000'000;
+    // All at the pitch of the click, so each note is one frame of sound
+    const Song song = parseSong("0.4 0.25 60 1\n1.4 0.25 60 3\n2.4 0.25 60 L\n");
+    for (const double speed : {0.6, 1.0, 1.5}) {
+        for (const SongMode mode : {SongMode::Play, SongMode::Automatic}) {
+            Mixer mixer;
+            mixer.prepare(&piano, rate);
+            mixer.startSong(&song, Mixer::kAtFirstTap, speed, mode);
+            std::vector<float> out;
+            std::vector<float> block(buffer);
+            const auto renderTo = [&](size_t frames) {
+                while (out.size() < frames) {
+                    mixer.render(block.data(), buffer, static_cast<int64_t>(out.size()));
+                    out.insert(out.end(), block.begin(), block.end());
+                }
+            };
+            renderTo(4800);
+            CHECK(mixer.startFrame() == Mixer::kAtFirstTap);
+            const auto tapped = static_cast<int64_t>(out.size());
+            mixer.tap(song.tiles[0], 7);
+            renderTo(out.size() + 4800);
+
+            const int64_t start = mixer.startFrame();
+            CHECK(start == tapped - std::llround(0.4 * rate / speed));
+            std::vector<int64_t> heard;
+            for (size_t i = 0; i < out.size(); ++i) {
+                if (out[i] != 0) heard.push_back(static_cast<int64_t>(i));
+            }
+            std::vector<int64_t> expected{tapped};
+            // Bluetooth mode plays the second tile by itself, and the first one not a second time
+            if (mode == SongMode::Automatic) expected.push_back(start + std::llround(1.4 * rate / speed));
+            expected.push_back(start + std::llround(2.4 * rate / speed));
+            CHECK(heard == expected);
+            CHECK(mode != SongMode::Automatic || out[static_cast<size_t>(tapped)] < 0.6f * 16000 / 32768 * 1.5f);
+            Started started{};
+            CHECK(mixer.popStarted(started) && started.frame == tapped);
+
+            // The clock from that frame: the first tile is on the line as its note is heard, and the second
+            // one reaches it exactly its own time later
+            SongClock clock;
+            const int64_t heardNs = 10 * second;
+            clock.start(SongClock::originFrom(tapped, heardNs, start, rate), heardNs, speed);
+            CHECK(std::fabs(clock.at(heardNs) - 0.4) < 1e-3);
+            CHECK(std::fabs(clock.at(heardNs + std::llround(1.0 / speed * second)) - 1.4) < 1e-3);
+        }
+    }
+    // Stopped before the first tap: the song never starts
+    Mixer mixer;
+    mixer.prepare(&piano, rate);
+    mixer.startSong(&song, Mixer::kAtFirstTap);
+    std::vector<float> block(buffer);
+    mixer.render(block.data(), buffer, 0);
+    mixer.stop();
+    mixer.render(block.data(), buffer, buffer);
+    mixer.tap(song.tiles[0], 7);
+    mixer.render(block.data(), buffer, 2 * buffer);
+    CHECK(mixer.startFrame() == Mixer::kAtFirstTap);
+}
+
+// A first tap still waiting when the stream closes does not start the next song
+static void prepare_tapLeftOver_nextSongStillWaits() {
+    const Piano piano = click();
+    const Song song = small();
+    Mixer mixer;
+    mixer.prepare(&piano, 1000);
+    std::vector<float> block(96);
+    mixer.startSong(&song, Mixer::kAtFirstTap);
+    mixer.render(block.data(), 96, 0);
+    mixer.tap(song.tiles[0], 7);
+    mixer.stop();
+    mixer.prepare(&piano, 1000);
+    mixer.startSong(&song, Mixer::kAtFirstTap);
+    mixer.render(block.data(), 96, 0);
+    CHECK(mixer.startFrame() == Mixer::kAtFirstTap);
 }
 
 // In Bluetooth mode the mixer plays every note, also the tiles', without a tap, and is not a listen
@@ -586,10 +696,10 @@ struct FlashResult {
     double most;  // the most flashes a second anywhere
 };
 
-static FlashResult flashes(const Song& song, double speed, bool fades) {
+static FlashResult flashes(const Song& song, int line, double speed, bool fades) {
     constexpr int FPS = 60;
     constexpr double PIXELS = 464, GAP = 12, FADE = 0.55;
-    constexpr int TOP = 128, LINE = 580, BOTTOM = 844, POINT = 12;
+    constexpr int TOP = 128, BOTTOM = 844, POINT = 12;
     constexpr double DARK = 0.01, WHITE = 0.9;
     constexpr int POINTS = (BOTTOM - TOP) / POINT + 1;  // range(TOP, BOTTOM, POINT) in Python
     struct Series {
@@ -610,7 +720,7 @@ static FlashResult flashes(const Song& song, double speed, bool fades) {
             int count = 0;
             for (const SongTile& tile : song.tiles) {
                 if (tile.column != column || !(-2 < tile.start - now && tile.start - now < 1.5)) continue;
-                const double bottom = LINE - (tile.start - now) * PIXELS;
+                const double bottom = line - (tile.start - now) * PIXELS;
                 const double alpha = fades && now > tile.start ? std::max(0.0, 1 - (now - tile.start) / FADE) : 1.0;
                 if (count < 32) shown[count++] = {bottom - tile.length * PIXELS + GAP, bottom, alpha};
             }
@@ -660,18 +770,23 @@ static FlashResult flashes(const Song& song, double speed, bool fades) {
     return result;
 }
 
-// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed
+// No song flashes more than 3 times a second over more than 5.4 cm² (WCAG 2.3.1), at any speed and with the
+// red line at each of its heights
 static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
     const double limit = 5.4 / (0.0163 * 0.0163) / 97.5;  // dp of column height on a phone 6.4 cm wide
+    // The red line on a screen 844 dp high at Low, Medium and High, as `LineHeight` in Settings.kt
+    constexpr int kLines[] = {580, 540, 490};
     for (const Expected& expected : kSongs) {
         const Song song = loadSong(expected.name);
         if (song.tiles.empty()) continue;
         int worst = 0;
-        for (int percent = 60; percent <= 150; percent += 10) {
-            for (const bool fades : {true, false}) {
-                const FlashResult result = flashes(song, percent / 100.0, fades);
-                worst = std::max(worst, result.height);
-                CHECK_SONG(result.height <= limit, expected.name);
+        for (const int line : kLines) {
+            for (int percent = 60; percent <= 150; percent += 10) {
+                for (const bool fades : {true, false}) {
+                    const FlashResult result = flashes(song, line, percent / 100.0, fades);
+                    worst = std::max(worst, result.height);
+                    CHECK_SONG(result.height <= limit, expected.name);
+                }
             }
         }
         std::printf("%-24s most flashing height %d dp (limit %.0f)\n", expected.name, worst, limit);
@@ -720,26 +835,27 @@ static void render_startAndStopInOneBlock_keepsTheOrder() {
     CHECK(mixer.sounding() == 1);
 }
 
-// No sound timestamp when a song starts: the first one is taken at once while the tiles stand still
-static void snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill() {
+// A measurement is taken at once while song time stays below `stillUntil`, else it eases in
+static void snap_belowStillUntil_takesTheMeasurementAtOnce() {
     constexpr int64_t second = 1'000'000'000, delay = 200'000'000;
+    constexpr double still = 0;  // the first tile's time: the tiles stand until then
     const int64_t origin = 5 * second;
     SongClock clock;
     clock.start(origin, 3 * second);  // song time -2 now, as the tiles stand still
     clock.observe(origin + delay);
-    clock.snap(3 * second + second / 2, Game::kLead);
+    clock.snap(3 * second + second / 2, still);
     CHECK(std::fabs(clock.at(origin + delay)) < 1e-9);
 
     // Once the tiles move, a measurement only eases in
     clock.observe(origin + 2 * delay);
-    clock.snap(origin + delay, Game::kLead);
+    clock.snap(origin + delay, still);
     CHECK(std::fabs(clock.at(origin + delay)) < 1e-9);
 
     // A measurement that would put the tiles past the still point eases in too
     SongClock early;
     early.start(origin, 3 * second);
     early.observe(origin - 2 * second);
-    early.snap(3 * second + second / 2, Game::kLead);
+    early.snap(3 * second + second / 2, still);
     CHECK(std::fabs(early.at(origin)) < 1e-9);
 }
 
@@ -783,11 +899,14 @@ static void withJavaThread_unattachedThread_isDetachedAfterTheCall() {
 int main() {
     render_tapAndStopInOneBlock_fadesTheNote();
     render_startAndStopInOneBlock_keepsTheOrder();
-    snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill();
+    snap_belowStillUntil_takesTheMeasurementAtOnce();
     withJavaThread_unattachedThread_isDetachedAfterTheCall();
     parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
     parseSong_notesAtOnce_areOneTile();
     tap_inTime_hitsTheTile();
+    tap_onTheFirstTile_startsAtAnyTime();
+    prepare_tapLeftOver_nextSongStillWaits();
+    render_startedByATap_runsFromTheTapsBlock();
     tap_mistake_endsTheSong();
     stop_duringASong_keepsTheResult();
     percentFor_almostAll_isRoundedDown();
