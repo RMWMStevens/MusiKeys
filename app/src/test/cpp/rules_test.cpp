@@ -821,8 +821,8 @@ static void render_startAndStopInOneBlock_keepsTheOrder() {
     CHECK(mixer.sounding() == 1);
 }
 
-// No sound timestamp when a song starts: the first one is taken at once while the tiles stand still
-static void snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill() {
+// A measurement is taken at once while song time stays below `stillUntil`, else it eases in
+static void snap_belowStillUntil_takesTheMeasurementAtOnce() {
     constexpr int64_t second = 1'000'000'000, delay = 200'000'000;
     constexpr double still = 0;  // the first tile's time: the tiles stand until then
     const int64_t origin = 5 * second;
@@ -885,7 +885,7 @@ static void withJavaThread_unattachedThread_isDetachedAfterTheCall() {
 int main() {
     render_tapAndStopInOneBlock_fadesTheNote();
     render_startAndStopInOneBlock_keepsTheOrder();
-    snap_lateTimestamp_isTakenAtOnceWhileTheTilesStandStill();
+    snap_belowStillUntil_takesTheMeasurementAtOnce();
     withJavaThread_unattachedThread_isDetachedAfterTheCall();
     parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
     parseSong_notesAtOnce_areOneTile();

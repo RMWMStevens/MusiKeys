@@ -30,7 +30,7 @@ class Settings(
         get() = readInt(TIMING_BLUETOOTH, 0)
         set(value) = writeInt(TIMING_BLUETOOTH, value.coerceIn(-500, 500))
 
-    /** On at first: while the sound goes to Bluetooth the song plays by itself and the taps are checked. */
+    /** On at first: while the sound goes to Bluetooth the first tap starts a song that plays by itself. */
     var bluetoothMode: Boolean
         get() = read(BLUETOOTH_MODE, true)
         set(value) = write(BLUETOOTH_MODE, value)
