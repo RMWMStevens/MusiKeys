@@ -396,8 +396,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Puts the red line at the chosen height. The pictures stay: only their places move. */
     private fun showLine() {
         val shown = art ?: return
-        val share = settings.lineHeight.share
-        Native.setLine(shown.lineY(share), shown.labelTop(share))
+        Native.setLine(shown.lineY(settings.lineHeight.share))
     }
 
     private fun setUpSettings() {
@@ -660,6 +659,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         rebuildArt(width, height)
     }
 
+    /** Puts "Play again" at the height of the red line, so the finger finds it where it was playing. */
+    private fun placeAgain() {
+        val shown = art ?: return
+        val again = findViewById<Button>(R.id.again)
+        findViewById<View>(R.id.end_buttons).minimumHeight =
+            shown.lineFromBottom(settings.lineHeight.share).toInt() + again.minHeight / 2
+    }
+
     /** Redraws the pictures when the size or the less motion setting changed; keeps them otherwise. */
     private fun rebuildArt(width: Int, height: Int) {
         val animations = !lessMotionNow()
@@ -695,6 +702,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // A song may have been chosen, or the line moved, while the pictures were drawn
         if (song.title != drawnTitle) drawTopBars()
         showLine()
+        placeAgain()  // the end screen may be open when the size changes
         playButton.isEnabled = true
         settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = true
         settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = true
@@ -837,6 +845,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // TalkBack reads this when the screen appears, so it says why the song stopped before anything else
         end.accessibilityPaneTitle = getString(title(shown.reason))
         end.scrollTo(0, 0)
+        placeAgain()
         show(Screen.End)
         Log.i("MusiKeys", Native.stats())
     }

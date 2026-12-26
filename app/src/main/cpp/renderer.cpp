@@ -116,10 +116,9 @@ void Renderer::setTopBars(Picture waiting, Picture playing) {
     changed_.notify_all();
 }
 
-void Renderer::setLine(float lineY, float labelTop) {
+void Renderer::setLine(float lineY) {
     std::lock_guard<std::mutex> guard(lock_);
     nextLayout_.lineY = lineY;
-    nextLayout_.labelTop = labelTop;
     pending_ = true;
     changed_.notify_all();
 }
@@ -152,7 +151,6 @@ void Renderer::run() {
             if (!nextTopBars_.empty() && !textures_.empty() && surface_ != EGL_NO_SURFACE) uploadTopBars();
             // The line moves without new pictures
             layout_.lineY = nextLayout_.lineY;
-            layout_.labelTop = nextLayout_.labelTop;
         }
         if (surface_ == EGL_NO_SURFACE || textures_.empty()) {
             moving = false;
