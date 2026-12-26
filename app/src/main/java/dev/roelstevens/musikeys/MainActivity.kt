@@ -152,9 +152,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var earnScreen: View
     private lateinit var earn: SongsToEarn
     private var timingScreen: TimingScreen? = null  // built when the Timing screen inflates
-    private var rows = listOf<View>()
-    private var lockedRows = listOf<View>()
-    private lateinit var toEarnTitle: View
+    private lateinit var songList: SongList
+    private lateinit var songsHeader: View  // inside the list, so its views are looked up in it
 
     private var screen = Screen.Songs
     private var song = Song.all.first()
@@ -210,11 +209,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         stopButton.accessibilityDelegate = asButton  // a plain View: TalkBack would not say it can be pressed
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
-        toEarnTitle = findViewById(R.id.to_earn_title)
-        earn = SongsToEarn(this, progress, ::addRow, ::takeSound, ::giveSoundBack, ::choose) { settings.speed.percent }
-        setUpSongs(rebuilt = savedInstanceState != null)
+        earn = SongsToEarn(this, progress, ::dressRow, ::takeSound, ::giveSoundBack, ::choose) { settings.speed.percent }
         dress()
-        findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
+        setUpSongs()
         audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
 
         Native.attach(this, applicationContext)
@@ -256,7 +253,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<GrandPianoView>(R.id.grand).face = bold
         findViewById<StarsView>(R.id.count_stars).size = 26 * resources.displayMetrics.density
         val faces = mapOf(
-            serif to listOf(R.id.songs_title, R.id.to_earn_title, R.id.tune, R.id.percent, R.id.end_title),
+            serif to listOf(R.id.songs_title, R.id.tune, R.id.percent, R.id.end_title),
             plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text, R.id.speed_only),
             bold to listOf(
                 R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
@@ -315,49 +312,38 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
     }
 
-    /** Adds the row of one song: its title and composer, read by TalkBack as one button. */
-    private fun addRow(list: ViewGroup, entry: Song): View {
-        val row = layoutInflater.inflate(R.layout.row, list, false)
-        row.findViewById<TextView>(R.id.row_title).apply { text = entry.title; typeface = serif }
-        row.findViewById<TextView>(R.id.row_composer).apply { text = entry.composer; typeface = plain }
+    /** The look of a new row of a song list: TalkBack reads it as one button. */
+    private fun dressRow(row: View) {
+        row.findViewById<TextView>(R.id.row_title).typeface = serif
+        row.findViewById<TextView>(R.id.row_composer).typeface = plain
         row.findViewById<StarsView>(R.id.row_stars).size = 18 * resources.displayMetrics.density
         row.accessibilityDelegate = asButton
-        list.addView(row)
-        return row
     }
 
-    private fun setUpSongs(rebuilt: Boolean) {
-        val list = findViewById<ViewGroup>(R.id.list)
-        fun songRow(entry: Song) = addRow(list, entry).apply { setOnClickListener { choose(entry) } }
-        val (toEarn, first) = Song.all.partition { it.toEarn }
-        rows = first.map(::songRow)
-        fun addEarnRows() {
-            rows += toEarn.map(::songRow)
-            val earnList = findViewById<ViewGroup>(R.id.to_earn_list)
-            lockedRows = toEarn.map { entry ->
-                addRow(earnList, entry).apply {
-                    findViewById<View>(R.id.row_stars).visibility = View.GONE
-                    findViewById<View>(R.id.row_lock).visibility = View.VISIBLE
-                    contentDescription = getString(R.string.locked_row, entry.title, entry.composer)
-                    setOnClickListener { showSongsToEarn(entry) }
-                }
-            }
+    /** A row of the songs screen: the stars of an open song, or the lock of one still to earn. */
+    private fun bindRow(row: View, entry: Song) {
+        val open = progress.isOpen(entry)
+        val stars = progress.starsOf(entry)
+        row.findViewById<StarsView>(R.id.row_stars).apply {
+            visibility = visibleIf(open)
+            count = stars
         }
-        // The songs to earn stand below the first screen: on a fresh start their rows are made after the first
-        // frame, so the app starts no slower for them. A screen built again must be whole at once, or it comes
-        // back scrolled less far
-        if (rebuilt) {
-            addEarnRows()
-        } else {
-            list.post {
-                addEarnRows()
-                fillSongs()
-            }
-        }
+        row.findViewById<View>(R.id.row_lock).visibility = visibleIf(!open)
+        row.contentDescription =
+            if (open) getString(R.string.song_row, entry.title, entry.composer, stars)
+            else getString(R.string.locked_row, entry.title, entry.composer)
+        row.setOnClickListener { if (open) choose(entry) else showSongsToEarn(entry) }
+    }
+
+    /** Called after [dress]: what stands above the songs moves into the list here. */
+    private fun setUpSongs() {
+        songsHeader = findViewById(R.id.songs_header)
+        findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
         findViewById<View>(R.id.choose_a_song).setOnClickListener { showSongsToEarn(progress.locked.first()) }
         findViewById<View>(R.id.open_choose).setOnClickListener { showSongsToEarn(progress.locked.first()) }
         findViewById<View>(R.id.earn_back).setOnClickListener { showSongs() }
         setUpAbout(R.id.stars_about, R.id.stars_text)
+        songList = SongList(findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow) { it.typeface = serif }
     }
 
     /** An (i) button with the text it shows and hides, closed at first. */
@@ -589,30 +575,23 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun fillSongs() {
         // An opened song stands below the first ones; the others stand under "To earn"
-        for ((entry, row) in Song.all.zip(rows)) {
-            row.visibility = visibleIf(progress.isOpen(entry))
-            val stars = progress.starsOf(entry)
-            row.findViewById<StarsView>(R.id.row_stars).count = stars
-            row.contentDescription = getString(R.string.song_row, entry.title, entry.composer, stars)
-        }
-        for ((entry, row) in Song.all.filter { it.toEarn }.zip(lockedRows)) {
-            row.visibility = visibleIf(!progress.isOpen(entry))
-        }
-        toEarnTitle.visibility = visibleIf(progress.locked.isNotEmpty())
+        val (open, locked) = Song.all.partition { progress.isOpen(it) }
+        val first = open.sortedBy { it.toEarn }
+        songList.show(if (locked.isEmpty()) first else first + null + locked)
         showCount(progress.count())
     }
 
     /** What stands above the list: the stars towards the next song, or what they can open. */
     private fun showCount(count: Count) {
-        val stars = findViewById<StarsView>(R.id.count_stars)
+        val stars = songsHeader.findViewById<StarsView>(R.id.count_stars)
         stars.visibility = visibleIf(count is Count.Stars)
         if (count is Count.Stars) stars.count = count.towardsNext
-        findViewById<TextView>(R.id.count_text).text = when (count) {
+        songsHeader.findViewById<TextView>(R.id.count_text).text = when (count) {
             is Count.Stars -> getString(R.string.stars_of_three, count.towardsNext)
             is Count.ToOpen -> resources.getQuantityString(R.plurals.songs_to_open, count.songs, count.songs)
             Count.AllOpen -> getString(R.string.all_open)
         }
-        findViewById<View>(R.id.choose_a_song).visibility = visibleIf(count is Count.ToOpen)
+        songsHeader.findViewById<View>(R.id.choose_a_song).visibility = visibleIf(count is Count.ToOpen)
     }
 
     private fun showSongsToEarn(picked: Song) {

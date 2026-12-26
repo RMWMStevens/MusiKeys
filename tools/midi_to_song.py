@@ -1,6 +1,10 @@
-"""Writes the song files of the app from the Mutopia MIDI files in tools/midi/.
+"""Writes the song files of the app.
 
-    python tools/midi_to_song.py
+    python tools/midi_to_song.py                  all songs
+    python tools/midi_to_song.py {id} {id} ...    only these
+
+A song comes from one of three places: a Mutopia MIDI file in tools/midi/ (`SONGS` below), such a file with its
+settings in tools/pieces/, or our own arrangement in tools/tunes/ (see tunes.py).
 
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
@@ -8,12 +12,13 @@ all. The line `pedal off` changes how the song sounds (default: pedal on). The a
 from its notes, so the file holds no gain.
 
 A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
-and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile.
+and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile. In a
+tune file, so does a note on the beat that comes that soon after a note between the beats.
 Where the right hand has no tile for over 3 s, chords of the left hand on the grid become tiles too. So do the
 left hand's notes on the grid where the song's `tune` says the tune goes on there. The first moment of a song
 is always a tile.
-The right hand is the first track of the file and all other tracks count as the left hand, unless `left_first`
-is set.
+In a MIDI file the right hand is the first track and all other tracks count as the left hand, unless
+`left_first` is set.
 
 The columns are chosen over the whole song: a higher note goes right and a lower one left as often as 4
 columns allow.
@@ -54,6 +59,7 @@ class Song:
     licence: str = "public domain"  # of the MIDI file, as the song file says it
     tune: tuple = ()           # (from, to) in quarter notes of the file, where the left hand has the tune
     hands: tuple = ()          # the right and left hand of a tune file, instead of a MIDI file
+    beats: frozenset = frozenset()  # of a tune file: the places on a beat
 
 
 def at_speed(speed, *ranges):
@@ -344,13 +350,16 @@ def tiles_of(song, right, left):
         top, short = (max(notes, key=lambda note: note.pitch) for notes in (group, before))
         return top.pitch >= short.pitch and top.length >= max(LONG, 2 * short.length) - 1e-3
 
+    def on_beat(group):
+        return round(group[0].place, 3) in song.beats
+
     tiles, last = {}, -9.0
     for start, group in moments(right):
         if not wanted(start, group):
             continue
         if start - last < GAP - 1e-3:
             # The first tile stays: add_tune_and_start would add it again, too close to the long note
-            if len(tiles) < 2 or not outlasts(group, tiles[last]):
+            if len(tiles) < 2 or not (outlasts(group, tiles[last]) or on_beat(group) and not on_beat(tiles[last])):
                 continue
             del tiles[last]
         tiles[start] = group
@@ -453,7 +462,7 @@ def tune_song(path):
     header, right, left = read_tune(path)
     speed = float(header["speed"])
     return Song(path.stem, f"{header['title']}, {header['by']}", 0, "", 0.25, at_speed(speed, (0, header["end"])),
-                pedal=header.get("pedal") == "on", hands=(right, left))
+                pedal=header.get("pedal") == "on", hands=(right, left), beats=frozenset(header["beats"]))
 
 
 def piece(path):
@@ -473,6 +482,10 @@ def all_songs(wanted):
     def named(name):
         return not wanted or name in wanted
 
+    known = {song.name for song in SONGS} | {path.stem for path in [*PIECES.glob("*.json"), *TUNES.glob("*.txt")]}
+    unknown = sorted(set(wanted) - known)
+    if unknown:
+        sys.exit(f"No song, piece or tune is called: {', '.join(unknown)}")
     return ([song for song in SONGS if named(song.name)]
             + [piece(path) for path in sorted(PIECES.glob("*.json")) if named(path.stem)]
             + [tune_song(path) for path in sorted(TUNES.glob("*.txt")) if named(path.stem)])

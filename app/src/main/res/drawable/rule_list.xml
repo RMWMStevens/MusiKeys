@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line between two songs of a list, as long as their rows -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/rule"
+    android:insetLeft="16dp"
+    android:insetRight="16dp" />

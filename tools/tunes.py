@@ -15,11 +15,15 @@ A tune file has header lines, then `---`, then the tune in bars:
 A note is a letter, `#` or `b`, and the octave (c4 is middle C), then `:` and its length in quarter notes when
 that is not 1. `r` is a rest, `c4+e4` two notes at once. `[C]`, `[G7]`, `[Am]`, `[F#m7]`, `[Bb]`, `[C/E]` set
 the chord of the left hand from that point on. Bars end with `|`. Every bar holds what the meter says, except
-the first and the last (a pickup and what is left of it).
+the first and the last (a pickup and what is left of it). A tune whose bars differ in length is written as one
+long bar, with the whole length as its meter (`59/4`): the bar check is then off.
 
-The left hand's styles: `block` (the chord held), `oompah` (low note, chord, fifth, chord on the quarter
-notes), `waltz` (low note, chord, chord), `lilt` (for 6/8: low note, chord, on each half of the bar), `broken`
-(eighth notes over the chord), `none`.
+Only a note on a 16th gets a tile. So some tunes write 0.76 and 0.24 (or 1.51 and 0.49) for 0.75 and 0.25: the
+short note sounds, but it gets no tile and cannot take the tile of the note after it. Keep those lengths.
+
+The left hand's styles: `block` (the chord held), `oompah` (low note, chord, second bass note, chord on the
+quarter notes), `waltz` (low note, chord, chord), `lilt` (for 6/8: low note, chord, on each half of the bar),
+`broken` (eighth notes over the chord), `none`. The semitones of `play` move the tune only, not the chords.
 """
 import re
 from pathlib import Path
@@ -56,7 +60,8 @@ def chord(text):
 
 
 def read_body(body, bar_length):
-    """Returns the notes as (place, length, pitch), the chords as (place, chord), the bar starts and the end."""
+    """Returns the notes as (place, length, pitch), the chords as (place, chord), the bar starts, the length of
+    the pickup and the end."""
     notes, chords, starts, place = [], [], [], 0.0
     bars = [bar.split() for bar in body.split("|")]
     bars = [bar for bar in bars if bar]
@@ -118,7 +123,13 @@ def left_hand(style, chords, starts, pickup, end, bar_length):
             if value:
                 if style == "oompah":
                     if count % 2 == 0:
-                        bass = low(value) if count % 4 == 0 else low(value) + 7
+                        root, fifth = value[1][0], value[1][2]
+                        if count % 4 == 0:
+                            bass = low(value)
+                        elif value[0] != root:  # another low note: then the chord's root
+                            bass = 36 + root
+                        else:
+                            bass = low(value) + (fifth - root) % 12
                         notes.append((place, length, bass))
                     else:
                         notes += [(place, length, note) for note in close(value)]
@@ -140,7 +151,8 @@ def left_hand(style, chords, starts, pickup, end, bar_length):
 
 
 def read_tune(path):
-    """Returns the header of a tune file, and its right and left hand in quarter notes."""
+    """Returns the header of a tune file, and its right and left hand in quarter notes. `header["beats"]` holds
+    the places of the tune that are on a beat."""
     head, _, body = Path(path).read_text(encoding="utf-8").partition("\n---\n")
     header = dict(line.split(": ", 1) for line in head.splitlines() if ": " in line)
     upper, lower = header["meter"].split("/")
@@ -152,11 +164,15 @@ def read_tune(path):
     # The next time through starts on a whole bar
     whole = bar_length * -(-(end - 1e-3) // bar_length)
     right, left, base = [], [], 0.0
+    beat = 1.5 if lower == "8" and int(upper) % 3 == 0 else 1.0
+    header["beats"] = set()
     for entry in header["play"].split(","):
         style, shift = re.match(r"\s*([a-z]+)\s*([+-]\d+)?\s*$", entry).groups()
         if style not in STYLES:
             raise ValueError(f"{path}: '{style}' is no left-hand style")
         right += [(base + place, length, note + int(shift or 0)) for place, length, note in notes]
+        header["beats"] |= {round(base + place, 3) for place, _, _ in notes
+                            if abs((place - pickup) / beat - round((place - pickup) / beat)) < 1e-3}
         left += [(base + place, length, note)
                  for place, length, note in left_hand(style, chords, starts, pickup, end, bar_length)]
         base += whole

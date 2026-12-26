@@ -199,7 +199,6 @@ data class Song(
             Song("trepak", "Trepak", "Tchaikovsky", toEarn = true),
             Song("aida_triumphal_march", "Triumphal March from Aida", "Verdi", toEarn = true),
             Song("trumpet_tune", "Trumpet Tune", "Purcell", toEarn = true),
-            Song("trumpet_voluntary", "Trumpet Voluntary", "Clarke", toEarn = true),
             Song("twinkle_twinkle", "Twinkle, Twinkle, Little Star", "Traditional", toEarn = true),
             Song("up_on_the_housetop", "Up on the Housetop", "Hanby", toEarn = true),
             Song("va_pensiero", "Va, pensiero", "Verdi", toEarn = true),

@@ -4,7 +4,7 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 
 ## Songs
 
-`tools/midi_to_song.py` makes each file. Most of the classical pieces come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The other songs are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+`tools/midi_to_song.py` makes each file. The songs with a Mutopia link come from a MIDI file in `tools/midi/`, with the notes that differ from a printed score put right. The others are our own arrangement, written in `tools/tunes/`, with the melody checked against the `print` their row links. `tools/midi/canon_per_3_violini_e_basso.mid` is Michael Fischer v. Mollard's file, unchanged, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 | Files | What | Maker | Licence | Source |
 |---|---|---|---|---|
@@ -180,7 +180,6 @@ Every song, sound, font and library in MusiKeys, with its maker, licence and sou
 | `songs/three_blind_mice.txt` | Three Blind Mice | Traditional | Public domain | [print](https://commons.wikimedia.org/wiki/File:3BlindMice.jpg) |
 | `songs/toreador_song.txt` | Toreador Song | Georges Bizet | Public domain | [print](https://www.mutopiaproject.org/ftp/BizetG/prelude/prelude.ly) |
 | `songs/trumpet_tune.txt` | Trumpet Tune | Henry Purcell | Public domain | [print](https://archive.org/details/trumpet_tune_purcell) |
-| `songs/trumpet_voluntary.txt` | Trumpet Voluntary | Jeremiah Clarke | Public domain | [print](https://archive.org/details/imslp-tune-clarke-jeremiah) |
 | `songs/twinkle_twinkle.txt` | Twinkle, Twinkle, Little Star | Traditional | Public domain | [print](https://fr.wikipedia.org/wiki/Ah_%21_vous_dirai-je%2C_maman) |
 | `songs/up_on_the_housetop.txt` | Up on the Housetop | Benjamin Hanby | Public domain | [print](https://archive.org/details/goldenbookoffavo0021john) |
 | `songs/va_pensiero.txt` | Va, pensiero | Giuseppe Verdi | Public domain | [print](https://commons.wikimedia.org/wiki/File:Va,_pensiero.jpg) |
