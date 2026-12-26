@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Inflated by the timing_stub ViewStub in main.xml when the Timing screen first opens.
-     The field shows through between the top bar and the bottom panel -->
+     The field shows through between the help text and the bottom panel -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/timing"
@@ -39,6 +39,21 @@
             android:textSize="24sp" />
     </LinearLayout>
 
+    <!-- Under the top bar, so the panel at the bottom is one row: on a screen of 700 dp or higher the red line
+         stays in sight at its lowest -->
+    <TextView
+        android:id="@+id/timing_help"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/ground"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp"
+        android:text="@string/timing_help"
+        android:textColor="@color/ink"
+        android:textSize="20sp" />
+
     <Space
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -48,54 +63,37 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/ground"
-        android:gravity="center_horizontal"
-        android:orientation="vertical"
+        android:gravity="center"
+        android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingTop="14dp"
         android:paddingEnd="16dp"
         android:paddingBottom="@dimen/bottom_gap">
 
-        <TextView
-            android:id="@+id/timing_help"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/timing_help"
-            android:textColor="@color/ink"
-            android:textSize="20sp" />
+        <Button
+            android:id="@+id/timing_minus"
+            style="@style/Circle"
+            android:contentDescription="@string/timing_earlier"
+            android:text="@string/minus" />
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/timing_screen_value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:accessibilityLiveRegion="polite"
+            android:fontFeatureSettings="lnum"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:gravity="center"
+            android:minWidth="90dp"
+            android:textColor="@color/ink"
+            android:textSize="26sp"
+            tools:text="0 ms" />
 
-            <Button
-                android:id="@+id/timing_minus"
-                style="@style/Circle"
-                android:contentDescription="@string/timing_earlier"
-                android:text="@string/minus" />
-
-            <TextView
-                android:id="@+id/timing_screen_value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:fontFeatureSettings="lnum"
-                android:layout_marginStart="20dp"
-                android:layout_marginEnd="20dp"
-                android:gravity="center"
-                android:minWidth="90dp"
-                android:textColor="@color/ink"
-                android:textSize="26sp"
-                tools:text="0 ms" />
-
-            <Button
-                android:id="@+id/timing_plus"
-                style="@style/Circle"
-                android:contentDescription="@string/timing_later"
-                android:text="@string/plus" />
-        </LinearLayout>
+        <Button
+            android:id="@+id/timing_plus"
+            style="@style/Circle"
+            android:contentDescription="@string/timing_later"
+            android:text="@string/plus" />
     </LinearLayout>
 </LinearLayout>

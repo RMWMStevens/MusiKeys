@@ -2,6 +2,7 @@
 <!-- The red line height screen, inflated by the line_stub ViewStub in main.xml when it first opens.
      The field shows through between the top bar and the bottom panel -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/line"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -43,33 +44,47 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <dev.roelstevens.musikeys.ChoicesView
-        android:id="@+id/line_choices"
+    <!-- One row, so on a screen of 700 dp or higher the line stays in sight at its lowest -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/ground"
-        android:contentDescription="@string/line_height"
-        android:divider="@drawable/choice_gap"
+        android:gravity="center"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingTop="14dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="@dimen/bottom_gap"
-        android:showDividers="middle">
+        android:paddingBottom="@dimen/bottom_gap">
 
-        <RadioButton
-            android:id="@+id/line_low"
-            style="@style/Choice"
-            android:text="@string/line_low" />
+        <ImageButton
+            android:id="@+id/line_down"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/circle"
+            android:contentDescription="@string/line_lower"
+            android:rotation="90"
+            android:src="@drawable/icon_chevron" />
 
-        <RadioButton
-            android:id="@+id/line_medium"
-            style="@style/Choice"
-            android:text="@string/line_medium" />
+        <TextView
+            android:id="@+id/line_word"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:minWidth="130dp"
+            android:textColor="@color/ink"
+            android:textSize="26sp"
+            tools:text="Medium" />
 
-        <RadioButton
-            android:id="@+id/line_high"
-            style="@style/Choice"
-            android:text="@string/line_high" />
-    </dev.roelstevens.musikeys.ChoicesView>
+        <ImageButton
+            android:id="@+id/line_up"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:background="@drawable/circle"
+            android:contentDescription="@string/line_higher"
+            android:rotation="270"
+            android:src="@drawable/icon_chevron" />
+    </LinearLayout>
 </LinearLayout>

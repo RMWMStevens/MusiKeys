@@ -92,7 +92,8 @@ class SettingsTest {
         assertEquals(LineHeight.Medium, settings(store).lineHeight)
         assertFalse("line_height" in store)
         // The numbers themselves: a new order would change what players chose
-        listOf(LineHeight.Low, LineHeight.Medium, LineHeight.High).forEachIndexed { stored, height ->
+        val byNumber = listOf(LineHeight.Low, LineHeight.Medium, LineHeight.High, LineHeight.VeryLow, LineHeight.Lowest)
+        byNumber.forEachIndexed { stored, height ->
             settings(store).lineHeight = height
             assertEquals(stored, store["line_height"])
             assertEquals(height, settings(store).lineHeight)
@@ -100,10 +101,41 @@ class SettingsTest {
     }
 
     @Test
-    fun lineHeight_heights_riseFromWhereTheLineStood() {
+    fun lineHeight_heights_twoBelowWhereTheLineStoodAndTwoAbove() {
         assertEquals(1 - 580f / 844f, LineHeight.Low.share, 0.0001f)
         assertEquals(.36f, LineHeight.Medium.share)
         assertEquals(.42f, LineHeight.High.share)
+        assertEquals(.26f, LineHeight.VeryLow.share)
+        assertEquals(.21f, LineHeight.Lowest.share)
+        // The order the arrows go in
+        assertEquals(
+            listOf(LineHeight.Lowest, LineHeight.VeryLow, LineHeight.Low, LineHeight.Medium, LineHeight.High),
+            LineHeight.upwards,
+        )
+    }
+
+    @Test
+    fun speedOf_noOwnSpeed_followsTheSetting() {
+        val store = store()
+        settings(store).speed = SongSpeed.Fast
+        assertEquals(SongSpeed.Fast, settings(store).speedOf("ode_to_joy"))
+        assertFalse("speed_ode_to_joy" in store)
+    }
+
+    @Test
+    fun speedOf_afterAChoice_keepsItForThatSongOnly() {
+        val store = store()
+        settings(store).speed = SongSpeed.Fast
+        settings(store).setSpeedOf("ode_to_joy", SongSpeed.Slow)
+        assertEquals(SongSpeed.Slow, settings(store).speedOf("ode_to_joy"))
+        assertEquals("Other songs keep the setting", SongSpeed.Fast, settings(store).speedOf("mountain_king"))
+        assertEquals(SongSpeed.Fast, settings(store).speed)
+
+        // Picking the general speed for a song holds too, when the setting moves later
+        settings(store).setSpeedOf("mountain_king", SongSpeed.Fast)
+        settings(store).speed = SongSpeed.Normal
+        assertEquals(SongSpeed.Slow, settings(store).speedOf("ode_to_joy"))
+        assertEquals(SongSpeed.Fast, settings(store).speedOf("mountain_king"))
     }
 
     @Test

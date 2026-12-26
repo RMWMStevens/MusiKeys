@@ -25,6 +25,13 @@ enum class LineHeight(val share: Float, val word: Int) {
     Low(264f / 844f, R.string.line_low),
     Medium(.36f, R.string.line_medium),
     High(.42f, R.string.line_high),
+    VeryLow(.26f, R.string.line_very_low),
+    Lowest(.21f, R.string.line_lowest);
+
+    companion object {
+        /** All heights from the lowest to the highest, which is not the order they are stored in. */
+        val upwards = entries.sortedBy { it.share }
+    }
 }
 
 /** The settings, kept by [read] and [write] between starts and updates. */
@@ -46,6 +53,11 @@ class Settings(
     var speed: SongSpeed
         get() = SongSpeed.nearest(readInt(SPEED, SongSpeed.Normal.percent))
         set(value) = writeInt(SPEED, value.percent)
+
+    /** The speed of one song: its own once one is picked for it, until then [speed]. */
+    fun speedOf(songId: String) = SongSpeed.nearest(readInt("${SPEED}_$songId", speed.percent))
+
+    fun setSpeedOf(songId: String, value: SongSpeed) = writeInt("${SPEED}_$songId", value.percent)
 
     /** Where the red line stands, stored by its place in the list; Medium until the player chooses. */
     var lineHeight: LineHeight

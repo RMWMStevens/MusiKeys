@@ -257,14 +257,25 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<StarsView>(R.id.count_stars).size = 26 * resources.displayMetrics.density
         val faces = mapOf(
             serif to listOf(R.id.songs_title, R.id.to_earn_title, R.id.tune, R.id.percent, R.id.end_title),
-            plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text),
+            plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text, R.id.speed_only),
             bold to listOf(
                 R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
-                R.id.ask_speed,
+                R.id.ask_speed, R.id.end_speed_label, R.id.end_slow, R.id.end_normal, R.id.end_fast,
             ),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
         earn.setFaces(serif, plain, bold)
+        findViewById<ChoicesView>(R.id.end_speed_choices).onPress(::pickSongSpeed)
+    }
+
+    /** A speed picked on the end screen: kept for this song only, and the screen says so. */
+    private fun pickSongSpeed(index: Int) {
+        val speed = SongSpeed.entries[index]
+        settings.setSpeedOf(song.id, speed)
+        findViewById<TextView>(R.id.speed_only).apply {
+            text = getString(R.string.speed_this_song, getString(speed.word))
+            visibility = View.VISIBLE
+        }
     }
 
     /** The look of the Settings screen; called once its views inflate. */
@@ -289,7 +300,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun dressLine() {
         val faces = mapOf(
             serif to listOf(R.id.line_title),
-            bold to listOf(R.id.line_low, R.id.line_medium, R.id.line_high),
+            bold to listOf(R.id.line_word),
         )
         for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
     }
@@ -387,9 +398,30 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         lineScreen = findViewById(R.id.line)
         dressLine()
         findViewById<View>(R.id.line_back).setOnClickListener { show(Screen.Settings) }
-        findViewById<ChoicesView>(R.id.line_choices).onPress { index ->
-            settings.lineHeight = LineHeight.entries[index]
-            showLine()
+        findViewById<View>(R.id.line_down).setOnClickListener { stepLine(-1) }
+        findViewById<View>(R.id.line_up).setOnClickListener { stepLine(1) }
+    }
+
+    /** Moves the red line one height down (-1) or up (1). */
+    private fun stepLine(step: Int) {
+        val heights = LineHeight.upwards
+        settings.lineHeight = heights[(heights.indexOf(settings.lineHeight) + step).coerceIn(heights.indices)]
+        showLineWord()
+        showLine()
+    }
+
+    /** The word of the height on the red line screen, and which arrow still moves the line. */
+    private fun showLineWord() {
+        val height = settings.lineHeight
+        findViewById<TextView>(R.id.line_word).apply {
+            text = getString(height.word)
+            contentDescription = getString(R.string.line_row, getString(height.word))
+        }
+        for ((id, end) in listOf(R.id.line_down to LineHeight.upwards.first(), R.id.line_up to LineHeight.upwards.last())) {
+            findViewById<View>(id).apply {
+                isEnabled = height != end
+                alpha = if (isEnabled) 1f else .35f
+            }
         }
     }
 
@@ -486,7 +518,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Opens the red line height screen. It asks for no sound, so other music plays on. */
     private fun openLine() {
         ensureLine()
-        findViewById<ChoicesView>(R.id.line_choices).mark(settings.lineHeight.ordinal)
+        showLineWord()
         Native.startFalling()
         show(Screen.Line)
     }
@@ -595,7 +627,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         field.contentDescription = next.title
         ask.accessibilityPaneTitle = next.title
         drawTopBars()
-        val speed = settings.speed
+        val speed = settings.speedOf(next.id)
         findViewById<TextView>(R.id.ask_speed).apply {
             text = getString(R.string.song_speed_is, getString(speed.word))
             visibility = visibleIf(speed != SongSpeed.Normal)
@@ -699,6 +731,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun artIsReady(ready: GameArt, drawnTitle: String) {
         art = ready
+        // The words before a song stand right under the top bar, whose height follows the text size
+        val words = findViewById<View>(R.id.ask_words)
+        (words.layoutParams as ViewGroup.MarginLayoutParams).topMargin = ready.hudHeight.toInt()
+        words.requestLayout()
         // A song may have been chosen, or the line moved, while the pictures were drawn
         if (song.title != drawnTitle) drawTopBars()
         showLine()
@@ -738,7 +774,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun play() {
         if (art == null || !takeSound()) return
         val bluetooth = outputBluetooth
-        if (!Native.play(settings.speed.percent, timingNow(), settings.automatic(bluetooth))) {
+        if (!Native.play(settings.speedOf(song.id).percent, timingNow(), settings.automatic(bluetooth))) {
             giveSoundBack()
             return
         }
@@ -841,6 +877,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<TextView>(R.id.best).text =
             if (shown.outcome.isNewBest) getString(R.string.new_best) else getString(R.string.best, shown.outcome.best)
         findViewById<TextView>(R.id.tune).text = song.title
+        findViewById<ChoicesView>(R.id.end_speed_choices).mark(settings.speedOf(song.id).ordinal)
+        findViewById<View>(R.id.speed_only).visibility = View.INVISIBLE
         showAfter(shown.reason, progress.after(shown.openings))
         // TalkBack reads this when the screen appears, so it says why the song stopped before anything else
         end.accessibilityPaneTitle = getString(title(shown.reason))
