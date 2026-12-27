@@ -595,8 +595,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun openTiming() {
         ensureTiming()
         if (!takeSound()) return
+        // As in `startRound`: from this screen, only a drawing that could not be built again refuses
         if (!Native.startTiming(timingNow())) {
             giveSoundBack()
+            say(R.string.no_drawing)
             return
         }
         timingScreen?.refresh()
@@ -607,7 +609,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun openLine() {
         ensureLine()
         showLineWord()
-        Native.startFalling()
+        if (!Native.startFalling()) {
+            say(R.string.no_drawing)
+            return
+        }
         show(Screen.Line)
     }
 

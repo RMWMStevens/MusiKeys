@@ -165,9 +165,9 @@ public:
 
     // The Timing screen: a note a second with its tile, to set the timing by ear. Not while a song plays.
     bool startTiming(int offsetMs) {
-        if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
+        if (!ready || phase == Phase::Playing || phase == Phase::Timing || renderer.stuck()) return false;
         audio.takeDisconnect();
-        offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
+        offsetNs =static_cast<int64_t>(offsetMs) * 1'000'000;
         silent = false;
         // The draw thread starts the notes: a frame may still be reading what a start writes
         timingStarts = true;
@@ -178,12 +178,13 @@ public:
 
     // The red line height screen: the Timing screen's tiles, on the computer's clock and without any sound, so
     // other music plays on. Not while a song plays
-    void startFalling() {
-        if (phase == Phase::Playing) return;
+    bool startFalling() {
+        if (phase == Phase::Playing || renderer.stuck()) return false;
         silent = true;
         timingStarts = true;
         phase = Phase::Timing;
         renderer.redraw();
+        return true;
     }
 
     void stopTiming() {
@@ -601,7 +602,7 @@ NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().st
 NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {
     app().offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
 }
-NATIVE(void, startFalling)(JNIEnv*, jobject) { app().startFalling(); }
+NATIVE(jboolean, startFalling)(JNIEnv*, jobject) { return app().startFalling(); }
 NATIVE(void, stopTiming)(JNIEnv*, jobject) { app().stopTiming(); }
 
 NATIVE(jstring, stats)(JNIEnv* env, jobject) {
