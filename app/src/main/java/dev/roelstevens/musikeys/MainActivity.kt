@@ -561,7 +561,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val number = round
         val ms = Native.playedMs()
         playsWorker.execute {
-            val at =OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+            val at = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS)
                 .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
             try {
                 plays.add(Play(at, id, speed, number, hits, total, ms, reason))
