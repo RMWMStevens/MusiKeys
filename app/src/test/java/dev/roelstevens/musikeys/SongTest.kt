@@ -1,13 +1,12 @@
 package dev.roelstevens.musikeys
 
 import java.io.File
-import java.text.Normalizer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SongTest {
     @Test
-    fun all_everySong_inTheOrderOfTheList() {
+    fun all_openSongs_thenTheOnesToEarn() {
         val open = listOf(
             "Ode to Joy, Beethoven", "Minuet in G, Petzold", "Prelude in C, Bach", "Für Elise, Beethoven",
             "Gymnopédie No. 1, Satie", "The Entertainer, Joplin", "In the Hall of the Mountain King, Grieg",
@@ -27,7 +26,7 @@ class SongTest {
 
     @Test
     fun all_moreSongs_areByTitle() {
-        val titles = Song.all.filter { it.toEarn }.drop(14).map { sortKey(it.title) }
+        val titles = Song.all.filter { it.toEarn }.drop(14).map { it.sortKey }
         assertEquals(titles.sorted(), titles)
     }
 
@@ -38,21 +37,9 @@ class SongTest {
         assertEquals(Song.all.size, Song.all.map { it.title }.toSet().size)
     }
 
-    // The title without accents, case and punctuation
-    private fun sortKey(title: String) =
-        Normalizer.normalize(title.lowercase(), Normalizer.Form.NFD).filter { it.isLetterOrDigit() || it == ' ' }
-
     @Test
     fun all_furElise_keepsTheKeyOfTheFirstVersionsBest() {
         assertEquals("fur_elise", Song.all.single { it.title == "Für Elise" }.id)
-    }
-
-    @Test
-    fun file_everyNoteOn_changesOnlyPreludeAndRondo() {
-        val changed = Song.all.filter { it.file(everyNote = true) != it.file(everyNote = false) }
-        assertEquals(listOf("Prelude in C", "Rondo alla Turca"), changed.map { it.title })
-        assertEquals(listOf("prelude_in_c_every", "rondo_alla_turca_every"), changed.map { it.file(everyNote = true) })
-        for (song in Song.all) assertEquals(song.id, song.file(everyNote = false))
     }
 
     @Test

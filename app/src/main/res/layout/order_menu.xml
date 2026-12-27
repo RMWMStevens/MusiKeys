@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The menu of the order button. It scrolls when large text makes it higher than the screen -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/menu_panel">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/sort_by"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="4dp"
+            android:text="@string/sort_by"
+            android:textColor="@color/quiet"
+            android:textSize="16sp" />
+
+        <!-- One row per `SongSort`, in its order. The code sets each row's text -->
+        <RadioGroup
+            android:id="@+id/sorts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                style="@style/MenuRow"
+                android:drawableEnd="@drawable/menu_tick" />
+
+            <RadioButton
+                style="@style/MenuRow"
+                android:drawableEnd="@drawable/menu_tick" />
+
+            <RadioButton
+                style="@style/MenuRow"
+                android:drawableEnd="@drawable/menu_tick" />
+
+            <RadioButton
+                style="@style/MenuRow"
+                android:drawableEnd="@drawable/menu_tick" />
+        </RadioGroup>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="6dp"
+            android:background="#4A5A53" />
+
+        <CheckBox
+            android:id="@+id/group_by_difficulty"
+            style="@style/MenuRow"
+            android:drawableEnd="@drawable/menu_box"
+            android:text="@string/group_by_difficulty" />
+    </LinearLayout>
+</ScrollView>

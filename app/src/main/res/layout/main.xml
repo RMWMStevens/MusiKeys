@@ -356,6 +356,19 @@
                         android:textSize="32sp" />
 
                     <ImageButton
+                        android:id="@+id/open_order"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/press_circle"
+                        android:contentDescription="@string/order_songs"
+                        android:src="@drawable/icon_sort" />
+
+                    <!-- The room of the statistics button -->
+                    <Space
+                        android:layout_width="48dp"
+                        android:layout_height="48dp" />
+
+                    <ImageButton
                         android:id="@+id/open_settings"
                         android:layout_width="48dp"
                         android:layout_height="48dp"

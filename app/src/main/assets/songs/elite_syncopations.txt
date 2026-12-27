@@ -1,6 +1,7 @@
 # Elite Syncopations, Scott Joplin. From Mutopia 1540 (public domain) by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
+top 180
 0.0000 0.2500 72 4
 0.0000 0.2500 84 4
 0.2500 0.2500 69 3
@@ -340,7 +341,7 @@ pedal off
 45.7500 0.2500 67 2
 46.0000 0.2500 65 1
 46.0000 0.5000 53 L
-46.2500 0.2500 69 3
+46.2500 0.2500 69 2
 46.5000 0.2500 74 4
 46.5000 0.5000 57 L
 46.5000 0.5000 60 L

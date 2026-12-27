@@ -1,0 +1,13 @@
+title: Leave Her, Johnny
+by: Traditional
+print: https://archive.org/details/kings_202403/page/n15
+speed: 80
+meter: 2/4
+play: oompah, broken, block, oompah
+top: 190
+pedal: off
+reason: In the print a 32nd note comes right before the next note, twice each time through
+---
+eb4:0.75 f4:0.25 |
+[Eb] g4:0.5 g4:0.5 g4:0.5 f4:0.375 eb4:0.125 | [Bb7] f4:0.5 g4:0.5 [Eb] eb4 | [Bb7] f4:0.5 f4:0.5 f4:0.75 eb4:0.25 | [Eb] g4:0.25 bb4:0.25 bb4 g4:0.5 |
+[Ab] c5:0.5 c5:0.5 bb4:0.5 ab4:0.375 g4:0.125 | [Eb] bb4:0.5 ab4:0.5 g4:0.5 bb4:0.5 | g4:0.5 g4:0.5 bb4:0.75 g4:0.25 | [Bb7] f4:0.5 [Eb] eb4 |

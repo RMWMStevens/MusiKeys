@@ -41,9 +41,16 @@
     <string name="picked">selected</string>
     <string name="picked_playing">selected, playing</string>
 
-    <string name="tap_every_note">Tap every note</string>
-    <string name="about_tap_every_note">About tapping every note</string>
-    <string name="tap_every_note_text">Rondo alla Turca and Prelude in C then play slower. Off: some fast notes play by themselves.</string>
+    <string name="order_songs">Order of the songs</string>
+    <string name="sort_by">Sort by</string>
+    <string name="most_stars_first">Most stars first</string>
+    <string name="fewest_stars_first">Fewest stars first</string>
+    <string name="a_to_z">A to Z</string>
+    <string name="z_to_a">Z to A</string>
+    <string name="group_by_difficulty">Group by difficulty</string>
+    <string name="level_easy">Easy</string>
+    <string name="level_medium">Medium</string>
+    <string name="level_hard">Hard</string>
     <string name="shown">Shown</string>
     <string name="hidden">Hidden</string>
 

@@ -4,7 +4,9 @@ A piano game for Android: tap the falling tiles in 4 columns, in time with the m
 
 I made it for myself and my friends. It's an original game: the look, the note patterns and how you unlock songs are our own, so nothing in it comes from Piano Tiles or another game.
 
-Nine songs are unlocked from the start, and the app keeps your best result of each. Every 3 stars unlock 1 more song of your choice out of 205; you can listen to each of them first. No internet permission, no ads, no payments.
+Nine songs are unlocked from the start, and the app keeps your best result of each. Every 3 stars unlock 1 more song of your choice out of 215, with sea shanties among them; you can listen to each of them first. No internet permission, no ads, no payments.
+
+Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
 
 Best results and unlocked songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
@@ -18,13 +20,13 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 
 - The song starts when you tap the first tile, which waits on the red line. Until then no tap or wait can end it.
 - Tap when a tile touches the red line, anywhere in its column. A tap counts from 200 ms before the tile is due to 120 ms after it.
+- You tap the melody. Where two of its notes come closer than 0.15 seconds, one plays by itself. Where it rests for more than 3 seconds, you tap the left hand's chords.
 - A tile with a chord plays all its notes with one tap.
 - "Hold long notes" (on at first): a long note has a line along its tile: every note of 1 second or longer, and in a quick song also one from 0.6 seconds that is at least 1.5 times as long as the song's usual note. Keep your finger on it until it ends; the last 0.3 seconds are free. Letting go earlier ends the song. Off, one tap is enough.
-- After a whole song, "Great job!" offers the same song again, faster: a press anywhere starts the next round, faster than the last by 15% of Normal speed, up to the song's top speed (1.5 to 2 times Normal, so no song flashes too fast). The song list shows your best round of each song under its stars, with the song speed you played it at.
+- After a whole song, "Great job!" offers the same song again, faster: a press anywhere starts the next round, faster than the last by 15% of Normal speed, up to the song's top speed (1.1 to 2 times Normal, so no song flashes too fast; no setting plays it faster). The song list shows your best round of each song under its stars, with the song speed you played it at.
 - "Speed-up" in the settings (off at first) makes the song get faster while you play, by 15% of Normal speed at its end.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
-- "Tap every note" in the settings (off at first) changes two songs. Prelude in C plays slower and lasts longer; you tap every note except the left hand's, which plays by itself in both versions after the first note. Rondo alla Turca plays only its first half, at half speed, so it lasts just as long as the normal version, and a few very short notes still play by themselves. Both versions share one best result.
 - The song speed in the settings (Slow, Normal or Fast) moves the tiles and the judging with the music. At the end of a song you can pick a speed for that song only; it keeps it, whatever the settings say later. At Fast the sound is a little quieter, so the limiter stays clean when many notes ring at once.
 - The red line height in the settings (Lowest, Very low, Low, Medium or High) puts the line where your thumbs are comfortable. With a higher line you see each tile for a little less time before you tap it. Its screen shows the tiles falling without sound, so your own music plays on.
 - Every song plays at about the same loudness: the app sets each song's level from its notes, so a song added later needs no volume step.
@@ -56,9 +58,9 @@ The sound callback takes no locks, allocates nothing and logs nothing. The drawi
 
 Two faults of a phone are recovered from. A sound position that cannot be right (more than 1 s behind the sound handed over, or 0.1 s ahead of it) is not used: the tiles go on from the last right position, or from the app's own count when there was none. When the drawing is dropped (a frame cannot be shown, or it cannot be set up again), a running song stops and the app builds its drawing and pictures again. When no frame can be shown after that, it waits until the app comes to the front again.
 
-`python tools/midi_to_song.py` makes the song files: from the MIDI files in `tools/midi/`, and from the tunes in `tools/tunes/`, which `tools/tunes.py` describes. With song ids as arguments it makes only those. A piece that needs no code of its own is a JSON file in `tools/pieces/`. A new song also needs a line in `Song.all` (`Song.kt`), in the table of `app/src/test/cpp/rules_test.cpp` and in `THIRD-PARTY.md`, and its maker in the licences text.
+`python tools/midi_to_song.py` makes the song files: from the MIDI files in `tools/midi/`, and from the tunes in `tools/tunes/`, which `tools/tunes.py` describes. With song ids as arguments it makes only those. A piece that needs no code of its own is a JSON file in `tools/pieces/`. The converter prints how much of each tune became tiles, and stops under 95% when the song gives no `reason`. A run without ids also writes `app/src/test/cpp/song_table.h`, which the C++ tests check the files against. A new song also needs a line in `Song.all` (`Song.kt`), its id in the Easy or Hard list there when it is not Medium (the Kotlin tests say which), a row in `THIRD-PARTY.md`, and its maker in the licences text.
 
-The debug build can play a whole song by itself, for speed checks on a phone (`--es song` picks one by its file name, without `_every`):
+The debug build can play a whole song by itself, for speed checks on a phone (`--es song` picks one by its file name):
 
 ```
 adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true --es song mountain_king

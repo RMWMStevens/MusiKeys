@@ -1,0 +1,11 @@
+title: Haul Away Joe
+by: Traditional
+print: https://www.gutenberg.org/cache/epub/20774/pg20774-images.html#Haul_away_Joe
+speed: 84
+meter: 6/8
+play: lilt, block, lilt, broken
+pedal: off
+---
+a4:0.5 |
+[Dm] d5 d5:0.5 d5 a4:0.5 | [Am] c5 c5:0.5 c5 a4:0.5 | [G] g4 g4:0.5 [D] f#4 [G] g4:0.5 | [Am] a4 b4:0.5 c5 a4:0.5 |
+[Dm] d5:1.5 d5 a4:0.5 | [Am] c5:2.5 a4:0.5 | [G] g4 g4:0.5 [A] a4:1.5 | [Dm] d4:2.5 |

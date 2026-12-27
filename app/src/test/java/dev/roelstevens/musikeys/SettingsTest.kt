@@ -16,14 +16,6 @@ class SettingsTest {
     )
 
     @Test
-    fun tapEveryNote_freshInstall_isOff() {
-        val store = store()
-        assertFalse(settings(store).tapEveryNote)
-        settings(store).tapEveryNote = true
-        assertTrue(settings(store).tapEveryNote)
-    }
-
-    @Test
     fun settings_freshInstall_haveTheirDefaults() {
         val settings = settings(store())
         assertEquals(SongSpeed.Normal, settings.speed)
@@ -34,6 +26,8 @@ class SettingsTest {
         assertTrue(settings.holdLongNotes)
         assertFalse(settings.speedUp)
         assertEquals(2, settings.bufferBursts)
+        assertEquals(SongSort.AToZ, settings.songSort)
+        assertFalse(settings.groupByDifficulty)
     }
 
     @Test
@@ -56,7 +50,8 @@ class SettingsTest {
     fun allSettings_surviveARestart() {
         val store = store()
         val settings = settings(store)
-        settings.tapEveryNote = true
+        settings.songSort = SongSort.FewestStars
+        settings.groupByDifficulty = true
         settings.speed = SongSpeed.Slow
         settings.lineHeight = LineHeight.High
         settings.timingMs = -30
@@ -68,7 +63,8 @@ class SettingsTest {
         settings.bufferBursts = 3
         // A new Settings over the same store, as after a restart or an update
         val again = settings(store)
-        assertTrue(again.tapEveryNote)
+        assertEquals(SongSort.FewestStars, again.songSort)
+        assertTrue(again.groupByDifficulty)
         assertEquals(SongSpeed.Slow, again.speed)
         assertEquals(LineHeight.High, again.lineHeight)
         assertEquals(-30, again.timingMs)

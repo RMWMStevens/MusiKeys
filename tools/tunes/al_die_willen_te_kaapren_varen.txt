@@ -1,0 +1,12 @@
+title: Al die willen te kaap'ren varen
+by: Traditional
+print: https://archive.org/details/bub_gb_Ck0_AAAAcAAJ/page/n296
+speed: 108
+meter: 6/8
+play: lilt, oompah, lilt
+top: 180
+pedal: off
+---
+[Am] a4 c5:0.5 b4:0.5 c5:0.5 d5:0.5 | c5 b4:0.5 a4 e4:0.5 | a4 c5:0.5 b4:0.5 c5:0.5 d5:0.5 | c5 [E7] b4:0.5 [Am] a4 r:0.5 |
+[C] c5 d5:0.5 e5 d5:0.5 | c5 d5:0.5 e5 r:0.5 | [Am] a4:0.5 b4:0.5 c5:0.5 [E7] b4 b4:0.5 | b4:0.5 c5:0.5 d5:0.5 [Am] c5 a4:0.5 |
+[C] c5 d5:0.5 e5 d5:0.5 | c5 d5:0.5 e5 r:0.5 | [Am] a4:0.5 b4:0.5 c5:0.5 [E7] b4:0.5 c5:0.5 d5:0.5 | [Am] c5 [E7] b4:0.5 [Am] a4 r:0.5 |

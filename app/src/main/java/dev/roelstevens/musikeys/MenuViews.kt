@@ -7,6 +7,42 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 
+/**
+ * The 3 rectangles of a level: filled when they count, else an outline. Dark on the white row of a picked song.
+ * The row or heading around it says the level to TalkBack.
+ */
+class LevelView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+    var level = Level.Easy
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private val dp = resources.displayMetrics.density
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 1.5f * dp }
+
+    // The layout gives the size of the whole: 3 rectangles with gaps of 3 dp
+    override fun onDraw(canvas: Canvas) {
+        val gap = 3 * dp
+        val wide = (width - 2 * gap) / 3
+        val edge = paint.strokeWidth / 2
+        for (i in 0..2) {
+            val filled = i <= level.ordinal
+            paint.color = when {
+                isActivated -> if (filled) Look.EBONY else DIM
+                else -> if (filled) Look.IVORY else Look.EDGE
+            }
+            paint.style = if (filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
+            val left = i * (wide + gap)
+            canvas.drawRoundRect(left + edge, edge, left + wide - edge, height - edge, 2 * dp, 2 * dp, paint)
+        }
+    }
+
+    private companion object {
+        const val DIM = 0xFF66736C.toInt()
+    }
+}
+
 /** The open lid of the piano behind the title of the menus. */
 class LidView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     private val edge = Path().apply {

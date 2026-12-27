@@ -59,6 +59,8 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 
 **Why:** not said. **Undo:** easy, a number per song.
 
+**Replaced by** [record 12](#12-how-fast-may-tiles-follow-each-other) (2026-12-27): busy songs may get a top speed under 1.5 times.
+
 ## 7. What if you let go of a long note too early?
 
 **Decision:** the song stops, like every other mistake; the last 0.3 seconds are free (Roel, 2026-12-26).
@@ -115,3 +117,25 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 **Why:** not said. **Undo:** easy.
 
 **Replaces** [record 8](#8-which-notes-do-you-hold-and-is-that-on-at-first) for which notes; holding stays on at first.
+
+## 12. How fast may tiles follow each other?
+
+**Decision:** 0.15 seconds apart (Roel, 2026-12-27).
+
+**Alternatives**
+- **0.15 s (chosen):** estimated at the design: in 182 of 216 songs you can tap 95% of the melody, at up to 6 or 7 taps a second; 16 busy songs get a top speed under 1.5 times Normal.
+- 0.2 s: estimated at the design: at most 5 taps a second, and 144 songs reach 95%.
+
+**Why:** "All songs should have the melody turn into the song." **Undo:** easy, one number, then make the songs again.
+
+**Replaces** [record 6](#6-how-fast-may-a-song-get) for the lowest top speed; each song keeps its own.
+
+## 13. What do you tap in a song with a slow melody?
+
+**Decision:** only the melody (Roel, 2026-12-27).
+
+**Alternatives**
+- **Only the melody (chosen):** you always tap the tune, and long notes can be held.
+- Also notes in between: more to press, but no longer only the tune.
+
+**Why:** not said. **Undo:** easy.

@@ -34,6 +34,21 @@
         <item name="android:textSize">28sp</item>
     </style>
 
+    <!-- A row of the order menu: the words, and the tick or box at the end -->
+    <style name="MenuRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/row</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
     <!-- One of a few choices in a row, for `ChoicesView` -->
     <style name="Choice" parent="android:Widget.Material.CompoundButton.RadioButton">
         <item name="android:layout_width">0dp</item>

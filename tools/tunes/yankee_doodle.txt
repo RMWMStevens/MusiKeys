@@ -6,6 +6,7 @@ meter: 2/4
 play: oompah, broken, oompah
 pedal: off
 top: 190
+reason: Its quick notes come 0.13 s apart, closer than two tiles can stand, also 10% slower.
 ---
 g4:0.5 |
 [C] c5:0.5 c5:0.5 d5:0.5 e5:0.5 | c5:0.5 e5:0.5 [G7] d5:0.5 b4:0.5 | [C] c5:0.5 c5:0.5 d5:0.5 e5:0.5 | c5 [G7] b4:0.5 g4:0.5 |

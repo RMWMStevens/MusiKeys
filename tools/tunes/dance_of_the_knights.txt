@@ -1,7 +1,7 @@
 title: Dance of the Knights
 by: Sergei Prokofiev
 print: https://archive.org/details/31761034940494
-speed: 100
+speed: 96
 meter: 4/4
 play: oompah, oompah
 pedal: off

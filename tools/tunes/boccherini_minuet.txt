@@ -1,7 +1,7 @@
 title: Minuet
 by: Luigi Boccherini
 print: https://en.wikipedia.org/wiki/String_Quintet_in_E_major,_Op._11,_No._5_(Boccherini)
-speed: 102
+speed: 95
 meter: 3/4
 play: waltz, broken, waltz, broken
 pedal: off

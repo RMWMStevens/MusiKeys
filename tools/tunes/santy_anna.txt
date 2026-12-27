@@ -1,0 +1,11 @@
+title: Santy Anna
+by: Traditional
+print: https://www.gutenberg.org/cache/epub/20774/pg20774-images.html#Santy_Anna
+speed: 116
+meter: 4/4
+play: oompah, broken, block, oompah
+pedal: off
+---
+c4 |
+[Fm] f4:1.5 g4:0.5 ab4 bb4 | c5 bb4:0.5 ab4:0.5 [Eb] bb4 eb5 | [Fm] c5:1.5 f4:0.5 [Db] f4:1.5 g4:0.5 | [Bbm] ab4 bb4:2 [Eb] bb4 |
+[Ab] c5:1.5 ab4:0.5 [Eb] bb4:1.5 g4:0.5 | [Fm] ab4 g4:0.5 f4:0.5 [Cm] eb4 f4:0.5 g4:0.5 | [Fm] ab4:1.5 f4:0.5 [Eb] g4:1.5 eb4:0.5 | [Fm] c4 f4 f4 |

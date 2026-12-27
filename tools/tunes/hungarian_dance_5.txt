@@ -1,10 +1,11 @@
 title: Hungarian Dance No. 5
 by: Johannes Brahms
 print: https://archive.org/details/hungariandances01brah
-speed: 108
+speed: 100
 meter: 2/4
 play: oompah
 pedal: off
+top: 150
 ---
 [Dm] a4:1.5 d5:0.5 | f5:1.5 d5:0.5 | [A7] c#5:1.5 d5:0.25 e5:0.25 | [Dm] d5:2 |
 [Gm] bb4:1.5 c5:0.25 d5:0.25 | [Dm] a4:2 | [Gm] g4:0.25 f4:0.25 f4:0.25 e4:0.25 [A7] e4:0.76 a4:0.24 | [Dm] d4:2 |

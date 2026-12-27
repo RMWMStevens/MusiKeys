@@ -1,10 +1,11 @@
 title: Habanera
 by: Bizet
 print: https://archive.org/details/carmenoperainfou00bize
-speed: 72
+speed: 66
 meter: 2/4
 play: oompah
 pedal: off
+top: 180
 ---
 d5:0.5 c#5:0.5 |
 [Dm] c5:0.3333 c5:0.3333 c5:0.3334 b4:0.5 bb4:0.5 | a4:0.75 a4:0.25 g#4:0.5 g4:0.5 | f4:0.1667 g4:0.1667 f4:0.1666 e4:0.25 f4:0.25 g4:0.5 f4:0.5 | [Gm/D] e4:0.5 r:0.5 d5:0.5 c#5:0.5 |

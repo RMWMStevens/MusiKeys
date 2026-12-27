@@ -5,6 +5,7 @@ speed: 76
 meter: 4/4
 play: written
 pedal: on
+reason: Its quick notes come 0.10 s apart, closer than two tiles can stand, also 10% slower.
 ---
 f2 c5:0.5 eb5:0.5 d5 c5:0.875 c5:0.125 |
 b4:1.875 c5:0.125 b4:2 |

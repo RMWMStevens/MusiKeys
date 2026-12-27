@@ -19,7 +19,7 @@ class Progress(
 
     fun isOpen(song: Song) = !song.toEarn || opened(song.id)
 
-    /** The songs still to earn, in the order of the list. */
+    /** The songs still to earn. */
     val locked get() = Song.all.filterNot(::isOpen)
 
     /** How many songs the stars can open now. */

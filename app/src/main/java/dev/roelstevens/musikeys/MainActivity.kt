@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -28,8 +29,13 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ListView
+import android.widget.PopupWindow
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
@@ -224,7 +230,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         stopButton.accessibilityDelegate = asButton  // a plain View: TalkBack would not say it can be pressed
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
-        earn = SongsToEarn(this, progress, ::dressRow, ::takeSound, ::giveSoundBack, ::choose) { settings.speed.percent }
+        earn = SongsToEarn(
+            this, progress, ::dressRow, ::takeSound, ::giveSoundBack, ::choose, { settings.speed.percent },
+            ::lockedEntries,
+        )
         dress()
         setUpSongs()
         audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
@@ -298,11 +307,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val faces = mapOf(
             serif to listOf(R.id.settings_title),
             plain to listOf(
-                R.id.about_text, R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
+                R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
                 R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
             ),
             bold to listOf(
-                R.id.every_note_label, R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
+                R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
                 R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
                 R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
             ),
@@ -358,10 +367,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         row.contentDescription =
             if (open) {
-                val spoken = getString(R.string.song_row, entry.title, entry.composer, stars)
+                val spoken = getString(R.string.song_row, entry.title, spokenBy(row, entry), stars)
                 if (best == null) spoken else "$spoken, ${spokenRound(best)}"
             } else {
-                getString(R.string.locked_row, entry.title, entry.composer)
+                getString(R.string.locked_row, entry.title, spokenBy(row, entry))
             }
         row.setOnClickListener { if (open) choose(entry) else showSongsToEarn(entry, play = true) }
     }
@@ -382,13 +391,72 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun setUpSongs() {
         songsHeader = findViewById(R.id.songs_header)
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
-        val choose = View.OnClickListener { showSongsToEarn(progress.locked.first(), play = false) }
+        setUpOrder()
+        val choose = View.OnClickListener {
+            val first = lockedEntries().firstNotNullOf { (it as? Entry.Row)?.song }
+            showSongsToEarn(first, play = false)
+        }
         findViewById<View>(R.id.choose_a_song).setOnClickListener(choose)
         findViewById<View>(R.id.open_choose).setOnClickListener(choose)
         findViewById<View>(R.id.earn_back).setOnClickListener { showSongs() }
         setUpAbout(R.id.stars_about, R.id.stars_text)
-        songList = SongList(findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow) { it.typeface = serif }
+        songList = SongList(
+            findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow, { it.typeface = serif },
+        ) { it.typeface = bold }
     }
+
+    /** The order button and its menu: the order of both song lists, and whether they stand in groups. */
+    private fun setUpOrder() {
+        val button = findViewById<View>(R.id.open_order)
+        button.setOnClickListener {
+            val menu = layoutInflater.inflate(R.layout.order_menu, findViewById(android.R.id.content), false)
+            val density = resources.displayMetrics.density
+            val popup = PopupWindow(menu, (252 * density).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT, true)
+            popup.elevation = 12 * density
+            fun chosen() {
+                popup.dismiss()
+                val keys = button.isFocused
+                fillSongs()
+                // A keyboard user stays on the button: the layout of the new rows hands the focus to the first one
+                // and scrolls the header, with the button, out of the list
+                if (keys) {
+                    val list = findViewById<ListView>(R.id.song_list)
+                    list.postOnAnimation {
+                        list.post {
+                            list.scrollListBy(-list.height)
+                            button.requestFocus()
+                        }
+                    }
+                }
+            }
+            menu.findViewById<TextView>(R.id.sort_by).typeface = plain
+            val sorts = menu.findViewById<RadioGroup>(R.id.sorts)
+            for (sort in SongSort.entries) {
+                val row = sorts.getChildAt(sort.ordinal) as RadioButton
+                row.typeface = bold
+                row.setText(sort.word)
+                row.isChecked = sort == settings.songSort
+                row.setOnClickListener {
+                    settings.songSort = sort
+                    chosen()
+                }
+            }
+            menu.findViewById<CheckBox>(R.id.group_by_difficulty).apply {
+                typeface = bold
+                isChecked = settings.groupByDifficulty
+                setOnClickListener {
+                    settings.groupByDifficulty = isChecked
+                    chosen()
+                }
+            }
+            button.isActivated = true
+            popup.setOnDismissListener { button.isActivated = false }
+            // Below the button, its right edge at that of the settings button, 2 buttons further
+            popup.showAsDropDown(button, (96 * density).toInt(), 0, Gravity.END)
+        }
+    }
+
+    private fun lockedEntries() = SongOrder.locked(progress.locked, settings.songSort, settings.groupByDifficulty)
 
     /** An (i) button with the text it shows and hides, closed at first. */
     private fun setUpAbout(button: Int, explanation: Int) {
@@ -532,10 +600,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         setUpAbout(R.id.hold_about, R.id.hold_about_text)
 
-        val everyNote = findViewById<Switch>(R.id.every_note)
-        everyNote.setOnCheckedChangeListener { _, checked -> settings.tapEveryNote = checked }
-        setUpAbout(R.id.about, R.id.about_text)
-
         findViewById<View>(R.id.timing_row).accessibilityDelegate = asButton
 
         val bluetooth = findViewById<Switch>(R.id.bluetooth_mode)
@@ -583,7 +647,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val height = getString(settings.lineHeight.word)
         findViewById<TextView>(R.id.line_value).text = height
         findViewById<View>(R.id.line_row).contentDescription = getString(R.string.line_row, height)
-        findViewById<Switch>(R.id.every_note).isChecked = settings.tapEveryNote
         findViewById<Switch>(R.id.speed_up).isChecked = settings.speedUp
         findViewById<Switch>(R.id.hold_notes).isChecked = settings.holdLongNotes
         findViewById<Switch>(R.id.bluetooth_mode).isChecked = settings.bluetoothMode
@@ -724,10 +787,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fillSongs() {
-        // An unlocked song stands below the first ones; the others stand under "Locked"
+        // The locked songs stand under "Locked"
         val (open, locked) = Song.all.partition { progress.isOpen(it) }
-        val first = open.sortedBy { it.toEarn }
-        songList.show(if (locked.isEmpty()) first else first + null + locked)
+        songList.show(
+            SongOrder.songs(open, locked, settings.songSort, settings.groupByDifficulty, progress::starsOf),
+        )
         showCount(progress.count())
     }
 
@@ -751,7 +815,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (play) earn.listen()  // after `show`, which clears "keep the screen on"
     }
 
-    /** Opens the screen before [next], in the version the setting asks for. */
+    /** Opens the screen before [next]. */
     private fun choose(next: Song) {
         val started = SystemClock.uptimeMillis()
         song = next
@@ -765,7 +829,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             text = getString(R.string.song_speed_is, getString(speed.word))
             visibility = visibleIf(speed != SongSpeed.Normal)
         }
-        Native.choose(Song.files.indexOf(next.file(settings.tapEveryNote)), settings.holdLongNotes)
+        Native.choose(Song.files.indexOf(next.id), settings.holdLongNotes)
         show(Screen.Ask)
         Log.i("MusiKeys", "chose ${next.id} in ${SystemClock.uptimeMillis() - started} ms")
     }

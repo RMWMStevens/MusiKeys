@@ -1,0 +1,11 @@
+title: Whisky Johnny
+by: Traditional
+print: https://www.gutenberg.org/cache/epub/20774/pg20774-images.html#Whisky_Johnny
+speed: 130
+meter: 4/4
+play: oompah, broken, block, oompah
+pedal: off
+---
+eb4 |
+[Ab] ab4 c5 c5 eb4 | ab4 c5 c5:2 | [Fm] ab4 c5:3 | ab4 [Ab] c5:2 eb5 |
+[Db] db5 db5 [Bbm] bb4 bb4 | [Eb] g4 bb4 eb4:2 | [Eb7] g4 bb4 db5:1.5 db5:0.5 | [Ab] c5 ab4:2 |

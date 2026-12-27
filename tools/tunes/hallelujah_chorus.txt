@@ -4,6 +4,7 @@ print: https://www.mutopiaproject.org/ftp/HandelGF/hallelujah/hallelujah-lys.zip
 speed: 84
 meter: 4/4
 play: oompah, broken
+top: 180
 ---
 [C] c5:1.5 g4:0.5 [F] a4:0.5 [C] g4:0.5 r |
 [C] c5:1.5 g4:0.5 [F] a4:0.5 [C] g4:0.5 r:0.5 c5:0.25 c5:0.25 |
