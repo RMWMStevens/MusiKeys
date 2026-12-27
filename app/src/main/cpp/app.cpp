@@ -51,6 +51,9 @@ public:
     std::atomic<Phase> phase{Phase::Waiting};
     std::atomic<bool> reported{false};  // the end of this song went to Kotlin
     std::atomic<bool> autoplay{false};
+    // The time played, for the statistics: from the first tile hit until the song stopped, 0 without a hit
+    std::atomic<int64_t> firstHitNs{0};
+    std::atomic<int64_t> playedMs{0};
 
     // How this song started
     bool automaticAtStart = false;
@@ -145,6 +148,7 @@ public:
         audio.takeDisconnect();
         frozen = firstTime(next->song);
         reported = false;
+        firstHitNs = 0;
         phase = Phase::Playing;
         renderer.redraw();
         return true;
@@ -201,6 +205,8 @@ public:
         if (state.reason == Reason::None || reported.exchange(true)) return -1;
         // Ended without waiting for a frame, so another song can be chosen also while nothing is drawn
         phase = Phase::Ended;
+        const int64_t first = firstHitNs;
+        playedMs = first ? (monotonicNs() - first) / 1'000'000 : 0;
         if (state.reason != Reason::Finished) mixer.stop();
         return static_cast<jint>(state.reason) | state.hits() << 8;
     }
@@ -220,6 +226,7 @@ public:
         if (phase != Phase::Playing || !playing) return -1;
         const int tile = game.tap(column, songTime(ns, firstTime(playing->song)), finger);
         if (tile >= 0) {
+            if (tile == 0) firstHitNs = ns;
             // In Bluetooth mode the note already plays by itself: the tap only gets checked. Not the first
             // tile's: its tap starts the song
             if (!automaticAtStart || tile == 0) mixer.tap(playing->song.tiles[static_cast<size_t>(tile)], ns);
@@ -281,7 +288,8 @@ public:
                     songNow >= playing.tiles[static_cast<size_t>(state.next)].start) {
                     const int tile = game.tap(playing.tiles[static_cast<size_t>(state.next)].column, songNow);
                     // As in `tap`
-                    if (tile == 0 || (tile > 0 && !automaticAtStart)) {
+                    if (tile == 0) firstHitNs = now;
+                    if(tile == 0 || (tile > 0 && !automaticAtStart)) {
                         mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
                     }
                 }
@@ -597,6 +605,7 @@ NATIVE(jint, tap)(JNIEnv*, jobject, jint column, jint finger, jlong ns) { return
 NATIVE(jint, lift)(JNIEnv*, jobject, jint finger, jlong ns) { return app().lift(finger, ns); }
 NATIVE(jint, stop)(JNIEnv*, jobject) { return app().stop(); }
 NATIVE(jint, total)(JNIEnv*, jobject) { return app().game.total(); }
+NATIVE(jlong, playedMs)(JNIEnv*, jobject) { return app().playedMs; }
 NATIVE(jint, soundDeviceId)(JNIEnv*, jobject) { return app().audio.deviceId(); }
 NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().startTiming(offsetMs); }
 NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {

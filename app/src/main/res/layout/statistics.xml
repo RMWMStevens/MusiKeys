@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inflated by the statistics_stub ViewStub in main.xml when Statistics first opens, so the cold start does not
+     pay for these views. `StatisticsScreen` fills the lists -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/statistics"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:accessibilityPaneTitle="@string/statistics"
+    android:fillViewport="true"
+    android:visibility="gone">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <dev.roelstevens.musikeys.LidView
+            android:layout_width="match_parent"
+            android:layout_height="170dp"
+            android:importantForAccessibility="no" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="40dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/statistics_back"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/press"
+                    android:contentDescription="@string/back_to_songs"
+                    android:src="@drawable/icon_back" />
+
+                <TextView
+                    android:id="@+id/statistics_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:accessibilityHeading="true"
+                    android:text="@string/statistics"
+                    android:textColor="@color/ink"
+                    android:textSize="32sp" />
+            </LinearLayout>
+
+            <!-- Best round, from the results that are kept -->
+            <LinearLayout
+                style="@style/StatCard"
+                android:layout_marginTop="95dp">
+
+                <TextView
+                    android:id="@+id/best_heading"
+                    style="@style/StatHeading"
+                    android:text="@string/best_round_heading" />
+
+                <TextView
+                    android:id="@+id/best_none"
+                    style="@style/StatText"
+                    android:text="@string/play_to_fill" />
+
+                <LinearLayout
+                    android:id="@+id/best_list"
+                    style="@style/StatList" />
+            </LinearLayout>
+
+            <!-- What follows from the plays: hidden until they are read the first time -->
+            <LinearLayout
+                android:id="@+id/from_plays"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="invisible">
+
+                <LinearLayout style="@style/StatCard">
+
+                    <TextView
+                        android:id="@+id/totals_heading"
+                        style="@style/StatHeading"
+                        android:text="@string/in_total" />
+
+                    <LinearLayout
+                        android:id="@+id/totals"
+                        style="@style/StatList" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/StatCard">
+
+                    <!-- The (i) stays right after the heading, and large text wraps the heading -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/played_heading"
+                            style="@style/StatHeading"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/most_played" />
+
+                        <ImageButton
+                            android:id="@+id/played_about"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/press"
+                            android:contentDescription="@string/about_most_played"
+                            android:src="@drawable/icon_info" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/played_about_text"
+                        style="@style/StatText"
+                        android:fontFeatureSettings="lnum"
+                        android:text="@string/most_played_text"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/played_none"
+                        style="@style/StatText"
+                        android:text="@string/play_to_fill" />
+
+                    <LinearLayout
+                        android:id="@+id/played_list"
+                        style="@style/StatList" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/StatCard">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:minHeight="48dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/hardest_heading"
+                            style="@style/StatHeading"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/hardest_songs" />
+
+                        <ImageButton
+                            android:id="@+id/hardest_about"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:background="@drawable/press"
+                            android:contentDescription="@string/about_hardest_songs"
+                            android:src="@drawable/icon_info" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/hardest_about_text"
+                        style="@style/StatText"
+                        android:fontFeatureSettings="lnum"
+                        android:text="@string/hardest_songs_text"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/hardest_none"
+                        style="@style/StatText"
+                        android:fontFeatureSettings="lnum"
+                        android:text="@string/shows_after_tries" />
+
+                    <LinearLayout
+                        android:id="@+id/hardest_list"
+                        style="@style/StatList" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Stars and unlocked songs -->
+            <LinearLayout style="@style/StatCard">
+
+                <TextView
+                    android:id="@+id/far_heading"
+                    style="@style/StatHeading"
+                    android:text="@string/how_far" />
+
+                <LinearLayout
+                    android:id="@+id/far_totals"
+                    style="@style/StatList" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/rule" />
+
+                <LinearLayout
+                    android:id="@+id/bars"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</ScrollView>

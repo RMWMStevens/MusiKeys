@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How many unlocked songs have this many stars, as a bar with its number. TalkBack reads it as one -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="32dp"
+    android:orientation="horizontal"
+    android:screenReaderFocusable="true">
+
+    <dev.roelstevens.musikeys.StarsView
+        android:id="@+id/bar_stars"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no" />
+
+    <ProgressBar
+        android:id="@+id/bar"
+        style="@android:style/Widget.Material.ProgressBar.Horizontal"
+        android:layout_width="0dp"
+        android:layout_height="12dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:progressDrawable="@drawable/bar" />
+
+    <TextView
+        android:id="@+id/bar_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFeatureSettings="lnum"
+        android:gravity="end"
+        android:importantForAccessibility="no"
+        android:minWidth="28dp"
+        android:textColor="@color/ink"
+        android:textSize="18sp" />
+</LinearLayout>
