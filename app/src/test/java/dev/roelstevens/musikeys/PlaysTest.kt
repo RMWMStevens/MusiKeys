@@ -165,10 +165,14 @@ class PlaysTest {
     }
 
     @Test
-    fun timePlayed_andNumbers() {
+    fun timePlayed_underAndOverAnHour_showsMinutesOrHoursToo() {
         assertEquals("0 min", timePlayed(59_999))
         assertEquals("48 min", timePlayed(48 * 60_000L))
         assertEquals("1 h 48 min", timePlayed(108 * 60_000L + 59_000))
+    }
+
+    @Test
+    fun grouped_thousands_getAComma() {
         assertEquals("10,360", grouped(10_360))
     }
 }

@@ -66,7 +66,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private val worker = Executors.newSingleThreadExecutor()
     // The plays' own thread: the other one reads the songs at the start, and the statistics must not wait for that
-    private val diary = Executors.newSingleThreadExecutor()
+    private val playsWorker = Executors.newSingleThreadExecutor()
     private val plays by lazy { Plays(File(filesDir, Plays.NAME)) }
     private val serif: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Marcellus-Regular.ttf") }
     private val plain: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/AlegreyaSans-Regular.ttf") }
@@ -370,10 +370,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val best = bestRoundOf(entry.id).takeIf { open && it.round > 1 }
         row.findViewById<TextView>(R.id.row_round).apply {
             visibility = visibleIf(best != null)
-            text = best?.let { kept ->
-                kept.speed?.let { getString(R.string.row_round_at, kept.round, speedWord(it)) }
-                    ?: getString(R.string.row_round, kept.round)
-            }
+            text = best?.let(::roundText)
         }
         row.contentDescription =
             if (open) {
@@ -396,6 +393,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     )
 
     private fun speedWord(percent: Int) = getString(SongSpeed.nearest(percent).word).lowercase()
+
+    /** A best round as the lists show it: "5x (normal)", or "5x" when its speed is not known. */
+    private fun roundText(best: BestRound) =
+        best.speed?.let { getString(R.string.row_round_at, best.round, speedWord(it)) }
+            ?: getString(R.string.row_round, best.round)
 
     /** What TalkBack says of a best round. */
     private fun spokenRound(best: BestRound) =
@@ -524,7 +526,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         root.background = Lacquer()
         statisticsView = root
         statistics = StatisticsScreen(
-            root, progress, ::bestRoundOf, { results.getInt(it, 0) }, ::spokenRound, ::speedWord, asButton, serif,
+            root, progress, ::bestRoundOf, { results.getInt(it, 0) }, ::roundText, ::spokenRound, asButton, serif,
             plain, bold, ::openSong,
         )
         findViewById<View>(R.id.statistics_back).setOnClickListener { showSongs() }
@@ -537,11 +539,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val asked = SystemClock.uptimeMillis()
         statistics?.refresh()
         // After the plays still to be added, on the same thread
-        diary.execute {
+        playsWorker.execute {
             val totals = try {
                 totalsOf(plays.read())
             } catch (e: IOException) {
                 Log.e("MusiKeys", "The plays could not be read", e)
+                runOnUiThread { say(R.string.statistics_unreadable) }
                 return@execute
             }
             runOnUiThread {
@@ -557,8 +560,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val id = song.id
         val number = round
         val ms = Native.playedMs()
-        diary.execute {
-            val at = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+        playsWorker.execute {
+            val at =OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS)
                 .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
             try {
                 plays.add(Play(at, id, speed, number, hits, total, ms, reason))
@@ -801,8 +804,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    private fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
-
     /** The animations of a screen that comes up: it fades in, and its buttons give a little when pressed. */
     private fun move(next: Screen, changed: Boolean) {
         val view = when (next) {
@@ -945,7 +946,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onDestroy() {
         audioManager.unregisterAudioDeviceCallback(deviceCallback)
         worker.shutdown()
-        diary.shutdown()  // the plays still to be added are written first
+        playsWorker.shutdown()  // only refuses new work: the plays still to be added are written
         super.onDestroy()
     }
 

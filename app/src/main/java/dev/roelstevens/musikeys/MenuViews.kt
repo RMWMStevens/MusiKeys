@@ -7,6 +7,8 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 
+fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
+
 /**
  * The 3 rectangles of a level: filled when they count, else an outline. Dark on the white row of a picked song.
  * The row or heading around it says the level to TalkBack.

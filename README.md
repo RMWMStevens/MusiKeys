@@ -8,7 +8,7 @@ Nine songs are unlocked from the start, and the app keeps your best result of ea
 
 Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
 
-The button with three bars in the song list opens your statistics: your best rounds, time played, most played and hardest songs, and your stars. For that the app keeps one line for each round in which you hit a tile: the date and time, the song and its speed, the round, the tiles hit, why it stopped and how long you played. It stays on your phone and in the backup.
+The button with three bars in the song list opens your statistics: your best rounds, time played, most played and hardest songs, and your stars. For that the app keeps one line for each round in which you hit a tile: the date and time, the song and its speed, the round, the tiles hit and how many the song has, why it stopped and how long you played. It stays on your phone and in the backup.
 
 Best results, unlocked songs and those lines go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 

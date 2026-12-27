@@ -132,6 +132,7 @@
     <string name="about_hardest_songs">About hardest songs</string>
     <string name="hardest_songs_text">How far you get on average in round 1, after at least 3 tries.</string>
     <string name="shows_after_tries">Shows after 3 tries of a song.</string>
+    <string name="statistics_unreadable">Your statistics could not be read.</string>
     <string name="how_far">How far you are</string>
     <string name="stars">Stars</string>
     <string name="songs_unlocked">Songs unlocked</string>

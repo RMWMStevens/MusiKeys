@@ -1,6 +1,7 @@
 package dev.roelstevens.musikeys
 
 import android.graphics.Typeface
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
@@ -15,8 +16,8 @@ class StatisticsScreen(
     private val progress: Progress,
     private val bestRound: (id: String) -> BestRound,
     private val percent: (id: String) -> Int,
+    private val roundText: (BestRound) -> String,
     private val spokenRound: (BestRound) -> String,
-    private val speedWord: (Int) -> String,
     private val asButton: View.AccessibilityDelegate,
     private val serif: Typeface,
     private val plain: Typeface,
@@ -49,33 +50,27 @@ class StatisticsScreen(
     private fun showBest() {
         val best = bestSongs(Song.all.map { SongBest(it, bestRound(it.id), percent(it.id)) })
         find<View>(R.id.best_none).visibility = visibleIf(best.isEmpty())
-        fill(R.id.best_list, best.size) { list, index ->
-            val (song, round, result) = best[index]
-            val value = when {
-                round.round == 1 -> resources.getString(R.string.percent, result)
-                else -> round.speed?.let { resources.getString(R.string.row_round_at, round.round, speedWord(it)) }
-                    ?: resources.getString(R.string.row_round, round.round)
-            }
+        fill(R.id.best_list, best) { list, entry ->
+            val (song, round, result) = entry
+            val value = if (round.round == 1) resources.getString(R.string.percent, result) else roundText(round)
             val spoken = if (round.round == 1) value else spokenRound(round)
-            songRow(list, if (index == 0) R.layout.stat_best else R.layout.stat_song, song, value, spoken)
+            val layout = if (list.childCount == 0) R.layout.stat_best else R.layout.stat_song
+            songRow(list, layout, song, value, spoken)
         }
     }
 
     private fun showFar() {
         val songs = Song.all
         val unlocked = songs.filter(progress::isOpen)
-        fill(R.id.far_totals, 2) { list, index ->
-            if (index == 0) {
-                total(list, R.string.stars, of(progress.stars, songs.size * 3))
-            } else {
-                total(list, R.string.songs_unlocked, of(unlocked.size, songs.size))
-            }
-        }
+        val far = listOf(
+            R.string.stars to of(progress.stars, songs.size * 3),
+            R.string.songs_unlocked to of(unlocked.size, songs.size),
+        )
+        fill(R.id.far_totals, far) { list, (name, value) -> total(list, name, value) }
         val counts = songsByStars(unlocked, progress::starsOf)
         val most = counts.max().coerceAtLeast(1)
-        fill(R.id.bars, counts.size) { list, index ->
-            val stars = 3 - index
-            val count = counts[index]
+        fill(R.id.bars, counts) { list, count ->
+            val stars = 3 - list.childCount
             inflate(R.layout.stat_bar, list).apply {
                 findViewById<StarsView>(R.id.bar_stars).apply {
                     size = 18 * resources.displayMetrics.density
@@ -105,22 +100,19 @@ class StatisticsScreen(
             R.string.longest_run to
                 resources.getQuantityString(R.plurals.run_tiles, totals.run.tiles, grouped(totals.run.tiles)),
         )
-        fill(R.id.totals, values.size) { list, index ->
-            val (name, value) = values[index]
+        fill(R.id.totals, values) { list, (name, value) ->
             total(list, name, value, totals.run.song?.title.takeIf { name == R.string.longest_run })
         }
 
         find<View>(R.id.played_none).visibility = visibleIf(totals.mostPlayed.isEmpty())
-        fill(R.id.played_list, totals.mostPlayed.size) { list, index ->
-            val (song, times) = totals.mostPlayed[index]
+        fill(R.id.played_list, totals.mostPlayed) { list, (song, times) ->
             val value = resources.getString(R.string.times_short, grouped(times))
             val spoken = resources.getQuantityString(R.plurals.times, times, grouped(times))
             songRow(list, R.layout.stat_song, song, value, spoken)
         }
 
         find<View>(R.id.hardest_none).visibility = visibleIf(totals.hardest.isEmpty())
-        fill(R.id.hardest_list, totals.hardest.size) { list, index ->
-            val (song, share) = totals.hardest[index]
+        fill(R.id.hardest_list, totals.hardest) { list, (song, share) ->
             val value = resources.getString(R.string.percent, share)
             songRow(list, R.layout.stat_song, song, value, value)
         }
@@ -165,17 +157,15 @@ class StatisticsScreen(
             }
         }
 
-    /** Puts [count] new rows in the list [id], in place of the ones there. */
-    private fun fill(id: Int, count: Int, row: (ViewGroup, Int) -> View) {
+    /** Puts a row for each of [items] in the list [id], in place of the ones there. */
+    private fun <T> fill(id: Int, items: List<T>, row: (ViewGroup, T) -> View) {
         val list = find<ViewGroup>(id)
         list.removeAllViews()
-        for (index in 0 until count) list.addView(row(list, index))
+        for (item in items) list.addView(row(list, item))
     }
 
     private fun inflate(layout: Int, list: ViewGroup): View =
-        android.view.LayoutInflater.from(context).inflate(layout, list, false)
+        LayoutInflater.from(context).inflate(layout, list, false)
 
     private fun <T : View> find(id: Int): T = root.findViewById(id)
-
-    private fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
 }

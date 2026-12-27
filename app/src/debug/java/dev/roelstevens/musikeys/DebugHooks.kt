@@ -17,11 +17,12 @@ object DebugHooks {
     /**
      * Shows the app over the lock screen. The `best` extra ("ode_to_joy=100,minuet_in_g=30x5@75") sets best
      * results, so a check need not earn stars: a percentage, and for a best round above 1 the round and its song
-     * speed. The `plays` extra ("20000") adds that many made-up rounds to the statistics. The `speed` extra ("125") sets the song speed in the settings (a song with
-     * its own speed keeps that), `bursts` ("3") the sound buffer size the app remembers, and `bluetooth` pretends
-     * the sound goes to Bluetooth. The `fault` extra makes a phone's fault on purpose: `position` gives no sound
-     * position for 9 s and then one that counts from 0 again, `drawing` destroys the drawing context after
-     * `after` ms (8000). With the `autoplay` extra the app plays the whole song itself, and this returns true.
+     * speed. The `plays` extra ("20000") adds that many made-up rounds to the statistics. The `speed` extra
+     * ("125") sets the song speed in the settings (a song with its own speed keeps that), `bursts` ("3") the
+     * sound buffer size the app remembers, and `bluetooth` pretends the sound goes to Bluetooth. The `fault`
+     * extra makes a phone's fault on purpose: `position` gives no sound position for 9 s and then one that counts
+     * from 0 again, `drawing` destroys the drawing context after `after` ms (8000). With the `autoplay` extra the
+     * app plays the whole song itself, and this returns true.
      */
     fun apply(activity: Activity, intent: Intent, settings: Settings, pretendBluetooth: (Boolean) -> Unit): Boolean {
         activity.setShowWhenLocked(true)

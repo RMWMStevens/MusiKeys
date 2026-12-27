@@ -289,7 +289,7 @@ public:
                     const int tile = game.tap(playing.tiles[static_cast<size_t>(state.next)].column, songNow);
                     // As in `tap`
                     if (tile == 0) firstHitNs = now;
-                    if(tile == 0 || (tile > 0 && !automaticAtStart)) {
+                    if (tile == 0 || (tile > 0 && !automaticAtStart)) {
                         mixer.autoTap(playing.tiles[static_cast<size_t>(tile)]);
                     }
                 }

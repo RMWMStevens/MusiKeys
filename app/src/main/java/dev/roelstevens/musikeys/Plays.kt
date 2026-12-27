@@ -104,24 +104,19 @@ fun totalsOf(plays: List<Play>, songs: List<Song> = Song.all): Totals {
         before = play
     }
 
-    val byTitle = compareBy<Pair<Song, Double>> { it.first.sortKey }
-    fun perSong(of: List<Play>, number: (List<Play>) -> Double?) = of.groupBy { it.song }.mapNotNull { (id, its) ->
-        val song = byId[id] ?: return@mapNotNull null
-        number(its)?.let { song to it }
-    }
-
-    val mostPlayed = perSong(plays.filter { it.counts }) { it.size.toDouble() }
-        .sortedWith(compareByDescending<Pair<Song, Double>> { it.second }.then(byTitle))
+    val mostPlayed = plays.filter { it.counts }.groupingBy { it.song }.eachCount()
+        .mapNotNull { (id, times) -> byId[id]?.let { Counted(it, times) } }
+        .sortedWith(compareByDescending<Counted> { it.value }.thenBy { it.song.sortKey })
         .take(MOST_PLAYED)
-        .map { (song, times) -> Counted(song, times.toInt()) }
     // Round 1 only: a later round would make a song you know well look hard. Nor the ones you stopped yourself
     val tries = plays.filter { it.round == 1 && it.reason != Reason.Stopped }
-    val hardest = perSong(tries) { its ->
-        // To a millionth: the same average from other shares can differ in the last digits
-        if (its.size < TRIES_TO_BE_HARD) null
-        else Math.round(its.sumOf { it.hits * 100.0 / it.total } / its.size * 1e6) / 1e6
-    }
-        .sortedWith(compareBy<Pair<Song, Double>> { it.second }.then(byTitle))
+    val hardest = tries.groupBy { it.song }
+        .mapNotNull { (id, its) ->
+            val song = byId[id]?.takeIf { its.size >= TRIES_TO_BE_HARD } ?: return@mapNotNull null
+            // To a millionth: the same average from other shares can differ in the last digits
+            song to Math.round(its.sumOf { it.hits * 100.0 / it.total } / its.size * 1e6) / 1e6
+        }
+        .sortedWith(compareBy<Pair<Song, Double>> { it.second }.thenBy { it.first.sortKey })
         .take(HARDEST)
         .map { (song, percent) -> Counted(song, percent.toInt()) }
 
@@ -144,7 +139,7 @@ data class SongBest(val song: Song, val round: BestRound, val percent: Int)
  * then the best percentage, then A to Z.
  */
 fun bestSongs(results: List<SongBest>): List<SongBest> = results
-    .filter { it.percent > 0 || it.round.round > 1 }
+    .filter { it.percent > 0 }
     .sortedWith(
         compareByDescending<SongBest> { it.round.round }
             .thenByDescending { it.round.speed ?: 0 }
