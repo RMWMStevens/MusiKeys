@@ -13,8 +13,9 @@ object DebugHooks {
     /**
      * Shows the app over the lock screen. The `best` extra ("ode_to_joy=100,minuet_in_g=30") sets best results,
      * so a check need not earn stars. The `speed` extra ("125") sets the song speed in the settings (a song with
-     * its own speed keeps that), and `bluetooth` pretends the sound goes to Bluetooth. With the `autoplay` extra
-     * the app plays the whole song itself, and this returns true.
+     * its own speed keeps that), `bursts` ("3") the sound buffer size the app remembers, and `bluetooth` pretends
+     * the sound goes to Bluetooth. With the `autoplay` extra the app plays the whole song itself, and this
+     * returns true.
      */
     fun apply(activity: Activity, intent: Intent, settings: Settings, pretendBluetooth: (Boolean) -> Unit): Boolean {
         activity.setShowWhenLocked(true)
@@ -29,6 +30,7 @@ object DebugHooks {
             results.apply()
         }
         intent.getStringExtra("speed")?.let { settings.speed = SongSpeed.nearest(it.toInt()) }
+        intent.getStringExtra("bursts")?.let { settings.bufferBursts = it.toInt() }
         if (intent.getBooleanExtra("bluetooth", false)) pretendBluetooth(true)
         if (!intent.getBooleanExtra("autoplay", false)) return false
         autoplay()

@@ -10,31 +10,36 @@
 
     <!-- Above the list: the stars towards the next song, and the songs to earn below it -->
     <plurals name="songs_to_open">
-        <item quantity="one">%d song to open</item>
-        <item quantity="other">%d songs to open</item>
+        <item quantity="one">%d song to unlock</item>
+        <item quantity="other">%d songs to unlock</item>
     </plurals>
-    <string name="all_open">All songs are open</string>
+    <string name="all_open">All songs are unlocked</string>
     <string name="how_stars_work">How stars work</string>
-    <string name="stars_text" formatted="false">1 star from 25% of a song, 2 from 65%, 3 for all of it. Every 3 stars open 1 new song. You choose which.</string>
+    <string name="stars_text" formatted="false">1 star from 25% of a song, 2 from 65%, 3 for all of it. Every 3 stars unlock 1 new song. You choose which.</string>
     <string name="choose_a_song">Choose a song</string>
-    <string name="to_earn">To earn</string>
-    <!-- A song still to earn, read aloud by TalkBack: title, composer -->
+    <string name="to_earn">Locked</string>
+    <!-- A locked song, read aloud by TalkBack: title, composer -->
     <string name="locked_row">%1$s, %2$s, locked</string>
+    <!-- Under a song's stars from round 2 on: the best round, and the speed it was played at -->
+    <string name="row_round">%1$dx</string>
+    <string name="row_round_at">%1$dx (%2$s)</string>
+    <!-- The same, read aloud by TalkBack -->
+    <string name="spoken_round">best round %1$d</string>
+    <string name="spoken_round_at">best round %1$d at %2$s speed</string>
 
-    <!-- The songs to earn -->
-    <string name="songs_to_earn">Songs to earn</string>
-    <string name="open_one_song">Open 1 song</string>
+    <!-- The locked songs -->
+    <string name="songs_to_earn">Locked songs</string>
+    <string name="open_one_song">Unlock 1 song</string>
     <plurals name="more_stars">
-        <item quantity="one">%d more star opens a song</item>
-        <item quantity="other">%d more stars open a song</item>
+        <item quantity="one">%d more star unlocks a song</item>
+        <item quantity="other">%d more stars unlock a song</item>
     </plurals>
-    <string name="listen">Listen</string>
-    <string name="stop_listening">Stop</string>
-    <string name="open_song">Open song</string>
+    <string name="open_song">Unlock</string>
     <!-- One song to pick, read aloud by TalkBack: title, composer -->
     <string name="pick_row">%1$s, %2$s</string>
     <!-- TalkBack says this for the picked song -->
     <string name="picked">selected</string>
+    <string name="picked_playing">selected, playing</string>
 
     <string name="tap_every_note">Tap every note</string>
     <string name="about_tap_every_note">About tapping every note</string>
@@ -118,6 +123,7 @@
     <!-- The title of the top bar and a line of the end screen, from round 2 on -->
     <string name="round_title">Round %1$d</string>
     <string name="best_round">Best round %1$d</string>
+    <string name="best_round_at">Best round %1$d (%2$s)</string>
 
     <!-- On the end screen -->
     <string name="end_missed">Missed a tile</string>

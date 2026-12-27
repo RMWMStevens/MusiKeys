@@ -11,6 +11,7 @@
 #include <sstream>
 #include <thread>
 
+#include "core/buffer.h"
 #include "core/clock.h"
 #include "core/game.h"
 #include "core/java_thread.h"
@@ -614,7 +615,7 @@ static void parseSong_everySong_asksNoImpossibleTap() {
         for (const Note& note : song.left) last = std::max(last, note.start);
         // The song ends kTail after the last tile, or later while a long one is held: nothing starts later
         const SongTile& back = song.tiles.back();
-        const double held = back.isLong() ? back.full + Game::kRingOut : 0;
+        const double held = back.isLong ? back.full + Game::kRingOut : 0;
         CHECK_SONG(last <= back.start + std::max(Game::kTail, held) + 1e-4, name);
         // As long as the table says: up to where the last note ends
         double end = 0;
@@ -942,31 +943,31 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
     const Song song = parseSong("top 150\n0 2 60 1\n3 0.999 62 3\n4 5 64 2\n4.5 0.25 64 2\n");
     CHECK(song.top == 1.5);
     CHECK(song.tiles.size() == 4);
-    CHECK(song.tiles[0].isLong() && song.tiles[0].full == 2 && song.tiles[0].length == kMaxTileLength);
-    CHECK(!song.tiles[1].isLong());
-    CHECK(!song.tiles[2].isLong() && song.tiles[2].full == 0.5);  // it ends where the next tile starts
+    CHECK(song.tiles[0].isLong && song.tiles[0].full == 2 && song.tiles[0].length == kMaxTileLength);
+    CHECK(!song.tiles[1].isLong);
+    CHECK(!song.tiles[2].isLong && song.tiles[2].full == 0.5);  // it ends where the next tile starts
     CHECK(small().top == 2.0);
     CHECK(parseSong("top 99\n0 1 60 1").tiles.empty());
     CHECK(parseSong("top 201\n0 1 60 1").tiles.empty());
 
     // The long notes of the song files, and their top speeds
     const std::map<std::string, size_t> longNotes = {
-        {"ode_to_joy", 10}, {"gymnopedie_1", 18}, {"clair_de_lune", 32}, {"traumerei", 23}, {"fur_elise", 1}};
+        {"ode_to_joy", 10}, {"gymnopedie_1", 18}, {"clair_de_lune", 34}, {"traumerei", 29}, {"fur_elise", 7}};
     const std::map<int, const char*> slower = {
         {150, "fur_elise mountain_king rondo_alla_turca rondo_alla_turca_every early_one_morning easy_winners "
               "la_cucaracha la_donna_e_mobile o_du_lieber_augustin polly_put_the_kettle_on queen_of_the_night "
               "radetzky_march shell_be_coming_round_the_mountain shenandoah skip_to_my_lou sonatina_in_c spring "
               "sugar_plum_fairy trepak when_johnny_comes_marching_home william_tell fantasia_in_d_minor "
-              "invention_no_13 moment_musical_no_3 pathetique_rondo"},
+              "invention_no_13 moment_musical_no_3 pathetique_rondo joy_to_the_world"},
         {160, "arabesque maple_leaf_rag alouette camptown_races can_can el_choclo fifth_symphony haenschen_klein "
-              "hava_nagila jolly_old_saint_nicholas joy_to_the_world piet_hein red_river_valley invention_no_8"},
+              "hava_nagila jolly_old_saint_nicholas piet_hein red_river_valley invention_no_8"},
         {170, "minute_waltz carol_of_the_bells lang_zal_hij_leven sing_a_song_of_sixpence the_blue_bells_of_scotland "
               "the_irish_washerwoman three_blind_mice waltzing_matilda nocturne_in_e_flat pine_apple_rag"},
         {180, "boccherini_minuet bolero hot_cross_buns la_paloma row_row_row_your_boat sur_le_pont_d_avignon "
-              "the_twelve_days_of_christmas zie_de_maan_schijnt_door_de_bomen"},
+              "the_twelve_days_of_christmas zie_de_maan_schijnt_door_de_bomen merck_toch_hoe_sterck"},
         {190, "alle_meine_entchen badinerie humoresque_no_7 jingle_bells largo_al_factotum lavenders_blue "
-              "merck_toch_hoe_sterck oh_susanna old_macdonald_had_a_farm simple_gifts toreador_song "
-              "up_on_the_housetop yankee_doodle"}};
+              "oh_susanna old_macdonald_had_a_farm simple_gifts toreador_song up_on_the_housetop "
+              "yankee_doodle"}};
     std::map<std::string, double> tops;
     for (const auto& [percent, names] : slower) {
         std::istringstream words(names);
@@ -978,7 +979,7 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
         size_t found = 0;
         for (size_t i = 0; i < file.tiles.size(); ++i) {
             const SongTile& tile = file.tiles[i];
-            found += tile.isLong();
+            found += tile.isLong;
             CHECK_SONG(tile.length <= std::min(tile.full, kMaxTileLength), expected.name);
             if (i + 1 < file.tiles.size()) {
                 CHECK_SONG(tile.start + tile.full <= file.tiles[i + 1].start + 1e-9, expected.name);
@@ -986,6 +987,44 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
         }
         if (longNotes.count(expected.name)) CHECK_SONG(found == longNotes.at(expected.name), expected.name);
     }
+}
+
+// A tile to hold from 1 s, or from 0.6 s when it is 1.5 times the song's median tile
+static void parseSong_tileLongForItsSong_isOneToHold() {
+    // Tiles of 0.3, 0.3, 0.3, 0.599 and 0.6 s: the usual one is 0.3 s
+    const Song quick = parseSong("0 0.3 60 1\n1 0.3 62 2\n2 0.3 64 3\n3 0.599 65 4\n4 0.6 67 1\n");
+    CHECK(!quick.tiles[0].isLong && !quick.tiles[3].isLong && quick.tiles[4].isLong);
+    // Tiles of 0.5, 0.5, 0.5, 0.74 and 0.75 s: the usual one is 0.5 s
+    const Song slow = parseSong("0 0.5 60 1\n1 0.5 62 2\n2 0.5 64 3\n3 0.74 65 4\n4 0.75 67 1\n");
+    CHECK(!slow.tiles[3].isLong && slow.tiles[4].isLong);
+    // Every tile 1 s: none is 1.5 times the usual one, all are to hold
+    const Song even = parseSong("0 1 60 1\n2 1 62 2\n");
+    CHECK(even.tiles[0].isLong && even.tiles[1].isLong);
+    // With an even count the usual one is between the two in the middle: 0.3 and 0.5 give 0.4
+    const Song between = parseSong("0 0.3 60 1\n1 0.3 62 2\n2 0.5 64 3\n3 0.6 65 4\n");
+    CHECK(between.tiles[3].isLong && !between.tiles[2].isLong);
+}
+
+static void burstsToKeep_grownBuffer_isKeptFrom2To4() {
+    CHECK(burstsToKeep(2, 384, 192) == 2);  // never grew
+    CHECK(burstsToKeep(2, 576, 192) == 3);
+    CHECK(burstsToKeep(2, 400, 192) == 3);  // a part of a burst counts
+    CHECK(burstsToKeep(2, 1920, 192) == 4);
+    CHECK(burstsToKeep(3, 384, 192) == 3);  // never back down
+    CHECK(burstsToKeep(1, 0, 0) == 2 && burstsToKeep(9, 0, 0) == 4);
+}
+
+static void dropouts_first5_areNamedByTheirPlace() {
+    Dropouts dropouts;
+    dropouts.start(3);  // the stream's count before the song
+    dropouts.see(3, 10);
+    CHECK(dropouts.places().empty());
+    dropouts.see(4, 12);
+    dropouts.see(6, 40);
+    dropouts.see(20, 90);
+    CHECK(dropouts.places() == " at 12% 40% 40% 90% 90%");
+    dropouts.start(20);
+    CHECK(dropouts.places().empty());
 }
 
 // A long tile at 0 s, one at 2 s after a short one, and a long last one at 6 s
@@ -1201,7 +1240,7 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
             }
             for (size_t i = live; i < tiles.size() && tiles[i]->start - now < 1.5; ++i) {
                 const SongTile& tile = *tiles[i];
-                const bool holds = hold && tile.isLong();
+                const bool holds = hold && tile.isLong;
                 const double length = holds ? tile.full : tile.length;
                 if (!(tile.start + length - now > -2)) continue;
                 const double bottom = line - (tile.start - now) * PIXELS;
@@ -1273,7 +1312,7 @@ static SongFlashes songFlashes(const Song& song, double limit) {
     // The red line on a screen 844 dp high at each height from Lowest to High, as `LineHeight` in Settings.kt
     constexpr int kLines[] = {667, 625, 580, 540, 490};
     bool anyLong = false;
-    for (const SongTile& tile : song.tiles) anyLong = anyLong || tile.isLong();
+    for (const SongTile& tile : song.tiles) anyLong = anyLong || tile.isLong;
     const int top = static_cast<int>(std::lround(song.top * 100));
     SongFlashes all{0, 0};
     for (const int line : kLines) {
@@ -1443,6 +1482,9 @@ int main() {
     render_automatic_playsEveryNoteWithoutATap();
     flashes_everySong_atEverySpeed_staysUnderTheLimit();
     parseSong_longNoteAndTopSpeed_areKept();
+    parseSong_tileLongForItsSong_isOneToHold();
+    burstsToKeep_grownBuffer_isKeptFrom2To4();
+    dropouts_first5_areNamedByTheirPlace();
     lift_atEverySpeed_countsFrom300msBeforeTheEnd();
     update_heldTiles_countAndEndTheSong();
     lift_withAnOffset_usesTheSameClockAsATap();

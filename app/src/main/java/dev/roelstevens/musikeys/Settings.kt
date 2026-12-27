@@ -84,6 +84,14 @@ class Settings(
         get() = readInt(TIMING_BLUETOOTH, 0)
         set(value) = writeInt(TIMING_BLUETOOTH, value.coerceIn(-500, 500))
 
+    /**
+     * How far the sound buffer grew after dropouts, in bursts: the sound opens at that size, also after a
+     * restart. No setting the player sees.
+     */
+    var bufferBursts: Int
+        get() = readInt(BUFFER_BURSTS, 2)
+        set(value) = writeInt(BUFFER_BURSTS, value)
+
     /** On at first: while the sound goes to Bluetooth the first tap starts a song that plays by itself. */
     var bluetoothMode: Boolean
         get() = read(BLUETOOTH_MODE, true)
@@ -115,5 +123,6 @@ class Settings(
         private const val TIMING_BLUETOOTH = "timing_bluetooth"
         private const val BLUETOOTH_MODE = "bluetooth_mode"
         private const val LESS_MOTION = "less_motion"
+        private const val BUFFER_BURSTS = "buffer_bursts"
     }
 }

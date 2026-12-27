@@ -2,15 +2,15 @@
 
 A piano game for Android: tap the falling tiles in 4 columns, in time with the music. You play the melody, the rest plays by itself.
 
-I made it for myself and my friends. It's an original game: the look, the note patterns and how the songs open are our own, so nothing in it comes from Piano Tiles or another game.
+I made it for myself and my friends. It's an original game: the look, the note patterns and how you unlock songs are our own, so nothing in it comes from Piano Tiles or another game.
 
-Nine songs are open from the start, and the app keeps your best result of each. Every 3 stars open 1 more song of your choice out of 205; you can listen to each of them first. No internet permission, no ads, no payments.
+Nine songs are unlocked from the start, and the app keeps your best result of each. Every 3 stars unlock 1 more song of your choice out of 205; you can listen to each of them first. No internet permission, no ads, no payments.
 
-Best results and opened songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
+Best results and unlocked songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
 ## Install and update
 
-Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, opened songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
+Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, unlocked songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
 
 The releases come from `.github/workflows/release.yml`, started by hand on `main` only (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job runs in the `release` environment, which holds the signing secrets and runs no build code, so a bad plugin can't reach the key. It signs the APK, checks the certificate against the repo variable `MUSIKEYS_CERT_SHA256`, and attaches `musikeys-{version}.apk`, `mapping.txt` (R8's name mapping) and `native-debug-symbols.zip` (the C++ symbols), both for readable crash reports, to a GitHub release. The version code is the workflow's run number, the version name `0.1.{version code}`.
 
@@ -19,8 +19,8 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - The song starts when you tap the first tile, which waits on the red line. Until then no tap or wait can end it.
 - Tap when a tile touches the red line, anywhere in its column. A tap counts from 200 ms before the tile is due to 120 ms after it.
 - A tile with a chord plays all its notes with one tap.
-- "Hold long notes" (on at first): a note of 1 second or longer has a line along its tile. Keep your finger on it until it ends; the last 0.3 seconds are free. Letting go earlier ends the song. Off, one tap is enough.
-- After a whole song, "Great job!" offers the same song again, faster: a press anywhere starts the next round, faster than the last by 15% of Normal speed, up to the song's top speed (1.5 to 2 times Normal, so no song flashes too fast). The game keeps your best round of each song.
+- "Hold long notes" (on at first): a long note has a line along its tile: every note of 1 second or longer, and in a quick song also one from 0.6 seconds that is at least 1.5 times as long as the song's usual note. Keep your finger on it until it ends; the last 0.3 seconds are free. Letting go earlier ends the song. Off, one tap is enough.
+- After a whole song, "Great job!" offers the same song again, faster: a press anywhere starts the next round, faster than the last by 15% of Normal speed, up to the song's top speed (1.5 to 2 times Normal, so no song flashes too fast). The song list shows your best round of each song under its stars, with the song speed you played it at.
 - "Speed-up" in the settings (off at first) makes the song get faster while you play, by 15% of Normal speed at its end.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
 - Stars: from 25% of the tiles 1, from 65% 2, all tiles 3.
@@ -62,11 +62,11 @@ The debug build can play a whole song by itself, for speed checks on a phone (`-
 adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true --es song mountain_king
 ```
 
-It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`).
+It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. A buffer that grew stays that size, also after a restart.
 
 The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages).
 
-Two more extras set what a check needs: `--es speed 125` (the song speed in the settings: 80 Slow, 100 Normal, 125 Fast; a song with its own speed keeps that) and `--ez bluetooth true` (pretend the sound goes to Bluetooth).
+Two more extras set what a check needs: `--es speed 125` (the song speed in the settings: 80 Slow, 100 Normal, 125 Fast; a song with its own speed keeps that) and `--ez bluetooth true` (pretend the sound goes to Bluetooth). `--es bursts 3` sets the buffer size the app remembers (2 to 4).
 
 ## Licence
 

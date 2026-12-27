@@ -14,8 +14,17 @@ fun starsFor(hits: Int, total: Int): Int = when {
 /** The stars of the round a song stopped in: the 3 of round 1 stay through the later rounds. */
 fun starsInRound(round: Int, hits: Int, total: Int): Int = if (round > 1) 3 else starsFor(hits, total)
 
-/** The best round kept for a song: the furthest one the player was in when it stopped. */
-fun bestRound(stored: Int, round: Int): Int = maxOf(stored, round)
+/**
+ * The best round kept for a song: the furthest one the player was in when it stopped, with the song speed in
+ * percent it was played at. [speed] is null for a round kept without one.
+ */
+data class BestRound(val round: Int, val speed: Int?)
+
+/** A further round replaces the kept one, and the same round at a faster speed; a kept round without a speed
+ * loses that tie. */
+fun bestRound(stored: BestRound, round: Int, speed: Int): BestRound =
+    if (round > stored.round || round == stored.round && speed > (stored.speed ?: 0)) BestRound(round, speed)
+    else stored
 
 /** The result of a song against the best one kept, both as a whole percentage. */
 data class Outcome(val percent: Int, val best: Int, val isNewBest: Boolean)

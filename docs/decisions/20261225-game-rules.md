@@ -80,6 +80,8 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 
 **Why:** not said. **Undo:** easy.
 
+**Replaced by** [record 11](#11-which-longer-notes-do-you-hold) (2026-12-27): quick songs hold shorter notes too.
+
 ## 9. Where does Quit go, and is your best round kept?
 
 **Decision:** Quit goes to the result screen, and the best round is kept for each song (Roel, 2026-12-26).
@@ -90,3 +92,26 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 - The song list, keeping the round.
 
 **Why:** not said. **Undo:** easy.
+
+## 10. What does "3x (normal)" in the song list count?
+
+**Decision:** the best round you reached, the same number as on the end screen, with the song speed you played it at, one for each song (Roel, 2026-12-27).
+
+**Alternatives**
+- **Best round (chosen):** one number that means the same on both screens.
+- How often you played the song whole in a row.
+- The best round for each speed.
+
+**Why:** not said. **Undo:** easy.
+
+## 11. Which longer notes do you hold?
+
+**Decision:** notes that are long for that song: from 1.5 times its usual note and at least 0.6 seconds, plus all from 1 second (Roel, 2026-12-27).
+
+**Alternatives**
+- **Long for that song (chosen):** 16 of the 216 song files still have none.
+- Every note from 0.75 seconds: simple, but in 19 slow songs most notes are then holds.
+
+**Why:** not said. **Undo:** easy.
+
+**Replaces** [record 8](#8-which-notes-do-you-hold-and-is-that-on-at-first) for which notes; holding stays on at first.

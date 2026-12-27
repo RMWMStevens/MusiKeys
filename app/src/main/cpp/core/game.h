@@ -85,7 +85,7 @@ public:
                 then.reason = Reason::TooEarly;
             } else {
                 then.next = now.next + 1;
-                then.held = hold_ && tile.isLong();
+                then.held = hold_ && tile.isLong;
                 then.finger = finger;
                 // Stored first, so the draw thread never sees a hit tile without its time
                 hitAt_[static_cast<size_t>(now.next)].store(static_cast<float>(at), std::memory_order_relaxed);
@@ -165,7 +165,7 @@ private:
     double endsAt() const {
         const SongTile& last = song_->tiles.back();
         const double tail = tempo_.realAt(last.start) + kTail;
-        return hold_ && last.isLong() ? std::max(tail, tempo_.realAt(last.start + last.full) + kRingOut) : tail;
+        return hold_ && last.isLong ? std::max(tail, tempo_.realAt(last.start + last.full) + kRingOut) : tail;
     }
 
     static uint64_t pack(State state) {

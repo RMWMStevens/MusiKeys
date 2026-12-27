@@ -34,8 +34,14 @@ bool Audio::openLocked() {
         return false;
     }
     stream->setPerformanceHintEnabled(true);
-    stream->setBufferSizeInFrames(stream->getFramesPerBurst() * 2);
+    burst_ = stream->getFramesPerBurst();
     tuner_ = std::make_unique<oboe::LatencyTuner>(*stream);
+    // The tuner goes back to its own minimum of 2 bursts when it resets, so that is set too
+    const int size = burst_ * bursts_.load();
+    tuner_->setMinimumBufferSize(size);
+    stream->setBufferSizeInFrames(size);
+    opened_ = stream->getBufferSizeInFrames();
+    dropouts_ = 0;
     frames_ = 0;
     rate_ = stream->getSampleRate();
     mixer_.prepare(&piano_, stream->getSampleRate());
@@ -108,6 +114,10 @@ oboe::DataCallbackResult Audio::onAudioReady(oboe::AudioStream* stream, void* da
     }
     frames_.store(frame, std::memory_order_release);
     if (tuner_) tuner_->tune();
+    const auto dropped = stream->getXRunCount();
+    if (dropped) dropouts_.store(dropped.value(), std::memory_order_relaxed);
+    const int frames = stream->getBufferSizeInFrames();
+    if (frames > opened_) bursts_ = burstsToKeep(bursts_.load(std::memory_order_relaxed), frames, burst_);
     return oboe::DataCallbackResult::Continue;
 }
 
