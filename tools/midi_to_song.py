@@ -346,7 +346,7 @@ def moments(notes):
 
 
 def on_grid(step, group):
-    """Says whether the moment stands on a whole number of `step` quarter notes."""
+    """Returns whether the moment stands on a whole number of `step` quarter notes."""
     place = group[0].place / step
     return abs(place - round(place)) <= 1e-3
 
