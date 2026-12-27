@@ -79,7 +79,7 @@ class SongsToEarn(
     private fun bind(row: View, song: Song) {
         row.contentDescription = activity.getString(R.string.pick_row, song.title, song.composer)
         row.setOnClickListener {
-            if (song == picked && playing) {
+            if (song == picked && listening) {
                 stopListening()
             } else {
                 pick(song)

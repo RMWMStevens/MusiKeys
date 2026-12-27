@@ -85,8 +85,8 @@ class Settings(
         set(value) = writeInt(TIMING_BLUETOOTH, value.coerceIn(-500, 500))
 
     /**
-     * How far the sound buffer grew after dropouts, in bursts: the sound opens at that size, also after a
-     * restart. No setting the player sees.
+     * How far the sound buffer grew after dropouts, in bursts, at most 4: the sound opens at that size, also
+     * after a restart. No setting the player sees.
      */
     var bufferBursts: Int
         get() = readInt(BUFFER_BURSTS, 2)
