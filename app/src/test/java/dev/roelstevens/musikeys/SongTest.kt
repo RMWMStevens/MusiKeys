@@ -48,17 +48,35 @@ class SongTest {
     }
 
     @Test
-    fun file_everyNoteOn_changesOnlyPreludeAndRondo() {
-        val changed = Song.all.filter { it.file(everyNote = true) != it.file(everyNote = false) }
-        assertEquals(listOf("Prelude in C", "Rondo alla Turca"), changed.map { it.title })
-        assertEquals(listOf("prelude_in_c_every", "rondo_alla_turca_every"), changed.map { it.file(everyNote = true) })
-        for (song in Song.all) assertEquals(song.id, song.file(everyNote = false))
-    }
-
-    @Test
     fun files_everySongFile_isLoaded() {
         // Tests run in the app/ folder
         val there = File("src/main/assets/songs").listFiles()!!.map { it.nameWithoutExtension }
         assertEquals(there.sorted(), Song.files.sorted())
+    }
+
+    @Test
+    fun level_everySong_isThatOfItsBusiest10Seconds() {
+        val wrong = Song.all.mapNotNull { song ->
+            val starts = File("src/main/assets/songs/${song.id}.txt").readLines()
+                .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("pedal") && !it.startsWith("top ") }
+                .map { it.split(" ") }
+                .filter { it[3] != "L" }
+                .map { it[0].toDouble() }
+                .distinct()
+                .sorted()
+            var first = 0
+            var busiest = 0
+            for ((last, start) in starts.withIndex()) {
+                while (start - starts[first] >= 10) first++
+                busiest = maxOf(busiest, last - first + 1)
+            }
+            val level = when {
+                busiest <= 20 -> Level.Easy
+                busiest <= 30 -> Level.Medium
+                else -> Level.Hard
+            }
+            if (level == song.level) null else "${song.id} $level"
+        }
+        assertEquals(emptyList<String>(), wrong)
     }
 }

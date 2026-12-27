@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A round button: a circle behind it while its menu is open -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#66F1F5EC">
+    <item>
+        <selector>
+            <item android:state_activated="true">
+                <shape android:shape="oval">
+                    <solid android:color="#33F1F5EC" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="oval">
+            <solid android:color="@color/ink" />
+        </shape>
+    </item>
+</ripple>

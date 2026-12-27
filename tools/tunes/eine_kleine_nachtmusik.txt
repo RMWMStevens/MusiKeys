@@ -4,6 +4,7 @@ print: https://www.mutopiaproject.org/ftp/MozartWA/KV525/eine-kleine-nachtmusik-
 speed: 132
 meter: 4/4
 play: oompah, broken
+top: 130
 ---
 [F] f5 r:0.5 c5:0.5 f5 r:0.5 c5:0.5 |
 f5:0.5 c5:0.5 f5:0.5 a5:0.5 c6 r |

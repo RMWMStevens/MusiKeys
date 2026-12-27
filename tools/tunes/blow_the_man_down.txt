@@ -1,0 +1,11 @@
+title: Blow the Man Down
+by: Traditional
+print: https://www.gutenberg.org/cache/epub/20774/pg20774-images.html#Blow_the_man_down
+speed: 96
+meter: 6/8
+play: lilt, block, lilt, broken
+pedal: off
+---
+eb4:0.5 g4:0.5 |
+[Eb] bb4:0.75 c5:0.25 bb4:0.5 g4:0.5 eb4:0.5 g4:0.5 | bb4:0.5 c5:0.5 bb4:0.5 g4:0.5 eb4:0.5 g4:0.5 | bb4:1.5 [Ab] c5:1.5 | [Bb7] ab4:0.75 g4:0.25 ab4:0.5 f4 g4:0.5 |
+ab4:0.75 g4:0.25 ab4:0.5 f4:0.5 d4:0.5 f4:0.5 | [Fm] ab4:0.5 g4:0.5 f4:0.5 [Ab] c5 eb5:0.5 | [Eb] bb4:0.25 bb4:0.75 bb4:0.5 bb4 ab4:0.5 | [Bb7] g4:0.75 f4:0.25 g4:0.5 [Eb] eb4:0.5 |

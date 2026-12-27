@@ -41,10 +41,15 @@ class Settings(
     private val readInt: (key: String, default: Int) -> Int,
     private val writeInt: (key: String, value: Int) -> Unit,
 ) {
-    /** Off until it is turned on. */
-    var tapEveryNote: Boolean
-        get() = read(TAP_EVERY_NOTE, false)
-        set(value) = write(TAP_EVERY_NOTE, value)
+    /** The order of the song lists, stored by its place; A to Z until the player chooses. */
+    var songSort: SongSort
+        get() = SongSort.entries.getOrNull(readInt(SONG_SORT, -1)) ?: SongSort.AToZ
+        set(value) = writeInt(SONG_SORT, value.ordinal)
+
+    /** The song lists stand in groups Easy, Medium and Hard. Off until it is turned on. */
+    var groupByDifficulty: Boolean
+        get() = read(GROUP_BY_DIFFICULTY, false)
+        set(value) = write(GROUP_BY_DIFFICULTY, value)
 
     /** The song gets faster while you play. Off until it is turned on. */
     var speedUp: Boolean
@@ -114,7 +119,8 @@ class Settings(
     fun setLessMotion(value: Boolean) = write(LESS_MOTION, value)
 
     companion object {
-        private const val TAP_EVERY_NOTE = "tap_every_note"
+        private const val SONG_SORT = "song_sort"
+        private const val GROUP_BY_DIFFICULTY = "group_by_difficulty"
         private const val SPEED_UP = "speed_up"
         private const val HOLD_LONG_NOTES = "hold_long_notes"
         private const val SPEED = "speed"

@@ -20,7 +20,9 @@ class SongsToEarn(
     private val giveSoundBack: () -> Unit,
     private val onOpen: (Song) -> Unit,
     private val speedPercent: () -> Int,
+    private val entries: () -> List<Entry>,  // the locked songs in the order asked for
 ) {
+    private lateinit var headingFace: Typeface
     private val screen: View = activity.findViewById(R.id.earn)
     private val title: TextView = activity.findViewById(R.id.earn_title)
     private val need: TextView = activity.findViewById(R.id.need)
@@ -30,7 +32,10 @@ class SongsToEarn(
     val header: View = activity.findViewById(R.id.earn_header)
 
     // Made when the screen is first shown: by then every view above the songs has been looked up
-    private val list by lazy { SongList(activity.findViewById(R.id.pick_list), header, ::dress, ::bind) }
+    private val list by lazy {
+        // No "Locked" heading here, so no face for it
+        SongList(activity.findViewById(R.id.pick_list), header, ::dress, ::bind, {}) { it.typeface = headingFace }
+    }
 
     private lateinit var picked: Song
     private var ready = false
@@ -63,6 +68,7 @@ class SongsToEarn(
         title.typeface = serif
         need.typeface = plain
         openButton.typeface = bold
+        headingFace = bold
     }
 
     private fun dress(row: View) {
@@ -77,7 +83,7 @@ class SongsToEarn(
     }
 
     private fun bind(row: View, song: Song) {
-        row.contentDescription = activity.getString(R.string.pick_row, song.title, song.composer)
+        row.contentDescription = activity.getString(R.string.pick_row, song.title, spokenBy(row, song))
         row.setOnClickListener {
             if (song == picked && listening) {
                 stopListening()
@@ -112,7 +118,7 @@ class SongsToEarn(
 
     /** Fills the screen with [song] picked. */
     fun show(song: Song) {
-        list.show(progress.locked)
+        list.show(entries())
         val opening = progress.openings > 0
         title.setText(if (opening) R.string.open_one_song else R.string.songs_to_earn)
         screen.accessibilityPaneTitle = title.text

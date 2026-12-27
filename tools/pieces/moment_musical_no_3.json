@@ -1,5 +1,5 @@
 {"title": "Moment musical No. 3, Franz Schubert", "mutopia": 1023, "midi": "MomentsNo3.mid", "grid": 0.5,
- "parts": [[0, 115.9, 80]], "melody_only": false, "left_first": false, "pedal": false, "licence": "public domain", "top": 150,
+ "parts": [[0, 115.9, 80]], "left_first": false, "pedal": false, "licence": "public domain", "top": 150,
  "tune": [],
  "fixes": [["left", 15, 41, 53], ["left", 15.5, 48, 56], ["left", 15.5, 53, 60], ["left", 15.5, null, 65, 0.5],
            ["left", 16, 36, 48], ["left", 16.5, 53, 65], ["left", 16.5, 48, 60], ["left", 17, 36, 48],

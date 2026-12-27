@@ -5,6 +5,7 @@ speed: 120
 meter: 2/4
 play: oompah+12, broken+12, oompah+12
 top: 150
+reason: Its quick notes come 0.125 s apart, closer than two tiles can stand, also 10% slower.
 ---
 c5:0.25 c5:0.25 |
 [F] c5:0.5 c5:0.25 c5:0.25 c5:0.5 c5:0.25 c5:0.25 |

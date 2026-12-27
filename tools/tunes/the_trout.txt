@@ -4,6 +4,7 @@ print: https://www.mutopiaproject.org/ftp/SchubertF/D550/forelle/forelle-lys.zip
 speed: 76
 meter: 2/4
 play: broken, oompah
+top: 160
 ---
 g4:0.5 |
 [C] c5:0.5 c5:0.5 e5:0.5 e5:0.5 | c5 g4:0.5 g4:0.5 |

@@ -4,6 +4,7 @@ print: https://it.wikipedia.org/wiki/Sinfonia_n._40_%28Mozart%29
 speed: 160
 meter: 4/4
 play: broken
+top: 150
 ---
 d#5:0.5 d5:0.5 |
 [Gm] d5 d#5:0.5 d5:0.5 d5 d#5:0.5 d5:0.5 |

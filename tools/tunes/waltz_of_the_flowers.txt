@@ -4,6 +4,7 @@ print: https://archive.org/details/nutcrackersuiteo00tcha
 speed: 150
 meter: 3/4
 play: waltz, broken, waltz
+reason: Its quick notes come 0.13 s apart, closer than two tiles can stand, also 10% slower.
 ---
 f4:0.5 g4:0.5 a4:0.5 bb4:0.5 c5:0.5 |
 [Bb] d5:2 a4 |

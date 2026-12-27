@@ -1,0 +1,14 @@
+title: Spanish Ladies
+by: Traditional
+print: https://archive.org/details/songsofsealabour1914bull/page/n53
+speed: 84
+meter: 6/8
+play: lilt, block
+top: 190
+pedal: off
+---
+c4:0.5 |
+[Fm] f4:0.5 f4:0.5 g4:0.5 f4:0.5 f4:0.5 g4:0.5 | ab4:0.5 g4:0.5 f4:0.5 [C] f4:0.25 e4:0.25 c4:0.5 c4:0.5 | [Fm] f4:0.5 f4:0.5 g4:0.5 f4 f4:0.25 g4:0.25 | ab4:0.5 g4:0.5 f4:0.5 [C] g4 g4:0.5 |
+[Fm] ab4:0.5 ab4:0.5 ab4:0.25 ab4:0.25 [Eb] bb4:0.5 bb4:0.5 ab4:0.25 bb4:0.25 | [Fm] c5:0.5 f4:0.5 g4:0.5 [C] f4:0.25 e4:0.25 c4:0.5 c5:0.25 bb4:0.25 | [Fm] ab4:0.5 g4:0.5 f4:0.5 [C] f4:0.25 e4:0.25 c4:0.5 b3:0.5 | [Fm] c4:0.5 ab4:0.5 [C7] g4:0.5 [Fm] f4 c4:0.25 c4:0.25 |
+f4:0.5 f4:0.5 g4:0.5 f4 f4:0.25 g4:0.25 | ab4:0.5 g4:0.5 f4:0.5 [C] f4:0.25 e4:0.25 c4:0.5 c4:0.5 | [Bb7] f4:0.5 f4:0.5 f4:0.5 f4 g4:0.5 | ab4:0.5 g4:0.5 f4:0.5 [Eb] g4 g4:0.5 |
+[Db] ab4:0.5 ab4:0.5 ab4:0.5 [C7] bb4:0.5 bb4:0.5 ab4:0.25 bb4:0.25 | [Fm] c5:0.5 f4:0.5 g4:0.5 [C] f4:0.25 e4:0.25 c4:0.5 c5:0.25 bb4:0.25 | [Fm] ab4:0.5 g4:0.5 f4:0.5 [C] f4:0.25 e4:0.25 c4:0.5 b3:0.5 | [Fm] c4:0.5 ab4:0.5 [C7] g4:0.5 [Fm] f4 |

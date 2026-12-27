@@ -4,6 +4,7 @@ print: https://www.mutopiaproject.org/ftp/GriegE/O46/03-anitrasdance/03-anitrasd
 speed: 120
 meter: 3/4
 play: waltz
+reason: Its quick notes come 0.125 s apart, closer than two tiles can stand, also 10% slower.
 ---
 f#4 |
 [Bm] b4:0.5 a#4:0.5 b4:0.5 c#5:0.5 d5:0.5 e5:0.5 |

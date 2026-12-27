@@ -10,6 +10,7 @@ A tune file has header lines, then `---`, then the tune in bars:
     play: broken, oompah+12       one entry per time through: the left hand's style, and semitones up or down
     pedal: off                    off when left out
     top: 150                      top speed in percent, 200 when left out: lower for a song that flashes
+    reason: Too fast ...          only where under 95% of the tune are tiles
     ---
     [C] c4 c4 g4 g4 | [F] a4 a4 [C] g4:2 |
 
@@ -25,8 +26,9 @@ their own `---` part. The style `written` plays them and takes no semitones. A v
 with the place and pitch of a tune note does not sound twice: the tune note takes the longer of the two lengths,
 which holds it past the next note of the tune. A length may be a fraction (`1/3` for a triplet eighth).
 
-Only a note on a 16th gets a tile. So some tunes write 0.76 and 0.24 (or 1.51 and 0.49) for 0.75 and 0.25: the
-short note sounds, but it gets no tile and cannot take the tile of the note after it. Keep those lengths.
+Every note of the tune is a tile where the notes are far enough apart, see midi_to_song.py. The header
+`reason:` says why fewer than 95% of them are. Some tunes write 0.76 and 0.24 (or 1.51 and 0.49) for 0.75 and
+0.25: that is how they sound, keep those lengths.
 
 The left hand's styles: `block` (the chord held), `oompah` (low note, chord, second bass note, chord on the
 quarter notes), `waltz` (low note, chord, chord), `lilt` (for 6/8: low note, chord, on each half of the bar),

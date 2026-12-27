@@ -27,12 +27,27 @@
             android:textColor="@color/ink"
             android:textSize="21sp" />
 
-        <TextView
-            android:id="@+id/row_composer"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/quiet"
-            android:textSize="16sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- The level, gone when the list is in groups: then the headings show it -->
+            <dev.roelstevens.musikeys.LevelView
+                android:id="@+id/row_level"
+                android:layout_width="60dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="8dp" />
+
+            <TextView
+                android:id="@+id/row_composer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/quiet"
+                android:textSize="16sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- The stars, and under them the best round -->

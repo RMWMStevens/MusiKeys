@@ -107,12 +107,40 @@ class SongTilesTest {
     }
 
     @Test
-    fun tiles_fastRunInTheLeftHand_isTappedOnTheBeat() {
-        assertTilesAt("maple_leaf_rag", 7.5, 7.8, 8.1, 8.4, 8.7, 9.0)
-        assertTilesAt("maple_leaf_rag", 26.7, 27.0, 27.3, 27.6, 27.9, 28.2)
-        assertTilesAt("revolutionary_etude", 0.75, 1.125, 1.5, 1.875, 2.25, 2.625)
-        assertTilesAt("revolutionary_etude", 12.0, 12.375, 12.75, 13.125, 13.5, 13.875, 14.25, 14.625)
-        assertTilesAt("revolutionary_etude", 25.875, 26.25, 26.625, 27.0, 27.375, 27.75, 28.125)
+    fun tiles_fastRunInTheLeftHand_standsAtLeast015Apart() {
+        assertTilesAt("maple_leaf_rag", 7.5, 7.65, 7.8, 7.95, 8.1, 8.25, 8.4, 8.55, 8.7, 8.85, 9.0)
+        // Its run comes every 0.094 s: every second note can be a tile
+        assertTilesAt("revolutionary_etude", 0.75, 0.9375, 1.125, 1.3125, 1.5)
+    }
+
+    @Test
+    fun tiles_eineKleineNachtmusik_openingIsTappedWhole() {
+        assertTilesAt(
+            "eine_kleine_nachtmusik", 0.0, 0.6818, 0.9091, 1.5909, 1.8182, 2.0455, 2.2727, 2.5, 2.7273, 3.6364,
+            4.3182, 4.5455, 5.2273, 5.4545, 5.6818, 5.9091,
+        )
+    }
+
+    // The tune of this hymn lies from D4 up, its accompaniment below
+    @Test
+    fun tiles_slowTune_theAccompanimentIsNone() {
+        val tiles = tiles(songs.getValue("nearer_my_god_to_thee"))
+        assertEquals(emptyList<Int>(), tiles.map { it.pitch }.filter { it < 62 })
+    }
+
+    // The right hand of this prelude plays the last 6 of every 8 sixteenths, at 66 quarter notes a minute
+    @Test
+    fun tiles_preludeInC_everyRightHandNoteIsOne() {
+        val sixteenth = 60.0 / 66 / 4
+        val starts = songs.getValue("prelude_in_c").filter { it.column != null }.map { it.start }.take(100)
+        val expected = (0..200).filter { it == 0 || it % 8 >= 2 }.take(100)
+        assertEquals(expected, starts.map { Math.round(it / sixteenth).toInt() })
+    }
+
+    // Its quick notes come every 0.125 s: every second one is a tile
+    @Test
+    fun tiles_rondoAllaTurca_everySecondQuickNoteIsOne() {
+        assertTilesAt("rondo_alla_turca", *DoubleArray(31) { 32.0 + it * 0.25 })
     }
 
     /** The tiles from the first to the last of [starts], in seconds, are exactly at [starts]. */

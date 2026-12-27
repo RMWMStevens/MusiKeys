@@ -1,10 +1,11 @@
 title: Ave Maria
 by: Schubert
 print: https://www.mutopiaproject.org/ftp/SchubertF/D839/SchubertF-D839_AveMaria/SchubertF-D839_AveMaria.ly
-speed: 52
+speed: 49
 meter: 4/4
 play: broken
 pedal: on
+top: 150
 ---
 [C] c5:1.5 b4:0.25 c5:0.25 [C/G] e5:1.75 [G7] d5:0.25 |
 [Am] c5 r [Dm/F] d5 [G7] c5:0.25 b4:0.25 a4:0.25 b4:0.25 |

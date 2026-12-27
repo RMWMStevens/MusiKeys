@@ -10,23 +10,29 @@ A song file has one line per note: start, length (both in seconds), MIDI pitch, 
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
 all. The line `pedal off` changes how the song sounds (default: pedal on). The line `top 150` is the song's
 top speed in percent (default: 200): a song that fails the flash test in `rules_test.cpp` gets a lower one.
-The app sets each song's level from its notes, so the file holds no gain.
+The app sets each song's volume from its notes, so the file holds no gain.
 
-A tile is a moment of the right hand on the song's grid, with the rest of its chord. Faster notes, grace notes
-and the left hand play by themselves. A long note less than 0.25 s after a much shorter one takes its tile. In a
-tune file, so does a note on the beat that comes that soon after a note between the beats.
-Where the right hand has no tile for over 3 s, chords of the left hand on the grid become tiles too. So do the
-left hand's notes on the grid where the song's `tune` says the tune goes on there. The first moment of a song
-is always a tile.
+The tiles are the melody: the top voice of the right hand (a note under a longer, higher one that still sounds
+is not melody) and the left hand where the song's `tune` says the tune goes on there. A tile holds the whole
+chord of its moment. Two tiles stand at least 0.15 s apart. Where the melody is faster, the best choice over
+the whole song is taken: the most tiles, then the notes on a beat and the long ones. Grace notes (under 0.07 s)
+and the accompaniment play by themselves. Where the melody rests for over 3 s, chords of the left hand on the
+song's grid become tiles. The first moment of a song is always a tile.
 In a MIDI file the right hand is the first track and all other tracks count as the left hand, unless
 `left_first` is set.
 
+At least 95% of a song's melody, grace notes aside, are tiles: below that the converter stops, unless the song
+gives its `reason`.
+
 The columns are chosen over the whole song: a higher note goes right and a lower one left as often as 4
 columns allow.
+
+A run over all songs also writes app/src/test/cpp/song_table.h, which the tests check the song files against.
 """
 import json
 import struct
 import sys
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -38,10 +44,15 @@ PIECES = ROOT / "tools/pieces"
 TUNES = ROOT / "tools/tunes"
 SONGS_FOLDER = ROOT / "app/src/main/assets/songs"
 
-GAP = 0.25     # seconds: the shortest time between two tiles
+TABLE = ROOT / "app/src/test/cpp/song_table.h"
+
+GAP = 0.15     # seconds: the shortest time between two tiles
+FILL_GAP = 0.25  # seconds: and between two chords of the left hand where the melody rests
+GRACE = 0.07   # seconds: a shorter note is a grace note and plays by itself
+SHARE = 95     # percent of the melody that must be tiles, unless the song says why not
 QUIET = 3.0    # seconds without a tile after which the left hand's chords become tiles
 JUMP = 3       # semitones from which a tile moves two columns where it can
-LONG = 0.4     # seconds from which a note twice as long as the tile just before it takes that tile's place
+LONG = 0.4     # seconds from which a note counts as long: where only one of two notes fits, it goes first
 TAIL = 1.5     # seconds after the last tile at which the app ends a song (kTail in core/game.h)
 RING_OUT = 0.5  # and seconds after the end of a long last tile that is held (kRingOut in core/game.h)
 LONG_TILE = 1.0 - 1e-6  # seconds from which every tile can be held (kLongTile in core/song.h)
@@ -54,9 +65,8 @@ class Song:
     title: str
     mutopia: int       # the piece number on mutopiaproject.org
     midi: str
-    grid: float        # a tile starts on a multiple of this many quarter notes
+    grid: float        # a left hand's chord in a rest is a tile on a multiple of this many quarter notes
     parts: list        # what is played: (from, to, quarter notes a minute), places in quarter notes of the file
-    melody_only: bool = False  # no tile below a longer note that still sounds
     left_first: bool = False   # the file's first track is the left hand
     pedal: bool = True         # each note rings at least a second
     licence: str = "public domain"  # of the MIDI file, as the song file says it
@@ -64,6 +74,7 @@ class Song:
     hands: tuple = ()          # the right and left hand of a tune file, instead of a MIDI file
     beats: frozenset = frozenset()  # of a tune file: the places on a beat
     top: int = 200             # the top speed in percent; a busy song flashes over the limit above it
+    reason: str = ""           # why fewer than SHARE percent of its melody are tiles
 
 
 def at_speed(speed, *ranges):
@@ -73,7 +84,7 @@ def at_speed(speed, *ranges):
 SONGS = [
     # The second half is repeated
     Song("ode_to_joy", "Ode to Joy, Ludwig van Beethoven", 528, "ode.mid", 0.5, at_speed(88, (0, 64), (32, 64)),
-         melody_only=True, pedal=False),
+         pedal=False),
     Song("minuet_in_g", "Minuet in G, Christian Petzold", 75, "anna-magdalena-04.mid", 0.5, at_speed(96, (0, 96)),
          pedal=False),
     Song("prelude_in_c", "Prelude in C, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.5,
@@ -82,8 +93,7 @@ SONGS = [
     Song("fur_elise", "Für Elise, Ludwig van Beethoven", 931, "fur_Elise_WoO59.mid", 0.25,
          at_speed(60, (0, 12), (0, 11), (12, 33), (33, 34.5), (13.5, 33), (34.5, 35.25)),
          tune=((18.5, 22),), top=150),  # the hands take turns on the high-low part
-    Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117)),
-         melody_only=True),
+    Song("gymnopedie_1", "Gymnopédie No. 1, Erik Satie", 37, "gymnopedie_1.mid", 1, at_speed(76, (6, 30), (36, 117))),
     Song("the_entertainer", "The Entertainer, Scott Joplin", 263, "entertainer.mid", 0.25, at_speed(60, (0, 71.25)),
          pedal=False, tune=((4.75, 6.5),)),  # the end of the intro is in the left hand alone
     # Faster per part, as the piece does
@@ -91,26 +101,21 @@ SONGS = [
          "Dans_l_antre_du_roi_de_la_montagne.mid", 0.5,
          [(20, 36, 88), (52, 68, 92), (100, 116, 96), (116, 132, 100), (132, 148, 104), (148, 164, 108),
           (164, 180, 112), (180, 196, 116), (276, 292, 120), (300, 308, 120)],
-         melody_only=True, pedal=False, top=150),
+         pedal=False, top=150),
     Song("rondo_alla_turca", "Rondo alla Turca, Wolfgang Amadeus Mozart", 108, "KV331_3_RondoAllaTurca.mid", 0.5,
-         at_speed(120, (0, 128)), pedal=False, top=150),
+         at_speed(120, (0, 128)), pedal=False, top=150,
+         reason="Its quick notes come 0.125 s apart, closer than two tiles can stand, also 10% slower."),
     # The opening, then the end of the piece: the two join on the same bar
     Song("clair_de_lune", "Clair de lune, Claude Debussy", 1778, "debussy_Ste_Bergamesq_Clair.mid", 0.25,
          at_speed(75, (0, 36), (261, 322.5))),
-    # With "Tap every note" on: slower, so each note of the melody can be a tile
-    Song("prelude_in_c_every", "Prelude in C, every note, Johann Sebastian Bach", 5, "wtk1-prelude1.mid", 0.25,
-         at_speed(60, (0, 76), (136, 140)), left_first=True),
-    Song("rondo_alla_turca_every", "Rondo alla Turca, every note, Wolfgang Amadeus Mozart", 108,
-         "KV331_3_RondoAllaTurca.mid", 0.25, at_speed(60, (0, 64)), pedal=False, top=150),
     # The songs to earn. Lullaby: both verses, without the two bars before the voice starts
     Song("lullaby", "Lullaby, Johannes Brahms", 1037, "Wiegenlied.mid", 0.5,
          at_speed(72, (5.5, 53.5), (5.5, 53.5))),
     # From the entry of the first violin to the end of the well-known high part, then the last two bars
     Song("canon_in_d", "Canon in D, Johann Pachelbel", 2047, "canon_per_3_violini_e_basso.mid", 0.5,
          at_speed(63, (8, 72), (216, 225)), pedal=False,
-         licence="CC BY 4.0, Michael Fischer v. Mollard, changed"),
-    Song("traumerei", "Träumerei, Robert Schumann", 504, "SchumannOp15No07.mid", 0.5, at_speed(72, (0, 97)),
-         melody_only=True),
+         licence="CC BY 4.0, Michael Fischer v. Mollard, changed", top=180),
+    Song("traumerei", "Träumerei, Robert Schumann", 504, "SchumannOp15No07.mid", 0.5, at_speed(72, (0, 97))),
     Song("prelude_in_e_minor", "Prelude in E minor, Frédéric Chopin", 921, "Chop-28-4a.mid", 0.25,
          at_speed(72, (0, 103))),
     Song("waltz_in_a_flat", "Waltz in A-flat, Johannes Brahms", 794, "waltz-op39-15.mid", 0.5,
@@ -120,39 +125,44 @@ SONGS = [
     # intro, A with its first ending, A again with the second ending, B likewise, then the coda
     Song("arabesque", "Arabesque, Friedrich Burgmüller", 203, "25EF-02.mid", 0.5,
          at_speed(100, (0, 20), (4, 18), (20, 22), (22, 54), (22, 52), (54, 56), (56, 66)),
-         pedal=False, top=160),
+         pedal=False, top=150),
     # Pathétique: the opening theme (bars 1-16), the F minor part (17-28) and the return (29-36)
     Song("pathetique_slow", "Pathétique Sonata, slow part, Ludwig van Beethoven", 295, "pathetique-2.mid", 0.5,
-         at_speed(60, (0, 72))),
+         at_speed(60, (0, 72)),
+         reason="Its quick notes come 0.125 s apart, closer than two tiles can stand, also 10% slower."),
     # Raindrop Prelude: the opening section (bars 1-27), ended where its half notes end (beat 2 of
     # bar 27): the app ends a song 1.5 s after the last tile, so the print's repeated A-flats after it
     # would be cut off
     Song("raindrop_prelude", "Raindrop Prelude, Frédéric Chopin", 471, "Chop-28-15.mid", 0.5,
-         at_speed(84, (0, 106))),
+         at_speed(84, (0, 106)),
+         reason="Its quick notes come 0.10 s apart, closer than two tiles can stand, also 10% slower."),
     # Toccata: the opening to the held chord at the start of bar 22, where the print begins a new
     # section (bar 21 itself ends mid-run). The fugue comes later in the file and is left out
     Song("toccata_d_minor", "Toccata in D minor, Johann Sebastian Bach", 1780, "ToccataFugue.mid", 1,
-         at_speed(60, (0, 86)), pedal=False),
+         at_speed(60, (0, 86)), pedal=False,
+         reason="Its quick notes come 0.125 s apart, closer than two tiles can stand, also 10% slower.", top=130),
     # Maple Leaf Rag: strains A and B with their written repeats, ending at the printed barline
     # after the second ending (the file's bar grid sits half a beat after the print's)
     Song("maple_leaf_rag", "Maple Leaf Rag, Scott Joplin", 23, "maple.mid", 0.5,
          at_speed(100, (0, 128.5)), pedal=False,
-         tune=((12.5, 15), (44.5, 47)), top=160),  # the rising run is in the left hand alone
+         tune=((12.5, 15), (44.5, 47)), top=150),  # the rising run is in the left hand alone
     # Arabesque No. 1: the opening (bars 1-32)
     Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
-         at_speed(110, (0, 128))),
+         at_speed(110, (0, 128)), top=190),
     # Minute Waltz: the A section with its written repeat. The file holds the repeat written out,
     # so this plays to the chord of the second ending, where the print has Fine
     Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
-         at_speed(140, (0, 155)), pedal=False, top=170),
+         at_speed(133, (0, 155)), pedal=False, top=160),
     # Fantaisie-Impromptu: the allegro opening (bars 4-40), from one bar before the right hand starts
     Song("fantaisie_impromptu", "Fantaisie-Impromptu, Frédéric Chopin", 1693, "chopin_fantaisie-impromptu.mid", 1,
-         at_speed(120, (12, 160)), pedal=False),
+         at_speed(120, (12, 160)), pedal=False,
+         reason="Its quick notes come 0.125 s apart, closer than two tiles can stand, also 10% slower.", top=130),
     # Revolutionary Étude: the opening (bars 1-40) at the printed tempo
     Song("revolutionary_etude", "Revolutionary Étude, Frédéric Chopin", 743, "op-10-12-wfi.mid", 1,
          at_speed(160, (0, 160)), pedal=False,
          # The left hand runs alone: tiles on the beat
-         tune=((2, 7), (10, 15), (32, 39), (69, 79), (108.5, 112), (138, 144))),
+         tune=((2, 7), (10, 15), (32, 39), (69, 79), (108.5, 112), (138, 144)),
+         reason="Its quick notes come 0.09 s apart, closer than two tiles can stand, also 10% slower.", top=150),
 ]
 
 # Notes of a MIDI file that differ from a printed score: (hand, place in quarter notes, pitch in the file, right
@@ -340,63 +350,79 @@ def on_grid(song, group):
     return abs(place - round(place)) <= 1e-3
 
 
-def tiles_of(song, right, left):
-    def wanted(start, group):
-        top = max(note.pitch for note in group)
-        if not on_grid(song, group):
-            return False
-        return not (song.melody_only and any(
-            other.start < start - 1e-3 and other.start + other.length > start + 1e-3 and other.pitch > top
-            for other in right))
-
-    def outlasts(group, before):
-        """Whether a note too close to the tile before it is the one to tap: the tune's long note."""
-        top, short = (max(notes, key=lambda note: note.pitch) for notes in (group, before))
-        return top.pitch >= short.pitch and top.length >= max(LONG, 2 * short.length) - 1e-3
-
-    def on_beat(group):
-        return round(group[0].place, 3) in song.beats
-
-    tiles, last = {}, -9.0
+def melody_of(song, right, left):
+    """Returns the moments of the melody, in order: the top voice of the right hand, and the left hand where the
+    song's `tune` says so. A note under a longer, higher one that still sounds is not melody."""
+    melody, sounding = {}, []
     for start, group in moments(right):
-        if not wanted(start, group):
-            continue
-        if start - last < GAP - 1e-3:
-            # The first tile stays: add_tune_and_start would add it again, too close to the long note
-            if len(tiles) < 2 or not (outlasts(group, tiles[last]) or on_beat(group) and not on_beat(tiles[last])):
-                continue
-            del tiles[last]
-        tiles[start] = group
-        last = start
+        top = max(note.pitch for note in group)
+        sounding = [note for note in sounding if note.start + note.length > start + 1e-3]
+        if not any(note.pitch > top for note in sounding):
+            melody[start] = group
+        sounding += group
+    for start, group in moments(left):
+        if any(first - 1e-6 <= group[0].place < last - 1e-6 for first, last in song.tune):
+            melody.setdefault(start, group)
+    return sorted(melody.items())
+
+
+def bonus(song, group):
+    """Returns how much a note is worth tapping, where only one of two notes fits: on a beat, long."""
+    def on(step):
+        place = group[0].place / step
+        return abs(place - round(place)) <= 2e-3
+
+    top = max(group, key=lambda note: note.pitch)
+    on_beat = round(group[0].place, 3) in song.beats if song.hands else on(1)
+    return 3 * on_beat + on(0.5) + 5 * (top.length >= LONG)
+
+
+def most(song, moments_):
+    """Returns the tiles out of the moments: as many as fit GAP apart, and among those the most bonus."""
+    starts = [start for start, _ in moments_]
+    # By how many moments are looked at: ((tiles, bonus), the one taken last, how many were looked at before it)
+    best = [((0, 0), None, 0)]
+    for i, (start, group) in enumerate(moments_):
+        before = bisect_right(starts, start - GAP + 1e-3, 0, i)
+        count, extra = best[before][0]
+        take = (count + 1, extra + bonus(song, group))
+        best.append((take, i, before) if take > best[i][0] else (best[i][0], None, i))
+    tiles, at = {}, len(moments_)
+    while at:
+        _, taken, at = best[at]
+        if taken is not None:
+            tiles[starts[taken]] = moments_[taken][1]
+    return tiles
+
+
+def tiles_of(song, right, left):
+    melody = melody_of(song, right, left)
+    # The first moment of the song is a tile, also when it is not the melody's: what follows too soon is none
+    first, group = moments(right + left)[0]
+    group = dict(melody).get(first, group)
+    heard = [(start, notes) for start, notes in melody
+             if start >= first + GAP - 1e-3 and max(note.length for note in notes) >= GRACE]
+    tiles = {first: group, **most(song, heard)}
     for before, after in zip(sorted(tiles), sorted(tiles)[1:]):
         if after - before > QUIET:
-            # Added chords keep the same shortest gap between themselves as between tiles
             added = before
-            for start, group in moments(left):
-                if added + GAP - 1e-3 <= start < after - GAP and len(group) > 1 and on_grid(song, group):
-                    tiles[start] = group
+            for start, chord in moments(left):
+                if added + FILL_GAP - 1e-3 <= start < after - FILL_GAP and len(chord) > 1 and on_grid(song, chord):
+                    tiles[start] = chord
                     added = start
     return tiles
 
 
-def add_tune_and_start(song, tiles, right, left):
-    """Adds the left hand's notes where it has the tune, and the song's first moment."""
-    for start, group in moments(left):
-        if on_grid(song, group) and any(first - 1e-6 <= group[0].place < last - 1e-6 for first, last in song.tune):
-            tiles.setdefault(start, group)
-    tiles.setdefault(*moments(right + left)[0])
-
-
-def columns(tops, held, starts=None):
-    """Returns a column, 0 to 3, for each tile: the best choice over the whole song. In order of weight:
+def columns(tops, starts):
+    """Returns a column, 0 to 3, for each tile: the best choice over the whole song. `starts` is the time of
+    each tile. In order of weight:
     - the fewest moves against the melody (a higher note goes right, a lower one left);
     - the fewest jumps of JUMP semitones or more that move only one column;
-    - with `starts`, the time of each tile: the fewest tiles that are the 4th of their column within CROWD seconds;
+    - the fewest tiles that are the 4th of their column within CROWD seconds;
     - every other move as small as it can be: 1 column, 2 for a jump;
     - tiles near the middle.
     The same note again keeps its column. A run of 4 or more of one note alternates between two columns, so
-    one finger need not tap 6 times a second at 150%. Two different notes in a row are never in one column.
-    `held` gives the column of some tiles, by their place in the song."""
+    one finger need not tap 6 times a second at 150%. Two different notes in a row are never in one column."""
     runs = []  # (top pitch, how many tiles)
     for pitch in tops:
         if runs and runs[-1][0] == pitch:
@@ -415,7 +441,7 @@ def columns(tops, held, starts=None):
             count += near >= 3
         return count
 
-    # By the column the last run ends in, or with `starts` by the last three columns: (cost, columns)
+    # By the last three columns: (cost, columns)
     best = {None: ((0, 0, 0, 0, 0), [])}
     previous = None
     for pitch, count in runs:
@@ -426,8 +452,6 @@ def columns(tops, held, starts=None):
         following = {}
         for cost, path in best.values():
             for option in options:
-                if any(held.get(len(path) + i, column) != column for i, column in enumerate(option)):
-                    continue
                 wrong, short, crowd, wide, side = cost
                 if previous is not None:
                     move = option[0] - path[-1]
@@ -444,21 +468,13 @@ def columns(tops, held, starts=None):
                 wide += abs(option[1] - option[0]) - 1 if count >= 4 else 0
                 side += sum(abs(2 * column - 3) for column in option)
                 new = path + option
-                if starts:
-                    crowd += crowded(new, len(path))
+                crowd += crowded(new, len(path))
                 total = (wrong, short, crowd, wide, side)
-                key = tuple(new[-3:]) if starts else new[-1]
+                key = tuple(new[-3:])
                 if key not in following or total < following[key][0]:
                     following[key] = (total, new)
         best, previous = following, pitch
     return min(best.values())[1]
-
-
-# Tiles held in a column, because without it one column has too many tiles at 150% speed there (found with
-# the host test flashes_everySong_atEverySpeed_staysUnderTheLimit in app/src/test/cpp/rules_test.cpp).
-# (song name, start in seconds): the column, 1 to 4.
-COLUMN_MOVES = {("fur_elise", 30.5): 3, ("rondo_alla_turca", 10.5): 1, ("rondo_alla_turca", 14.0): 4,
-                ("rondo_alla_turca", 33.5): 2}
 
 
 def tune_song(path):
@@ -467,7 +483,7 @@ def tune_song(path):
     speed = float(header["speed"])
     return Song(path.stem, f"{header['title']}, {header['by']}", 0, "", 0.25, at_speed(speed, (0, header["end"])),
                 pedal=header.get("pedal") == "on", hands=(right, left), beats=frozenset(header["beats"]),
-                top=int(header.get("top", 200)))
+                top=int(header.get("top", 200)), reason=header.get("reason", ""))
 
 
 def piece(path):
@@ -507,15 +523,20 @@ def midi_hands(song):
 
 
 def convert(song):
-    """Returns the text of a song file, and the number of tiles."""
+    """Returns the text of a song file, the number of tiles and the percent of the melody that are tiles."""
     right, left = (cut(hand, song.parts) for hand in song.hands or midi_hands(song))
     tiles = tiles_of(song, right, left)
-    add_tune_and_start(song, tiles, right, left)
     starts = sorted(tiles)
     tops = [max(note.pitch for note in tiles[start]) for start in starts]
-    held = {i: COLUMN_MOVES[song.name, round(start, 4)] - 1
-            for i, start in enumerate(starts) if (song.name, round(start, 4)) in COLUMN_MOVES}
-    where = columns(tops, held, starts if song.hands else None)
+    melody = [start for start, group in melody_of(song, right, left)
+              if max(note.length for note in group) >= GRACE]
+    share = 100 * sum(start in tiles for start in melody) / len(melody)
+    if share < SHARE and not song.reason:
+        sys.exit(f"{song.name}: {share:.1f}% of the melody are tiles, under {SHARE}%: make it up to 10% slower, "
+                 "or give its `reason`")
+    if share >= SHARE and song.reason:
+        sys.exit(f"{song.name}: {share:.1f}% of the melody are tiles: take its `reason` out")
+    where = columns(tops, starts)
     if any(b - a < GAP - 1e-3 for a, b in zip(starts, starts[1:])):
         sys.exit(f"{song.name}: two tiles less than {GAP} s apart")
     if any(a != b and c == d for a, b, c, d in zip(tops, tops[1:], where, where[1:])):
@@ -542,18 +563,24 @@ def convert(song):
         if note.column != "L":
             start = min(starts, key=lambda tile: abs(tile - start))
         text.append(f"{start:.4f} {note.length:.4f} {note.pitch} {note.column}")
-    return "\n".join(text) + "\n", len(starts)
+    return "\n".join(text) + "\n", len(starts), share
 
 
 def main():
-    """Writes every song, or only the ones named. Says per song its length in seconds, tiles and pedal."""
+    """Writes every song, or only the ones named. Says per song its length in seconds, tiles, pedal, top speed
+    and the percent of its melody that are tiles. A run over all songs writes the tests' table too."""
     SONGS_FOLDER.mkdir(parents=True, exist_ok=True)
+    rows = []
     for song in all_songs(sys.argv[1:]):
-        text, tiles = convert(song)
+        text, tiles, share = convert(song)
         (SONGS_FOLDER / f"{song.name}.txt").write_text(text, encoding="utf-8", newline="\n")
         notes = [line.split() for line in text.splitlines() if line[0].isdigit()]
         length = max(float(start) + float(long) for start, long, *_ in notes)
-        print(f'{{"{song.name}", {length:.1f}, {tiles}, {str(song.pedal).lower()}}},')
+        rows.append(f'{{"{song.name}", {length:.1f}, {tiles}, {str(song.pedal).lower()}, {song.top}}},')
+        print(f"{rows[-1]}  // {share:.1f}%")
+    if not sys.argv[1:]:
+        TABLE.write_text("// Written by tools/midi_to_song.py: {song file, length in seconds, tiles, pedal, "
+                         "top speed in percent}\n" + "\n".join(rows) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
