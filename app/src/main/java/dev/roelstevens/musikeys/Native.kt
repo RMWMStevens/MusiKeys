@@ -31,7 +31,7 @@ object Native {
     external fun openSound(): Boolean
     external fun closeSound()
 
-    /** How far the sound buffer grew, in bursts: every stream opens at that size. */
+    /** How far the sound buffer grew, in bursts, at most 4: every stream opens at that size. */
     external fun bursts(): Int
 
     /** What an earlier start of the app saw of [bursts]; before the first [openSound]. */

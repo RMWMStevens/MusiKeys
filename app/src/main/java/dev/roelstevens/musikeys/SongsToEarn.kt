@@ -96,11 +96,12 @@ class SongsToEarn(
     private fun mark(row: View, song: Song) {
         val chosen = song == picked
         row.isActivated = chosen
+        // Not while it only waits for the songs to load: it plays nothing yet, and never when that fails
         row.findViewById<ImageView>(R.id.row_sign)
-            .setImageResource(if (chosen && playing) R.drawable.icon_stop else R.drawable.icon_play)
+            .setImageResource(if (chosen && listening) R.drawable.icon_stop else R.drawable.icon_play)
         row.stateDescription = when {
             !chosen -> null
-            playing -> activity.getString(R.string.picked_playing)
+            listening -> activity.getString(R.string.picked_playing)
             else -> activity.getString(R.string.picked)
         }
     }
@@ -109,8 +110,8 @@ class SongsToEarn(
         for ((row, song) in list.rows()) mark(row, song)
     }
 
-    /** Fills the screen with [song] picked, and plays it when [play] says so. */
-    fun show(song: Song, play: Boolean) {
+    /** Fills the screen with [song] picked. */
+    fun show(song: Song) {
         list.show(progress.locked)
         val opening = progress.openings > 0
         title.setText(if (opening) R.string.open_one_song else R.string.songs_to_earn)
@@ -120,7 +121,6 @@ class SongsToEarn(
         openButton.visibility = if (opening) View.VISIBLE else View.GONE
         pick(song)
         list.scrollTo(song)  // the picked song can stand far down
-        if (play) listen()
     }
 
     private fun pick(song: Song) {
@@ -129,7 +129,8 @@ class SongsToEarn(
         markRows()
     }
 
-    private fun listen() {
+    /** Plays the picked song, now or once the songs are loaded. */
+    fun listen() {
         waiting = !ready
         if (ready && takeSound()) {
             if (Native.listen(Song.files.indexOf(picked.id), speedPercent())) {

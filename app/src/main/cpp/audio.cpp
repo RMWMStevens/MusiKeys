@@ -77,13 +77,6 @@ bool Audio::timestamp(Timestamp& out) {
     return true;
 }
 
-int Audio::xruns() {
-    std::lock_guard<std::mutex> guard(lock_);
-    if (!stream_) return 0;
-    const auto result = stream_->getXRunCount();
-    return result ? result.value() : 0;
-}
-
 int Audio::bufferFrames() {
     std::lock_guard<std::mutex> guard(lock_);
     return stream_ ? stream_->getBufferSizeInFrames() : 0;

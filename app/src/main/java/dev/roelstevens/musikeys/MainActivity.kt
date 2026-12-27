@@ -719,7 +719,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fillSongs() {
-        // An opened song stands below the first ones; the others stand under "To earn"
+        // An unlocked song stands below the first ones; the others stand under "Locked"
         val (open, locked) = Song.all.partition { progress.isOpen(it) }
         val first = open.sortedBy { it.toEarn }
         songList.show(if (locked.isEmpty()) first else first + null + locked)
@@ -741,8 +741,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** The locked songs with [picked] picked; [play] after a tap on that song itself. */
     private fun showSongsToEarn(picked: Song, play: Boolean) {
-        earn.show(picked, play)
+        earn.show(picked)
         show(Screen.Earn)
+        if (play) earn.listen()  // after `show`, which clears "keep the screen on"
     }
 
     /** Opens the screen before [next], in the version the setting asks for. */
@@ -794,7 +795,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (screen == Screen.Timing || screen == Screen.Line) show(Screen.Settings)
         // Leaving the app shows the end screen at once, so it is there on return
         if (ending != null) showEnd()
-        // After dropouts while listening or on the Timing screen too; written only when it grew
+        // After dropouts while listening or on the Timing screen too; an equal value is not written again
         settings.bufferBursts = Native.bursts()
         Native.closeSound()
         super.onPause()

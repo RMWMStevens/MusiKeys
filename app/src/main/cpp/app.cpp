@@ -136,7 +136,7 @@ public:
                         automatic ? SongMode::Automatic : SongMode::Play);
         Started started{};
         while (mixer.popStarted(started)) {}
-        xrunsAtStart = audio.xruns();
+        xrunsAtStart = audio.dropouts();
         dropouts.start(audio.dropouts());
         audio.takeDisconnect();
         frozen = firstTime(next->song);
@@ -344,7 +344,7 @@ public:
                       "song end: song %d, tiles %d/%d, dropouts %d%s, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
                       "frame lead %.1f ms, speed %.0f%% to %.0f%%, timing %d ms, bluetooth %s, hold %s",
-                      chosen.load(), game.state().hits(), game.total(), audio.xruns() - xrunsAtStart,
+                      chosen.load(), game.state().hits(), game.total(), audio.dropouts() - xrunsAtStart,
                       dropouts.places().c_str(), audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
                       at(0.95), at(1.0), difference, renderer.leadMillis(), tempo.from * 100, tempo.to * 100,
                       static_cast<int>(offsetNs.load(std::memory_order_relaxed) / 1'000'000),

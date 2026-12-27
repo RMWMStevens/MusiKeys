@@ -62,7 +62,7 @@ The debug build can play a whole song by itself, for speed checks on a phone (`-
 adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true --es song mountain_king
 ```
 
-It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. A buffer that grew stays that size, also after a restart.
+It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. A buffer that grew stays that size, up to 4 bursts, also after a restart.
 
 The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages).
 
