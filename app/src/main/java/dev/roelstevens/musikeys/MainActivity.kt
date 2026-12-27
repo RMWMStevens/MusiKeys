@@ -42,6 +42,11 @@ import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import java.io.File
+import java.io.IOException
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 import java.util.concurrent.Executors
 
 /**
@@ -52,14 +57,17 @@ fun endsSound(focusChange: Int): Boolean =
     focusChange < 0 && focusChange != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
 
 /**
- * The one activity: the song list, the songs to earn, the settings, the game and the end screen. The game
- * itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down or lifts,
- * and keeps the best results and the opened songs.
+ * The one activity: the song list, the songs to earn, the statistics, the settings, the game and the end screen.
+ * The game itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down or
+ * lifts, and keeps the best results, the opened songs and the rounds played.
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
-    private enum class Screen { Songs, Earn, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
+    private enum class Screen { Songs, Earn, Statistics, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
 
     private val worker = Executors.newSingleThreadExecutor()
+    // The plays' own thread: the other one reads the songs at the start, and the statistics must not wait for that
+    private val playsWorker = Executors.newSingleThreadExecutor()
+    private val plays by lazy { Plays(File(filesDir, Plays.NAME)) }
     private val serif: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Marcellus-Regular.ttf") }
     private val plain: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/AlegreyaSans-Regular.ttf") }
     private val bold: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/AlegreyaSans-Bold.ttf") }
@@ -153,6 +161,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var settingsScreen: View? = null  // inflated on first use, so the cold start stays fast
     private var timingScreenView: View? = null
     private var lineScreen: View? = null
+    private var statisticsView: View? = null
+    private var statistics: StatisticsScreen? = null  // built when the Statistics screen inflates
     private var greatScreen: View? = null
     private var greatSince = 0L
     private var round = 1
@@ -360,10 +370,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val best = bestRoundOf(entry.id).takeIf { open && it.round > 1 }
         row.findViewById<TextView>(R.id.row_round).apply {
             visibility = visibleIf(best != null)
-            text = best?.let { kept ->
-                kept.speed?.let { getString(R.string.row_round_at, kept.round, speedWord(it)) }
-                    ?: getString(R.string.row_round, kept.round)
-            }
+            text = best?.let(::roundText)
         }
         row.contentDescription =
             if (open) {
@@ -372,7 +379,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             } else {
                 getString(R.string.locked_row, entry.title, spokenBy(row, entry))
             }
-        row.setOnClickListener { if (open) choose(entry) else showSongsToEarn(entry, play = true) }
+        row.setOnClickListener { openSong(entry) }
+    }
+
+    /** A tap on a song in a list: to its screen, or to the locked songs while it is still to earn. */
+    private fun openSong(entry: Song) {
+        if (progress.isOpen(entry)) choose(entry) else showSongsToEarn(entry, play = true)
     }
 
     private fun bestRoundOf(id: String) = BestRound(
@@ -382,6 +394,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun speedWord(percent: Int) = getString(SongSpeed.nearest(percent).word).lowercase()
 
+    /** A best round as the lists show it: "5x (normal)", or "5x" when its speed is not known. */
+    private fun roundText(best: BestRound) =
+        best.speed?.let { getString(R.string.row_round_at, best.round, speedWord(it)) }
+            ?: getString(R.string.row_round, best.round)
+
     /** What TalkBack says of a best round. */
     private fun spokenRound(best: BestRound) =
         best.speed?.let { getString(R.string.spoken_round_at, best.round, speedWord(it)) }
@@ -390,6 +407,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Called after [dress]: what stands above the songs moves into the list here. */
     private fun setUpSongs() {
         songsHeader = findViewById(R.id.songs_header)
+        findViewById<View>(R.id.open_statistics).setOnClickListener { show(Screen.Statistics) }
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
         setUpOrder()
         val choose = View.OnClickListener {
@@ -451,7 +469,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             }
             button.isActivated = true
             popup.setOnDismissListener { button.isActivated = false }
-            // Below the button, its right edge at that of the settings button, 2 buttons further
+            // Below the button, its right edge at that of the settings button, 2 buttons further (statistics, settings)
             popup.showAsDropDown(button, (96 * density).toInt(), 0, Gravity.END)
         }
     }
@@ -498,6 +516,59 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<View>(R.id.line_back).setOnClickListener { show(Screen.Settings) }
         findViewById<View>(R.id.line_down).setOnClickListener { stepLine(-1) }
         findViewById<View>(R.id.line_up).setOnClickListener { stepLine(1) }
+    }
+
+    /** The Statistics screen inflates the first time it opens, for the same reason as Settings. */
+    private fun ensureStatistics() {
+        if (statistics != null) return
+        findViewById<ViewStub>(R.id.statistics_stub).inflate()
+        val root = findViewById<View>(R.id.statistics)
+        root.background = Lacquer()
+        statisticsView = root
+        statistics = StatisticsScreen(
+            root, progress, ::bestRoundOf, { results.getInt(it, 0) }, ::roundText, ::spokenRound, asButton, serif,
+            plain, bold, ::openSong,
+        )
+        findViewById<View>(R.id.statistics_back).setOnClickListener { showSongs() }
+        setUpAbout(R.id.played_about, R.id.played_about_text)
+        setUpAbout(R.id.hardest_about, R.id.hardest_about_text)
+    }
+
+    /** Fills the Statistics screen: the kept results at once, the plays once they are read. */
+    private fun refreshStatistics() {
+        val asked = SystemClock.uptimeMillis()
+        statistics?.refresh()
+        // After the plays still to be added, on the same thread
+        playsWorker.execute {
+            val totals = try {
+                totalsOf(plays.read())
+            } catch (e: IOException) {
+                Log.e("MusiKeys", "The plays could not be read", e)
+                runOnUiThread { say(R.string.statistics_unreadable) }
+                return@execute
+            }
+            runOnUiThread {
+                statistics?.show(totals)
+                Log.i("MusiKeys", "statistics in ${SystemClock.uptimeMillis() - asked} ms")
+            }
+        }
+    }
+
+    /** Adds this round to the file of every play, off the main thread. A round with no tile hit is no play. */
+    private fun keepPlay(reason: Reason, hits: Int, total: Int, speed: Int) {
+        if (hits == 0) return
+        val id = song.id
+        val number = round
+        val ms = Native.playedMs()
+        playsWorker.execute {
+            val at = OffsetDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+            try {
+                plays.add(Play(at, id, speed, number, hits, total, ms, reason))
+            } catch (e: IOException) {
+                Log.e("MusiKeys", "This play was not kept", e)
+            }
+        }
     }
 
     /** The great-job screen inflates the first time a whole song is played. */
@@ -681,7 +752,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Shows one screen, with what belongs to it. */
     private fun show(next: Screen) {
-        // The Settings, Timing and red line screens inflate on first use
+        // The Statistics, Settings, Timing and red line screens inflate on first use
+        if (next == Screen.Statistics) ensureStatistics()
         if (next == Screen.Settings) ensureSettings()
         if (next == Screen.Timing) ensureTiming()
         // Leaving the Timing screen stops its notes
@@ -698,8 +770,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             pushOutput()
             refreshSettings()
         }
+        if (next == Screen.Statistics) refreshStatistics()
         songs.visibility = visibleIf(next == Screen.Songs)
         earnScreen.visibility = visibleIf(next == Screen.Earn)
+        statisticsView?.visibility = visibleIf(next == Screen.Statistics)
         settingsScreen?.visibility = visibleIf(next == Screen.Settings)
         timingScreenView?.visibility = visibleIf(next == Screen.Timing)
         lineScreen?.visibility = visibleIf(next == Screen.Line)
@@ -730,13 +804,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    private fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
-
     /** The animations of a screen that comes up: it fades in, and its buttons give a little when pressed. */
     private fun move(next: Screen, changed: Boolean) {
         val view = when (next) {
             Screen.Songs -> songs
             Screen.Earn -> earnScreen
+            Screen.Statistics -> statisticsView
             Screen.Settings -> settingsScreen
             Screen.Timing -> timingScreenView
             Screen.Line -> lineScreen
@@ -873,6 +946,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     override fun onDestroy() {
         audioManager.unregisterAudioDeviceCallback(deviceCallback)
         worker.shutdown()
+        playsWorker.shutdown()  // only refuses new work: the plays still to be added are written
         super.onDestroy()
     }
 
@@ -1094,7 +1168,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // Saved at once, so it is kept even when the app is closed during the second before the end screen
         val result = outcome(results.getInt(song.id, 0), hits, total)
         if (result.isNewBest) results.edit().putInt(song.id, result.best).apply()
-        val bestRound = bestRound(bestRoundOf(song.id), round, settings.speedOf(song.id).percent)
+        val speed = settings.speedOf(song.id).percent
+        keepPlay(reason, hits, total, speed)
+        val bestRound = bestRound(bestRoundOf(song.id), round, speed)
         if (round > 1) {
             val kept = results.edit().putInt("round_${song.id}", bestRound.round)
             bestRound.speed?.let { kept.putInt("round_speed_${song.id}", it) }

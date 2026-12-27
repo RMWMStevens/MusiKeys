@@ -34,6 +34,45 @@
         <item name="android:textSize">28sp</item>
     </style>
 
+    <!-- The parts of the Statistics screen -->
+    <style name="StatCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+    </style>
+
+    <style name="StatHeading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <style name="StatText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:textColor">@color/quiet</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <!-- Rows with a brass line between them -->
+    <style name="StatList">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:divider">@drawable/rule</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+
     <!-- A row of the order menu: the words, and the tick or box at the end -->
     <style name="MenuRow">
         <item name="android:layout_width">match_parent</item>

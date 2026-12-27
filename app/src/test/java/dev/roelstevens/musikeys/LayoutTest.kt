@@ -8,14 +8,16 @@ class LayoutTest {
     // Tests run in the app/ folder. Alegreya Sans draws digits old-style unless asked: a 0 then reads as an o
     @Test
     fun textsWithNumbers_askForLiningDigits() {
-        val views = listOf("res/layout/main.xml", "res/layout/settings.xml", "res/layout/row.xml")
-            .flatMap { File("src/main/$it").readText().split("<") }
+        val views = listOf("main", "settings", "row", "statistics", "stat_song", "stat_best", "stat_total", "stat_bar")
+            .flatMap { File("src/main/res/layout/$it.xml").readText().split("<") }
         val numbered = listOf(
             "best", "round", "end_line", "count_text", "need", "stars_text", "speed_about_text", "licences_text",
-            "row_round",
+            "row_round", "stat_value", "total_value", "bar_count", "played_about_text", "hardest_about_text",
+            "hardest_none",
         )
         val missing = numbered.filterNot { id ->
-            views.single { "android:id=\"@+id/$id\"" in it }.contains("android:fontFeatureSettings=\"lnum\"")
+            val found = views.filter { "android:id=\"@+id/$id\"" in it }
+            found.isNotEmpty() && found.all { it.contains("android:fontFeatureSettings=\"lnum\"") }
         }
         assertTrue("Without lnum: $missing", missing.isEmpty())
     }

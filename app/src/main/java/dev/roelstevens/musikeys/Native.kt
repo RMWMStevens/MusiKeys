@@ -44,6 +44,9 @@ object Native {
     external fun lift(finger: Int, timeNs: Long): Int
     external fun stop(): Int
     external fun total(): Int
+
+    /** The ms from the first tile hit until the last song stopped; 0 when no tile was hit. */
+    external fun playedMs(): Long
     external fun stats(): String
     external fun listen(song: Int, speedPercent: Int): Boolean
     external fun listening(): Boolean

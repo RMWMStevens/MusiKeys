@@ -363,10 +363,13 @@
                         android:contentDescription="@string/order_songs"
                         android:src="@drawable/icon_sort" />
 
-                    <!-- The room of the statistics button -->
-                    <Space
+                    <ImageButton
+                        android:id="@+id/open_statistics"
                         android:layout_width="48dp"
-                        android:layout_height="48dp" />
+                        android:layout_height="48dp"
+                        android:background="@drawable/press"
+                        android:contentDescription="@string/statistics"
+                        android:src="@drawable/icon_statistics" />
 
                     <ImageButton
                         android:id="@+id/open_settings"
@@ -532,8 +535,13 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- The great-job, settings, timing and red line height screens inflate when first shown (ViewStub),
+    <!-- The great-job, statistics, settings, timing and red line height screens inflate when first shown (ViewStub),
          so the cold start does not pay for their views -->
+    <ViewStub
+        android:id="@+id/statistics_stub"
+        android:layout="@layout/statistics"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
     <ViewStub
         android:id="@+id/great_stub"
         android:layout="@layout/great"

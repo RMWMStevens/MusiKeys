@@ -31,3 +31,4 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 | [20261226-equal-loudness.md](20261226-equal-loudness.md) | Whether every song plays at about the same loudness |
 | [20261226-readme.md](20261226-readme.md) | How the README is written |
 | [20261226-logo.md](20261226-logo.md) | The logo, and the app icon |
+| [20261227-statistics.md](20261227-statistics.md) | What the statistics screen shows, what counts as played and as hardest, what is kept for each play |

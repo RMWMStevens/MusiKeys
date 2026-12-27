@@ -8,11 +8,13 @@ Nine songs are unlocked from the start, and the app keeps your best result of ea
 
 Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
 
-Best results and unlocked songs go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
+The button with three bars in the song list opens your statistics: your best rounds, time played, most played and hardest songs, and your stars. For that the app keeps one line for each round in which you hit a tile: the date and time, the song and its speed, the round, the tiles hit and how many the song has, why it stopped and how long you played. It stays on your phone and in the backup.
+
+Best results, unlocked songs and those lines go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
 ## Install and update
 
-Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, unlocked songs and settings. Over USB: `adb install -r musikeys-{version}.apk`.
+Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, unlocked songs, statistics and settings. Over USB: `adb install -r musikeys-{version}.apk`.
 
 The releases come from `.github/workflows/release.yml`, started by hand on `main` only (**Actions → Release → Run workflow**). Its `build` job tests and builds with a read-only token and no secrets, and uploads the unsigned APK. Its `release` job runs in the `release` environment, which holds the signing secrets and runs no build code, so a bad plugin can't reach the key. It signs the APK, checks the certificate against the repo variable `MUSIKEYS_CERT_SHA256`, and attaches `musikeys-{version}.apk`, `mapping.txt` (R8's name mapping) and `native-debug-symbols.zip` (the C++ symbols), both for readable crash reports, to a GitHub release. The version code is the workflow's run number, the version name `0.1.{version code}`.
 
@@ -70,7 +72,7 @@ It writes one line with the sound numbers to the log when the song ends (`adb lo
 
 The debug build makes the two faults on purpose: `--es fault position` (no sound position for 9 s, then one that counts from 0 again) or `--es fault drawing` (destroys the drawing context after 8 s, or after `--ei after {ms}`).
 
-The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages).
+The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages; `ode_to_joy=100x5@125` also sets best round 5 at speed 125). `--es plays 20000` adds that many made-up rounds to the statistics.
 
 Two more extras set what a check needs: `--es speed 125` (the song speed in the settings: 80 Slow, 100 Normal, 125 Fast; a song with its own speed keeps that) and `--ez bluetooth true` (pretend the sound goes to Bluetooth). `--es bursts 3` sets the buffer size the app remembers (2 to 4).
 
