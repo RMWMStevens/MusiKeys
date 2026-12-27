@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -32,8 +33,25 @@ public:
     int sampleRate() const { return rate_.load(); }
     int64_t framesWritten() const { return frames_.load(); }
 
-    // Never waits: returns false while the stream is opened or closed, or has no timestamp yet.
+    // Never waits: returns false, and leaves `out`, while the stream is opened or closed, has no timestamp yet, or
+    // reports a position that cannot be right.
     bool timestamp(Timestamp& out);
+
+    // How far the sound was behind at the last position the phone gave, in ms; no number without one
+    double behindMs() const { return behindMs_.load(std::memory_order_relaxed); }
+    // Positions refused since `forgetPositions`
+    int refused() const { return refused_.load(std::memory_order_relaxed); }
+    // How far behind the first refused one was, in ms
+    double firstRefusedMs() const { return firstRefusedMs_.load(std::memory_order_relaxed); }
+    void forgetPositions() {
+        behindMs_ = std::numeric_limits<double>::quiet_NaN();
+        refused_ = 0;
+    }
+
+#ifdef MUSIKEYS_AUTOPLAY
+    // A wrong position on purpose: none for 9 s, then one that counts from 0 again
+    void faultPosition(int64_t nowNs) { faultFromNs_ = nowNs + 9'000'000'000; }
+#endif
 
     // The stream's dropouts as the sound callback last saw them: asking never waits
     int dropouts() const { return dropouts_.load(std::memory_order_relaxed); }
@@ -83,7 +101,14 @@ private:
     std::atomic<bool> disconnected_{false};
     std::atomic<int> dropouts_{0};
     std::atomic<int> bursts_{kMinBursts};
-    int burst_ = 0;   // frames of one burst of the stream now
+    std::atomic<double> behindMs_{0};
+    std::atomic<int> refused_{0};
+    std::atomic<double> firstRefusedMs_{0};
+#ifdef MUSIKEYS_AUTOPLAY
+    std::atomic<int64_t> faultFromNs_{0};  // 0 without the fault
+    int64_t faultPosition_ = 0;            // the real position when the fault started, guarded by `lock_`
+#endif
+    int burst_ = 0;  // frames of one burst of the stream now
     int opened_ = 0;  // its buffer size at the open: over it, the tuner grew it
     bool wanted_ = false;
     float block_[kBlock]{};

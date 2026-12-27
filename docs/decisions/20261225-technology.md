@@ -1,6 +1,6 @@
 # Technology
 
-Source: the first playable game. Only Roel's decisions are here.
+Source: the first playable game, and fixes from playing. Only Roel's decisions are here.
 
 ## 1. Measure first, or build at once?
 
@@ -30,5 +30,15 @@ Source: the first playable game. Only Roel's decisions are here.
 - **Fix it at once (chosen):** the app now keeps the size the buffer grew to.
 - Measure first on the phone over USB.
 - Leave it out.
+
+**Why:** not said. **Undo:** easy.
+
+## 4. What to build for tiles that stand still while the music plays, with the cause on that phone not proven?
+
+**Decision:** repair both weak spots: the app recovers by itself from a wrong sound position and from a dropped drawing, and the log names which it was (Roel, 2026-12-27).
+
+**Alternatives**
+- **Repair both (chosen):** also covers the one that was not the cause.
+- Only better logging first: smaller, but the bug stays until it happens again.
 
 **Why:** not said. **Undo:** easy.
