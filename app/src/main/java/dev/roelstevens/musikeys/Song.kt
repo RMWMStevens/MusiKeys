@@ -35,7 +35,7 @@ data class Song(
     }
 
     companion object {
-        /** Every song in the order of the list: the ones open from the start, then the ones to earn. */
+        /** Every song: the ones open from the start, then the ones to earn. The screens sort them with `SongOrder`. */
         val all = listOf(
             Song("ode_to_joy", "Ode to Joy", "Beethoven"),
             Song("minuet_in_g", "Minuet in G", "Petzold"),

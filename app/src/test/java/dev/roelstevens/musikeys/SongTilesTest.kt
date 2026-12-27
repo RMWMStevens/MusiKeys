@@ -150,6 +150,26 @@ class SongTilesTest {
         assertEquals(name, starts.toList(), tapped)
     }
 
+    @Test
+    fun level_everySong_isThatOfItsBusiest10Seconds() {
+        val wrong = Song.all.mapNotNull { song ->
+            val starts = songs.getValue(song.id).filter { it.column != null }.map { it.start }.distinct().sorted()
+            var first = 0
+            var busiest = 0
+            for ((last, start) in starts.withIndex()) {
+                while (start - starts[first] >= 10) first++
+                busiest = maxOf(busiest, last - first + 1)
+            }
+            val level = when {
+                busiest <= 20 -> Level.Easy
+                busiest <= 30 -> Level.Medium
+                else -> Level.Hard
+            }
+            if (level == song.level) null else "${song.id} $level"
+        }
+        assertEquals(emptyList<String>(), wrong)
+    }
+
     /** Every moment of the song in [seconds] has a tile, and there are [moments] of them. */
     private fun assertTappedWhole(name: String, seconds: ClosedRange<Double>, moments: Int) {
         val there = songs.getValue(name).filter { it.start in seconds }

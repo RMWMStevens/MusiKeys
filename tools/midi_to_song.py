@@ -160,7 +160,7 @@ SONGS = [
     # Revolutionary Étude: the opening (bars 1-40) at the printed tempo
     Song("revolutionary_etude", "Revolutionary Étude, Frédéric Chopin", 743, "op-10-12-wfi.mid", 1,
          at_speed(160, (0, 160)), pedal=False,
-         # The left hand runs alone: tiles on the beat
+         # The left hand runs alone here: it has the tune
          tune=((2, 7), (10, 15), (32, 39), (69, 79), (108.5, 112), (138, 144)),
          reason="Its quick notes come 0.09 s apart, closer than two tiles can stand, also 10% slower.", top=150),
 ]
@@ -345,8 +345,9 @@ def moments(notes):
     return sorted(groups.items())
 
 
-def on_grid(song, group):
-    place = group[0].place / song.grid
+def on_grid(step, group):
+    """Says whether the moment stands on a whole number of `step` quarter notes."""
+    place = group[0].place / step
     return abs(place - round(place)) <= 1e-3
 
 
@@ -368,13 +369,9 @@ def melody_of(song, right, left):
 
 def bonus(song, group):
     """Returns how much a note is worth tapping, where only one of two notes fits: on a beat, long."""
-    def on(step):
-        place = group[0].place / step
-        return abs(place - round(place)) <= 2e-3
-
     top = max(group, key=lambda note: note.pitch)
-    on_beat = round(group[0].place, 3) in song.beats if song.hands else on(1)
-    return 3 * on_beat + on(0.5) + 5 * (top.length >= LONG)
+    on_beat = round(group[0].place, 3) in song.beats if song.hands else on_grid(1, group)
+    return 3 * on_beat + on_grid(0.5, group) + 5 * (top.length >= LONG)
 
 
 def most(song, moments_):
@@ -407,7 +404,7 @@ def tiles_of(song, right, left):
         if after - before > QUIET:
             added = before
             for start, chord in moments(left):
-                if added + FILL_GAP - 1e-3 <= start < after - FILL_GAP and len(chord) > 1 and on_grid(song, chord):
+                if added + FILL_GAP - 1e-3 <= start < after - FILL_GAP and len(chord) > 1 and on_grid(song.grid, chord):
                     tiles[start] = chord
                     added = start
     return tiles

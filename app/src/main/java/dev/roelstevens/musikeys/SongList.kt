@@ -78,7 +78,7 @@ class SongList(
         is Entry.Row -> row(entry.song, old as ViewGroup?, parent)
         Entry.Locked -> old ?: (inflater.inflate(R.layout.heading, parent, false) as TextView).also {
             headingFace(it)
-            plain(it)
+            notDisabled(it)
         }
         is Entry.Group -> group(entry.level, old, parent)
     }
@@ -102,7 +102,7 @@ class SongList(
         val heading = old
             ?: inflater.inflate(R.layout.level_heading, parent, false).also {
                 levelFace(it.findViewById(R.id.level_word))
-                plain(it)
+                notDisabled(it)
             }
         val word = heading.resources.getString(level.word)
         heading.findViewById<LevelView>(R.id.level_marks).level = level
@@ -112,7 +112,7 @@ class SongList(
     }
 
     /** Else TalkBack says "disabled" of a heading. */
-    private fun plain(heading: View) {
+    private fun notDisabled(heading: View) {
         heading.accessibilityDelegate = View.AccessibilityDelegate()
     }
 

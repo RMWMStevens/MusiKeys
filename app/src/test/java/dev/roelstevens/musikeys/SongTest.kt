@@ -1,13 +1,12 @@
 package dev.roelstevens.musikeys
 
 import java.io.File
-import java.text.Normalizer
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SongTest {
     @Test
-    fun all_everySong_inTheOrderOfTheList() {
+    fun all_openSongs_thenTheOnesToEarn() {
         val open = listOf(
             "Ode to Joy, Beethoven", "Minuet in G, Petzold", "Prelude in C, Bach", "Für Elise, Beethoven",
             "Gymnopédie No. 1, Satie", "The Entertainer, Joplin", "In the Hall of the Mountain King, Grieg",
@@ -27,7 +26,7 @@ class SongTest {
 
     @Test
     fun all_moreSongs_areByTitle() {
-        val titles = Song.all.filter { it.toEarn }.drop(14).map { sortKey(it.title) }
+        val titles = Song.all.filter { it.toEarn }.drop(14).map { it.sortKey }
         assertEquals(titles.sorted(), titles)
     }
 
@@ -37,10 +36,6 @@ class SongTest {
         assertEquals(Song.all.size, Song.all.map { it.id }.toSet().size)
         assertEquals(Song.all.size, Song.all.map { it.title }.toSet().size)
     }
-
-    // The title without accents, case and punctuation
-    private fun sortKey(title: String) =
-        Normalizer.normalize(title.lowercase(), Normalizer.Form.NFD).filter { it.isLetterOrDigit() || it == ' ' }
 
     @Test
     fun all_furElise_keepsTheKeyOfTheFirstVersionsBest() {
@@ -52,31 +47,5 @@ class SongTest {
         // Tests run in the app/ folder
         val there = File("src/main/assets/songs").listFiles()!!.map { it.nameWithoutExtension }
         assertEquals(there.sorted(), Song.files.sorted())
-    }
-
-    @Test
-    fun level_everySong_isThatOfItsBusiest10Seconds() {
-        val wrong = Song.all.mapNotNull { song ->
-            val starts = File("src/main/assets/songs/${song.id}.txt").readLines()
-                .filter { it.isNotEmpty() && !it.startsWith("#") && !it.startsWith("pedal") && !it.startsWith("top ") }
-                .map { it.split(" ") }
-                .filter { it[3] != "L" }
-                .map { it[0].toDouble() }
-                .distinct()
-                .sorted()
-            var first = 0
-            var busiest = 0
-            for ((last, start) in starts.withIndex()) {
-                while (start - starts[first] >= 10) first++
-                busiest = maxOf(busiest, last - first + 1)
-            }
-            val level = when {
-                busiest <= 20 -> Level.Easy
-                busiest <= 30 -> Level.Medium
-                else -> Level.Hard
-            }
-            if (level == song.level) null else "${song.id} $level"
-        }
-        assertEquals(emptyList<String>(), wrong)
     }
 }

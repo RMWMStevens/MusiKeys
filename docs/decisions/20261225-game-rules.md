@@ -123,8 +123,8 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 **Decision:** 0.15 seconds apart (Roel, 2026-12-27).
 
 **Alternatives**
-- **0.15 s (chosen):** in 182 of 216 songs you can tap 95% of the melody, at up to 6 or 7 taps a second; 16 busy songs get a top speed under 1.5 times Normal.
-- 0.2 s: at most 5 taps a second, and 144 songs reach 95%.
+- **0.15 s (chosen):** estimated at the design: in 182 of 216 songs you can tap 95% of the melody, at up to 6 or 7 taps a second; 16 busy songs get a top speed under 1.5 times Normal.
+- 0.2 s: estimated at the design: at most 5 taps a second, and 144 songs reach 95%.
 
 **Why:** "All songs should have the melody turn into the song." **Undo:** easy, one number, then make the songs again.
 

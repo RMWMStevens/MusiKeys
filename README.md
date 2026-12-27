@@ -4,7 +4,7 @@ A piano game for Android: tap the falling tiles in 4 columns, in time with the m
 
 I made it for myself and my friends. It's an original game: the look, the note patterns and how you unlock songs are our own, so nothing in it comes from Piano Tiles or another game.
 
-Nine songs are unlocked from the start, and the app keeps your best result of each. Every 3 stars unlock 1 more song of your choice out of 215, 10 of them sea shanties; you can listen to each of them first. No internet permission, no ads, no payments.
+Nine songs are unlocked from the start, and the app keeps your best result of each. Every 3 stars unlock 1 more song of your choice out of 215, with sea shanties among them; you can listen to each of them first. No internet permission, no ads, no payments.
 
 Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
 

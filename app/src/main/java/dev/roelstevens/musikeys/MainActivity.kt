@@ -307,11 +307,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val faces = mapOf(
             serif to listOf(R.id.settings_title),
             plain to listOf(
-                R.id.speed_about_text,R.id.bluetooth_about_text, R.id.less_motion_about_text,
+                R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
                 R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
             ),
             bold to listOf(
-                R.id.speed_up_label,R.id.hold_label, R.id.speed_label, R.id.speed_slow,
+                R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
                 R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
                 R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
             ),
@@ -434,6 +434,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             for (sort in SongSort.entries) {
                 val row = sorts.getChildAt(sort.ordinal) as RadioButton
                 row.typeface = bold
+                row.setText(sort.word)
                 row.isChecked = sort == settings.songSort
                 row.setOnClickListener {
                     settings.songSort = sort
@@ -814,7 +815,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (play) earn.listen()  // after `show`, which clears "keep the screen on"
     }
 
-    /** Opens the screen before [next], in the version the setting asks for. */
+    /** Opens the screen before [next]. */
     private fun choose(next: Song) {
         val started = SystemClock.uptimeMillis()
         song = next

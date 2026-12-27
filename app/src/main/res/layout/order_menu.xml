@@ -24,7 +24,7 @@
             android:textColor="@color/quiet"
             android:textSize="16sp" />
 
-        <!-- One row per `SongSort`, in its order -->
+        <!-- One row per `SongSort`, in its order. The code sets each row's text -->
         <RadioGroup
             android:id="@+id/sorts"
             android:layout_width="match_parent"
@@ -32,23 +32,19 @@
 
             <RadioButton
                 style="@style/MenuRow"
-                android:drawableEnd="@drawable/menu_tick"
-                android:text="@string/most_stars_first" />
+                android:drawableEnd="@drawable/menu_tick" />
 
             <RadioButton
                 style="@style/MenuRow"
-                android:drawableEnd="@drawable/menu_tick"
-                android:text="@string/fewest_stars_first" />
+                android:drawableEnd="@drawable/menu_tick" />
 
             <RadioButton
                 style="@style/MenuRow"
-                android:drawableEnd="@drawable/menu_tick"
-                android:text="@string/a_to_z" />
+                android:drawableEnd="@drawable/menu_tick" />
 
             <RadioButton
                 style="@style/MenuRow"
-                android:drawableEnd="@drawable/menu_tick"
-                android:text="@string/z_to_a" />
+                android:drawableEnd="@drawable/menu_tick" />
         </RadioGroup>
 
         <View

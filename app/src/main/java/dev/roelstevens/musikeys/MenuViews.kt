@@ -29,8 +29,8 @@ class LevelView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         for (i in 0..2) {
             val filled = i <= level.ordinal
             paint.color = when {
-                isActivated -> if (filled) EBONY else DIM
-                else -> if (filled) IVORY else EDGE
+                isActivated -> if (filled) Look.EBONY else DIM
+                else -> if (filled) Look.IVORY else Look.EDGE
             }
             paint.style = if (filled) Paint.Style.FILL_AND_STROKE else Paint.Style.STROKE
             val left = i * (wide + gap)
@@ -39,9 +39,6 @@ class LevelView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     }
 
     private companion object {
-        const val IVORY = 0xFFF4F6F1.toInt()
-        const val EDGE = 0xFF8FA39A.toInt()
-        const val EBONY = 0xFF15191A.toInt()
         const val DIM = 0xFF66736C.toInt()
     }
 }
