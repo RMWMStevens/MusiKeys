@@ -991,6 +991,22 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
+    /**
+     * Called on the draw thread when the drawing was dropped, with its pictures. A song stops, as when the sound
+     * output changes, and the pictures are drawn again; until they are there, Play is off as at the start.
+     */
+    fun onDrawingLost() {
+        runOnUiThread {
+            stopSong()
+            art = null
+            drawnFor = null
+            playButton.isEnabled = false
+            settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = false
+            settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = false
+            artMayHaveChanged()
+        }
+    }
+
     /** Handles what [Native.tap], [Native.lift] and [Native.stop] return. */
     private fun ended(result: Int) {
         if (result >= 0 && screen == Screen.Playing) {

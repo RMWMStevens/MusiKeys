@@ -20,7 +20,7 @@ Files are named `yyyyMMdd-{topic}.md`, after the day of the topic's first decisi
 
 | Page | Topic |
 |---|---|
-| [20261225-technology.md](20261225-technology.md) | Whether to measure first or build at once, the language for the sound, the crackle |
+| [20261225-technology.md](20261225-technology.md) | Whether to measure first or build at once, the language for the sound, the crackle, tiles that stand still |
 | [20261225-first-version.md](20261225-first-version.md) | What the first version holds, where it is played first, what you see after a mistake |
 | [20261225-game-rules.md](20261225-game-rules.md) | What counts as a mistake, how you get new songs, when a song starts, how early a tap may be, long notes, speed-up and faster rounds, the best round |
 | [20261225-look.md](20261225-look.md) | What the game looks like, where the buttons and "Too early" stand, the line on a long note, animations, the word for a song you earned |

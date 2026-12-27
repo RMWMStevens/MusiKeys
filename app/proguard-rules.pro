@@ -3,4 +3,5 @@
     void onSongStop(int, int, int);
     void onRouteChanged();
     void onSoundLost();
+    void onDrawingLost();
 }

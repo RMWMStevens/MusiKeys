@@ -54,6 +54,8 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 
 The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms, trying the lock without ever waiting for it.
 
+Two faults of a phone are recovered from. A sound position that cannot be right (more than 1 s behind the sound handed over, or 0.1 s ahead of it) is not used, so the tiles follow the app's own count. When the drawing is dropped (a frame cannot be shown, or it cannot be set up again), a running song stops and the app builds its drawing and pictures again, once until the next time it comes to the front.
+
 `python tools/midi_to_song.py` makes the song files: from the MIDI files in `tools/midi/`, and from the tunes in `tools/tunes/`, which `tools/tunes.py` describes. With song ids as arguments it makes only those. A piece that needs no code of its own is a JSON file in `tools/pieces/`. A new song also needs a line in `Song.all` (`Song.kt`), in the table of `app/src/test/cpp/rules_test.cpp` and in `THIRD-PARTY.md`, and its maker in the licences text.
 
 The debug build can play a whole song by itself, for speed checks on a phone (`--es song` picks one by its file name, without `_every`):
@@ -62,7 +64,9 @@ The debug build can play a whole song by itself, for speed checks on a phone (`-
 adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true --es song mountain_king
 ```
 
-It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. A buffer that grew stays that size, up to 4 bursts, also after a restart.
+It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. A buffer that grew stays that size, up to 4 bursts, also after a restart. The line also gives how far the sound was behind in ms and how many positions were refused, with where in the song the first one was and its ms. A dropped drawing gives a line of its own with the error code.
+
+The debug build makes the two faults on purpose: `--es fault position` (no sound position for 9 s, then one that counts from 0 again) or `--es fault drawing` (destroys the drawing context after 8 s, or after `--ei after {ms}`).
 
 The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages).
 

@@ -1,7 +1,7 @@
 // Song time on the computer's clock. The sound hardware leads: its timestamps say when a sound frame is
 // heard, and the song time follows them in small steps, never backwards; only while song time is below the
 // `stillUntil` given to `snap` is a measurement taken at once. At a speed above 1 the song seconds run faster
-// than the real ones; the pitch of the sound does not change.
+// than the real ones; the pitch of the sound does not change. A position that cannot be right is not used.
 #pragma once
 
 #include <algorithm>
@@ -12,6 +12,18 @@
 #include "tempo.h"
 
 namespace musikeys {
+
+// How far the sound heard at `nowNs` is behind the `framesWritten` handed to the stream, in ms, by a timestamp
+// that says frame `framePosition` is heard at `timeNs`. Below 0 when it says more was heard than was handed over
+inline double soundBehindMs(int64_t framePosition, int64_t timeNs, int64_t nowNs, int64_t framesWritten,
+                            int sampleRate) {
+    const double heard = static_cast<double>(framePosition) + static_cast<double>(nowNs - timeNs) * sampleRate / 1e9;
+    return (static_cast<double>(framesWritten) - heard) * 1000 / sampleRate;
+}
+
+// A position that can be right: at most 1 s behind, as Bluetooth is some tenths of a second, and at most 0.1 s
+// ahead. A phone that reports another one is not believed
+inline bool positionPlausible(double behindMs) { return behindMs <= 1000 && behindMs >= -100; }
 
 class SongClock {
 public:

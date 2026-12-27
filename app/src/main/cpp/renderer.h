@@ -77,6 +77,8 @@ public:
     virtual ~Scenes() = default;
     // Called on the draw thread before each frame. `shownNs` is when the frame is expected on screen.
     virtual Scene scene(int64_t nowNs, int64_t shownNs) = 0;
+    // Called on the draw thread when the drawing was dropped with its pictures: `setArt` has to bring them again
+    virtual void drawingLost() = 0;
 };
 
 class Renderer {
@@ -92,6 +94,14 @@ public:
     void setLine(float lineY);
     void redraw();
 
+#ifdef MUSIKEYS_AUTOPLAY
+    // Destroys the drawing context on purpose, as a phone that drops it
+    void faultDrawing() {
+        fault_ = true;
+        redraw();
+    }
+#endif
+
     // The time from the start of a frame until it was on screen, as last measured
     double leadMillis() const { return leadNs_.load() / 1e6; }
 
@@ -99,6 +109,12 @@ private:
     void run();
     bool setUpContext();
     void applyWindow();
+    // A surface for the window, with the context and program when there are none. False when that fails
+    bool attach();
+    // Lets go of the surface, the context and everything in it
+    void release();
+    // After a failed set-up or swap: logs it, builds the drawing again once and asks for the pictures
+    void lose();
     void upload();
     void uploadTopBars();
     // Returns true while something of its own still moves: a star that pops
@@ -138,6 +154,11 @@ private:
     int width_ = 0, height_ = 0;
     bool warmUp_ = false;  // the pictures are new and not yet drawn once
     int64_t popNs_[3]{};   // when each star was earned, 0 while it is not
+    bool retried_ = false;       // the drawing was built again, and no frame of it has been shown
+    bool picturesLost_ = false;  // ask for the pictures with the next window
+#ifdef MUSIKEYS_AUTOPLAY
+    std::atomic<bool> fault_{false};
+#endif
 
     // When frames reach the screen
     struct Queued {

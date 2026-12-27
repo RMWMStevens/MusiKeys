@@ -32,8 +32,21 @@ public:
     int sampleRate() const { return rate_.load(); }
     int64_t framesWritten() const { return frames_.load(); }
 
-    // Never waits: returns false while the stream is opened or closed, or has no timestamp yet.
+    // Never waits: returns false, and leaves `out`, while the stream is opened or closed, has no timestamp yet, or
+    // reports a position that cannot be right.
     bool timestamp(Timestamp& out);
+
+    // How far behind the last position asked for put the sound, in ms; how many positions were refused since
+    // `forgetRefused`, and how far behind the first of those was
+    double behindMs() const { return behindMs_.load(std::memory_order_relaxed); }
+    int refused() const { return refused_.load(std::memory_order_relaxed); }
+    double firstRefusedMs() const { return firstRefusedMs_.load(std::memory_order_relaxed); }
+    void forgetRefused() { refused_ = 0; }
+
+#ifdef MUSIKEYS_AUTOPLAY
+    // A wrong position on purpose: none for 9 s, then one that counts from 0 again
+    void faultPosition(int64_t nowNs) { faultFromNs_ = nowNs + 9'000'000'000; }
+#endif
 
     // The stream's dropouts as the sound callback last saw them: asking never waits
     int dropouts() const { return dropouts_.load(std::memory_order_relaxed); }
@@ -83,7 +96,14 @@ private:
     std::atomic<bool> disconnected_{false};
     std::atomic<int> dropouts_{0};
     std::atomic<int> bursts_{kMinBursts};
-    int burst_ = 0;   // frames of one burst of the stream now
+    std::atomic<double> behindMs_{0};
+    std::atomic<int> refused_{0};
+    std::atomic<double> firstRefusedMs_{0};
+#ifdef MUSIKEYS_AUTOPLAY
+    std::atomic<int64_t> faultFromNs_{0};  // 0 without the fault
+    int64_t faultPosition_ = 0;            // the real position when the fault started, guarded by `lock_`
+#endif
+    int burst_ = 0;  // frames of one burst of the stream now
     int opened_ = 0;  // its buffer size at the open: over it, the tuner grew it
     bool wanted_ = false;
     float block_[kBlock]{};
