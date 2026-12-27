@@ -21,3 +21,14 @@ Source: the first playable game. Only Roel's decisions are here.
 - Kotlin only: one language, but no source shows it is as fast.
 
 **Why:** Google's advice goes before an all-Kotlin app when it has a valid reason. **Undo:** a rewrite of the sound part.
+
+## 3. How to fix the crackle in In the Hall of the Mountain King?
+
+**Decision:** fix the likely cause, a sound buffer that grows only after dropouts, without measuring first (Roel, 2026-12-27).
+
+**Alternatives**
+- **Fix it at once (chosen):** the app now keeps the size the buffer grew to.
+- Measure first on the phone over USB.
+- Leave it out.
+
+**Why:** not said. **Undo:** easy.

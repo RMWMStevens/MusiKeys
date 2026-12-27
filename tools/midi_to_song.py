@@ -44,7 +44,7 @@ JUMP = 3       # semitones from which a tile moves two columns where it can
 LONG = 0.4     # seconds from which a note twice as long as the tile just before it takes that tile's place
 TAIL = 1.5     # seconds after the last tile at which the app ends a song (kTail in core/game.h)
 RING_OUT = 0.5  # and seconds after the end of a long last tile that is held (kRingOut in core/game.h)
-LONG_TILE = 1.0 - 1e-6  # seconds from which a tile can be held (kLongTile in core/song.h)
+LONG_TILE = 1.0 - 1e-6  # seconds from which every tile can be held (kLongTile in core/song.h)
 CROWD = 1.5    # seconds within which a 4th tile of one column flashes too often at 150% speed
 
 

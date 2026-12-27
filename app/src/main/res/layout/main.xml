@@ -507,22 +507,14 @@
                 android:id="@+id/need"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
                 android:fontFeatureSettings="lnum"
                 android:gravity="center"
                 android:textColor="@color/ink"
                 android:textSize="20sp" />
 
             <Button
-                android:id="@+id/listen"
-                style="@style/Pill"
-                android:background="@drawable/outline"
-                android:textColor="@color/ink" />
-
-            <Button
                 android:id="@+id/open_song"
                 style="@style/Pill"
-                android:layout_marginTop="10dp"
                 android:text="@string/open_song" />
         </LinearLayout>
     </LinearLayout>

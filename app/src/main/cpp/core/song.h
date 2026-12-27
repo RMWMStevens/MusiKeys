@@ -10,7 +10,11 @@
 namespace musikeys {
 
 constexpr double kMaxTileLength = 0.75;  // seconds: a longer tile would look like one to hold
-constexpr double kLongTile = 1.0 - 1e-6;  // seconds: from here on a tile can be one to hold
+// A tile is one to hold from kLongTile seconds, or from kHoldTile when it is also long for its song: at
+// least kHoldRatio times the song's usual tile, which is the median of all its tiles
+constexpr double kLongTile = 1.0 - 1e-6;
+constexpr double kHoldTile = 0.6 - 1e-6;
+constexpr double kHoldRatio = 1.5;
 
 struct Note {
     double start;   // seconds from the start of the song
@@ -26,8 +30,7 @@ struct SongTile {
     int pitch;      // of its highest note
     std::vector<Note> notes;
     double full = 0;  // `length` without the kMaxTileLength cap: what a tile to hold is long
-
-    bool isLong() const { return full >= kLongTile; }
+    bool isLong = false;  // a tile to hold
 };
 
 struct Song {
@@ -119,6 +122,15 @@ inline Song parseSong(const std::string& text) {
         if (i + 1 < song.tiles.size()) tile.length = std::min(tile.length, song.tiles[i + 1].start - tile.start);
         tile.full = tile.length;
         tile.length = std::min(tile.length, kMaxTileLength);
+    }
+    if (!song.tiles.empty()) {
+        std::vector<double> lengths;
+        lengths.reserve(song.tiles.size());
+        for (const SongTile& tile : song.tiles) lengths.push_back(tile.full);
+        std::sort(lengths.begin(), lengths.end());
+        const double usual = (lengths[(lengths.size() - 1) / 2] + lengths[lengths.size() / 2]) / 2;
+        const double longHere = std::max(kHoldTile, kHoldRatio * usual - 1e-6);
+        for (SongTile& tile : song.tiles) tile.isLong = tile.full >= std::min(kLongTile, longHere);
     }
     std::stable_sort(song.left.begin(), song.left.end(),
                      [](const Note& a, const Note& b) { return a.start < b.start; });

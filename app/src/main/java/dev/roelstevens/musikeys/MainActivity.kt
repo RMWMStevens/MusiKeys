@@ -180,7 +180,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val outcome: Outcome,
         val stars: Int,
         val round: Int,
-        val bestRound: Int,
+        val bestRound: BestRound,
     )
 
     private val focus by lazy {
@@ -239,6 +239,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         stopButton.setOnClickListener { back() }
         // For the checks on a phone: the debug build sets results it is given, so the list shows them
         autoplayWaits = DebugHooks.apply(this, intent, settings) { pretendBluetooth = it }
+        Native.keepBursts(settings.bufferBursts)  // before the sound opens, in `onResume`
         showSongs()
         // And it plays by itself, the song it is told or the first
         if (autoplayWaits) {
@@ -252,7 +253,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // The piano and the songs are read off the main thread; Play waits for them
         worker.execute {
             loaded = Native.load(assets, Song.files.toTypedArray())
-            // Said at once too: Listen on the songs to earn stays off, and that screen has no text for it
+            // Said at once too: a tap on a locked song plays nothing, and that screen has no text for it
             if (!loaded) runOnUiThread { askText.setText(R.string.broken); say(R.string.broken) }
         }
     }
@@ -332,6 +333,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun dressRow(row: View) {
         row.findViewById<TextView>(R.id.row_title).typeface = serif
         row.findViewById<TextView>(R.id.row_composer).typeface = plain
+        row.findViewById<TextView>(R.id.row_round).typeface = plain
         row.findViewById<StarsView>(R.id.row_stars).size = 18 * resources.displayMetrics.density
         row.accessibilityDelegate = asButton
     }
@@ -345,18 +347,44 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             count = stars
         }
         row.findViewById<View>(R.id.row_lock).visibility = visibleIf(!open)
+        // From round 2 on: a song played whole once has its 3 stars to say that
+        val best = bestRoundOf(entry.id).takeIf { open && it.round > 1 }
+        row.findViewById<TextView>(R.id.row_round).apply {
+            visibility = visibleIf(best != null)
+            text = best?.let { kept ->
+                kept.speed?.let { getString(R.string.row_round_at, kept.round, speedWord(it)) }
+                    ?: getString(R.string.row_round, kept.round)
+            }
+        }
         row.contentDescription =
-            if (open) getString(R.string.song_row, entry.title, entry.composer, stars)
-            else getString(R.string.locked_row, entry.title, entry.composer)
-        row.setOnClickListener { if (open) choose(entry) else showSongsToEarn(entry) }
+            if (open) {
+                val spoken = getString(R.string.song_row, entry.title, entry.composer, stars)
+                if (best == null) spoken else "$spoken, ${spokenRound(best)}"
+            } else {
+                getString(R.string.locked_row, entry.title, entry.composer)
+            }
+        row.setOnClickListener { if (open) choose(entry) else showSongsToEarn(entry, play = true) }
     }
+
+    private fun bestRoundOf(id: String) = BestRound(
+        results.getInt("round_$id", 1),
+        results.getInt("round_speed_$id", 0).takeIf { it > 0 },  // none for a round kept by an earlier version
+    )
+
+    private fun speedWord(percent: Int) = getString(SongSpeed.nearest(percent).word).lowercase()
+
+    /** What TalkBack says of a best round. */
+    private fun spokenRound(best: BestRound) =
+        best.speed?.let { getString(R.string.spoken_round_at, best.round, speedWord(it)) }
+            ?: getString(R.string.spoken_round, best.round)
 
     /** Called after [dress]: what stands above the songs moves into the list here. */
     private fun setUpSongs() {
         songsHeader = findViewById(R.id.songs_header)
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
-        findViewById<View>(R.id.choose_a_song).setOnClickListener { showSongsToEarn(progress.locked.first()) }
-        findViewById<View>(R.id.open_choose).setOnClickListener { showSongsToEarn(progress.locked.first()) }
+        val choose = View.OnClickListener { showSongsToEarn(progress.locked.first(), play = false) }
+        findViewById<View>(R.id.choose_a_song).setOnClickListener(choose)
+        findViewById<View>(R.id.open_choose).setOnClickListener(choose)
         findViewById<View>(R.id.earn_back).setOnClickListener { showSongs() }
         setUpAbout(R.id.stars_about, R.id.stars_text)
         songList = SongList(findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow) { it.typeface = serif }
@@ -691,7 +719,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fillSongs() {
-        // An opened song stands below the first ones; the others stand under "To earn"
+        // An unlocked song stands below the first ones; the others stand under "Locked"
         val (open, locked) = Song.all.partition { progress.isOpen(it) }
         val first = open.sortedBy { it.toEarn }
         songList.show(if (locked.isEmpty()) first else first + null + locked)
@@ -711,9 +739,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         songsHeader.findViewById<View>(R.id.choose_a_song).visibility = visibleIf(count is Count.ToOpen)
     }
 
-    private fun showSongsToEarn(picked: Song) {
+    /** The locked songs with [picked] picked; [play] after a tap on that song itself. */
+    private fun showSongsToEarn(picked: Song, play: Boolean) {
         earn.show(picked)
         show(Screen.Earn)
+        if (play) earn.listen()  // after `show`, which clears "keep the screen on"
     }
 
     /** Opens the screen before [next], in the version the setting asks for. */
@@ -765,6 +795,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (screen == Screen.Timing || screen == Screen.Line) show(Screen.Settings)
         // Leaving the app shows the end screen at once, so it is there on return
         if (ending != null) showEnd()
+        // After dropouts while listening or on the Timing screen too; an equal value is not written again
+        settings.bufferBursts = Native.bursts()
         Native.closeSound()
         super.onPause()
     }
@@ -972,11 +1004,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // Saved at once, so it is kept even when the app is closed during the second before the end screen
         val result = outcome(results.getInt(song.id, 0), hits, total)
         if (result.isNewBest) results.edit().putInt(song.id, result.best).apply()
-        val roundKey = "round_${song.id}"
-        val bestRound = bestRound(results.getInt(roundKey, 1), round)
-        if (round > 1) results.edit().putInt(roundKey, bestRound).apply()
+        val bestRound = bestRound(bestRoundOf(song.id), round, settings.speedOf(song.id).percent)
+        if (round > 1) {
+            val kept = results.edit().putInt("round_${song.id}", bestRound.round)
+            bestRound.speed?.let { kept.putInt("round_speed_${song.id}", it) }
+            kept.apply()
+        }
         ending = Ending(reason, result, starsInRound(round, hits, total), round, bestRound)
         Log.i("MusiKeys", Native.stats())
+        settings.bufferBursts = Native.bursts()  // here too: the app can be ended before `onPause`
 
         // After a mistake all stands still for a second; a whole song goes on at once
         if (reason == Reason.Finished) {
@@ -1013,10 +1049,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         findViewById<TextView>(R.id.best).apply {
             text = when {
-                later -> getString(R.string.best_round, shown.bestRound)
+                later -> shown.bestRound.speed
+                    ?.let { getString(R.string.best_round_at, shown.bestRound.round, speedWord(it)) }
+                    ?: getString(R.string.best_round, shown.bestRound.round)
                 shown.outcome.isNewBest -> getString(R.string.new_best)
                 else -> getString(R.string.best, shown.outcome.best)
             }
+            contentDescription = if (later) spokenRound(shown.bestRound) else null
             setTextColor(getColor(if (later) R.color.quiet else R.color.ink))
         }
         findViewById<TextView>(R.id.tune).text = song.title

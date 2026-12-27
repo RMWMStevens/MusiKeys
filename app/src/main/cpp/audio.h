@@ -9,6 +9,7 @@
 #include <mutex>
 #include <vector>
 
+#include "core/buffer.h"
 #include "core/mixer.h"
 
 namespace musikeys {
@@ -34,7 +35,14 @@ public:
     // Never waits: returns false while the stream is opened or closed, or has no timestamp yet.
     bool timestamp(Timestamp& out);
 
-    int xruns();
+    // The stream's dropouts as the sound callback last saw them: asking never waits
+    int dropouts() const { return dropouts_.load(std::memory_order_relaxed); }
+
+    // How far the buffer grew, in bursts, at most 4: every stream opens at that size. `keepBursts` gives what an
+    // earlier start of the app saw, before the first `open`
+    int bursts() const { return bursts_.load(); }
+    void keepBursts(int bursts) { bursts_ = burstsToKeep(bursts_.load(), bursts, 1); }
+
     int bufferFrames();
     bool exclusive();
 
@@ -73,6 +81,10 @@ private:
     std::atomic<int64_t> frames_{0};
     std::atomic<int> rate_{48000};
     std::atomic<bool> disconnected_{false};
+    std::atomic<int> dropouts_{0};
+    std::atomic<int> bursts_{kMinBursts};
+    int burst_ = 0;   // frames of one burst of the stream now
+    int opened_ = 0;  // its buffer size at the open: over it, the tuner grew it
     bool wanted_ = false;
     float block_[kBlock]{};
 };

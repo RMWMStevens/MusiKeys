@@ -33,6 +33,7 @@ class SettingsTest {
         assertTrue(settings.bluetoothMode)
         assertTrue(settings.holdLongNotes)
         assertFalse(settings.speedUp)
+        assertEquals(2, settings.bufferBursts)
     }
 
     @Test
@@ -64,6 +65,7 @@ class SettingsTest {
         settings.setLessMotion(true)
         settings.speedUp = true
         settings.holdLongNotes = false
+        settings.bufferBursts = 3
         // A new Settings over the same store, as after a restart or an update
         val again = settings(store)
         assertTrue(again.tapEveryNote)
@@ -75,6 +77,7 @@ class SettingsTest {
         assertTrue(again.lessMotion(false))
         assertTrue(again.speedUp)
         assertFalse(again.holdLongNotes)
+        assertEquals(3, again.bufferBursts)
     }
 
     @Test

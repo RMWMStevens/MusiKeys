@@ -35,11 +35,30 @@
             android:textSize="16sp" />
     </LinearLayout>
 
-    <dev.roelstevens.musikeys.StarsView
-        android:id="@+id/row_stars"
+    <!-- The stars, and under them the best round -->
+    <LinearLayout
+        android:id="@+id/row_result"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:importantForAccessibility="no" />
+        android:gravity="end"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="vertical">
+
+        <dev.roelstevens.musikeys.StarsView
+            android:id="@+id/row_stars"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            android:id="@+id/row_round"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFeatureSettings="lnum"
+            android:textColor="@color/quiet"
+            android:textSize="16sp"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <!-- A song that is still to earn -->
     <ImageView
@@ -50,14 +69,14 @@
         android:src="@drawable/icon_lock"
         android:visibility="gone" />
 
-    <!-- The song picked to listen to or open; TalkBack says "selected" for the row -->
+    <!-- On the picked locked song: what a tap does, play or stop. TalkBack says it in the row's state -->
     <ImageView
-        android:id="@+id/row_check"
+        android:id="@+id/row_sign"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:importantForAccessibility="no"
-        android:src="@drawable/icon_check"
-        android:tint="@color/pick_check"
+        android:src="@drawable/icon_play"
+        android:tint="@color/pick_sign"
         android:tintMode="src_in"
         android:visibility="gone" />
 </LinearLayout>

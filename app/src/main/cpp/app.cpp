@@ -17,6 +17,7 @@
 
 #include "assets.h"
 #include "audio.h"
+#include "core/buffer.h"
 #include "core/clock.h"
 #include "core/game.h"
 #include "core/java_thread.h"
@@ -87,9 +88,9 @@ public:
             for (const SongTile& tile : song.tiles) {
                 next.tiles.push_back(
                     {static_cast<float>(tile.start), static_cast<float>(tile.length), tile.column, 1e9f, false});
-                const double length = tile.isLong() ? tile.full : tile.length;
+                const double length = tile.isLong ? tile.full : tile.length;
                 next.held.push_back(
-                    {static_cast<float>(tile.start), static_cast<float>(length), tile.column, 1e9f, tile.isLong()});
+                    {static_cast<float>(tile.start), static_cast<float>(length), tile.column, 1e9f, tile.isLong});
             }
             next.song = std::move(song);
         }
@@ -135,7 +136,8 @@ public:
                         automatic ? SongMode::Automatic : SongMode::Play);
         Started started{};
         while (mixer.popStarted(started)) {}
-        xrunsAtStart = audio.xruns();
+        xrunsAtStart = audio.dropouts();
+        dropouts.start(audio.dropouts());
         audio.takeDisconnect();
         frozen = firstTime(next->song);
         reported = false;
@@ -262,6 +264,7 @@ public:
                 clock.advance(now);
             }
             if (audio.takeDisconnect()) game.stop();
+            dropouts.see(audio.dropouts(), percentFor(game.state().hits(), game.total()));
             const double songNow = songTime(now, first);
             if (autoplay) {
                 const Game::State state = game.state();
@@ -338,11 +341,11 @@ public:
             difference = (tempo.realAt(clock.at(now)) - static_cast<double>(now - origin) / 1e9) * 1000;
         }
         std::snprintf(out, size,
-                      "song end: song %d, tiles %d/%d, dropouts %d, buffer %d frames, exclusive %s, rate %d, taps %zu, "
+                      "song end: song %d, tiles %d/%d, dropouts %d%s, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
                       "frame lead %.1f ms, speed %.0f%% to %.0f%%, timing %d ms, bluetooth %s, hold %s",
-                      chosen.load(), game.state().hits(), game.total(), audio.xruns() - xrunsAtStart,
-                      audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
+                      chosen.load(), game.state().hits(), game.total(), audio.dropouts() - xrunsAtStart,
+                      dropouts.places().c_str(), audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
                       at(0.95), at(1.0), difference, renderer.leadMillis(), tempo.from * 100, tempo.to * 100,
                       static_cast<int>(offsetNs.load(std::memory_order_relaxed) / 1'000'000),
                       automaticAtStart ? "mode" : "off", holds ? "on" : "off");
@@ -452,6 +455,7 @@ private:
     double frozen = 0;
     Tempo tempo;  // of the song playing now
     int xrunsAtStart = 0;
+    Dropouts dropouts;  // where in the song they came
 };
 
 // One per process, never destroyed: the sound and draw threads may still run while the process exits
@@ -550,6 +554,8 @@ NATIVE(void, setSurface)(JNIEnv* env, jobject, jobject surface) {
 
 NATIVE(jboolean, openSound)(JNIEnv*, jobject) { return app().audio.open(); }
 NATIVE(void, closeSound)(JNIEnv*, jobject) { app().audio.close(); }
+NATIVE(void, keepBursts)(JNIEnv*, jobject, jint bursts) { app().audio.keepBursts(bursts); }
+NATIVE(jint, bursts)(JNIEnv*, jobject) { return app().audio.bursts(); }
 NATIVE(jboolean, play)(JNIEnv*, jobject, jint speedPercent, jint endPercent, jint timingMs, jboolean automatic) {
     return app().play(speedPercent, endPercent, timingMs, automatic);
 }

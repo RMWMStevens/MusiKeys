@@ -19,9 +19,21 @@ class ResultsTest {
     }
 
     @Test
-    fun bestRound_onlyAFurtherRound_replacesIt() {
-        assertEquals(4, bestRound(stored = 4, round = 2))
-        assertEquals(5, bestRound(stored = 4, round = 5))
+    fun bestRound_onlyAFurtherRoundOrTheSameOneFaster_replacesIt() {
+        val kept = BestRound(round = 4, speed = 100)
+        assertEquals(kept, bestRound(kept, round = 2, speed = 125))
+        assertEquals(BestRound(5, 80), bestRound(kept, round = 5, speed = 80))
+        assertEquals(BestRound(4, 125), bestRound(kept, round = 4, speed = 125))
+        assertEquals(kept, bestRound(kept, round = 4, speed = 80))
+    }
+
+    // A made-up save of a version that kept the round only
+    @Test
+    fun bestRound_keptWithoutASpeed_getsOneOnceThatRoundIsReachedAgain() {
+        val kept = BestRound(round = 3, speed = null)
+        assertEquals(kept, bestRound(kept, round = 2, speed = 125))
+        assertEquals(BestRound(3, 80), bestRound(kept, round = 3, speed = 80))
+        assertEquals(BestRound(4, 100), bestRound(kept, round = 4, speed = 100))
     }
 
     @Test

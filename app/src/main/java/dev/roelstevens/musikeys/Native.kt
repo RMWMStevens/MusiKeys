@@ -30,6 +30,12 @@ object Native {
     external fun setSurface(surface: Surface?)
     external fun openSound(): Boolean
     external fun closeSound()
+
+    /** How far the sound buffer grew, in bursts, at most 4: every stream opens at that size. */
+    external fun bursts(): Int
+
+    /** What an earlier start of the app saw of [bursts]; before the first [openSound]. */
+    external fun keepBursts(bursts: Int)
     external fun play(startPercent: Int, endPercent: Int, timingMs: Int, automatic: Boolean): Boolean
     external fun reset()
     external fun tap(column: Int, finger: Int, timeNs: Long): Int

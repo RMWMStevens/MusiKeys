@@ -12,7 +12,7 @@ import android.widget.TextView
  * The songs of one screen in [list], which makes only the rows in view: hundreds of songs then cost no more than
  * a screen full of them. [header] is what stands above the songs: it stands in the layout and moves into the
  * list here. So look its views up first, and after this in [header] itself.
- * A null among the songs is the "To earn" heading, set in [headingFace].
+ * A null among the songs is the "Locked" heading, set in [headingFace].
  * [dress] sets up a new row, and [bind] fills it for a song, also a row that held another song before.
  */
 class SongList(
