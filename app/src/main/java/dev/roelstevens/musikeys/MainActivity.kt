@@ -32,6 +32,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.ListView
 import android.widget.PopupWindow
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -412,6 +413,22 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             val density = resources.displayMetrics.density
             val popup = PopupWindow(menu, (252 * density).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT, true)
             popup.elevation = 12 * density
+            fun chosen() {
+                popup.dismiss()
+                val keys = button.isFocused
+                fillSongs()
+                // A keyboard user stays on the button: the layout of the new rows hands the focus to the first one
+                // and scrolls the header, with the button, out of the list
+                if (keys) {
+                    val list = findViewById<ListView>(R.id.song_list)
+                    list.postOnAnimation {
+                        list.post {
+                            list.scrollListBy(-list.height)
+                            button.requestFocus()
+                        }
+                    }
+                }
+            }
             menu.findViewById<TextView>(R.id.sort_by).typeface = plain
             val sorts = menu.findViewById<RadioGroup>(R.id.sorts)
             for (sort in SongSort.entries) {
@@ -420,8 +437,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 row.isChecked = sort == settings.songSort
                 row.setOnClickListener {
                     settings.songSort = sort
-                    popup.dismiss()
-                    fillSongs()
+                    chosen()
                 }
             }
             menu.findViewById<CheckBox>(R.id.group_by_difficulty).apply {
@@ -429,8 +445,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 isChecked = settings.groupByDifficulty
                 setOnClickListener {
                     settings.groupByDifficulty = isChecked
-                    popup.dismiss()
-                    fillSongs()
+                    chosen()
                 }
             }
             button.isActivated = true
