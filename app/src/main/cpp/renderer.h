@@ -102,6 +102,9 @@ public:
     }
 #endif
 
+    // Nothing can be drawn until the next window: building the drawing again did not help
+    bool stuck() const { return stuck_.load(); }
+
     // The time from the start of a frame until it was on screen, as last measured
     double leadMillis() const { return leadNs_.load() / 1e6; }
 
@@ -113,8 +116,8 @@ private:
     bool attach();
     // Lets go of the surface, the context and everything in it
     void release();
-    // After a failed set-up or swap: logs it, builds the drawing again once and asks for the pictures
-    void lose();
+    // After a failed set-up or swap: logs `what`, asks for the pictures and builds the drawing again once
+    void lose(const char* what);
     void upload();
     void uploadTopBars();
     // Returns true while something of its own still moves: a star that pops
@@ -154,8 +157,8 @@ private:
     int width_ = 0, height_ = 0;
     bool warmUp_ = false;  // the pictures are new and not yet drawn once
     int64_t popNs_[3]{};   // when each star was earned, 0 while it is not
-    bool retried_ = false;       // the drawing was built again, and no frame of it has been shown
-    bool picturesLost_ = false;  // ask for the pictures with the next window
+    bool retried_ = false;  // the drawing was built again, and no frame of it has been shown
+    std::atomic<bool> stuck_{false};
 #ifdef MUSIKEYS_AUTOPLAY
     std::atomic<bool> fault_{false};
 #endif

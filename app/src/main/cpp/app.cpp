@@ -126,7 +126,8 @@ public:
     // The speed rises from `speedPercent` to `endPercent` by the last tile; the same number keeps it still
     bool play(int speedPercent, int endPercent, int timingMs, bool automatic) {
         const Loaded* next = chosenSong();
-        if (!next || phase == Phase::Timing) return false;
+        // Not on a field where nothing is drawn: the tiles would never start
+        if (!next || phase == Phase::Timing || renderer.stuck()) return false;
         const Tempo speed(speedPercent / 100.0, endPercent / 100.0, next->song.tiles.back().start);
         if (!game.reset(&next->song, speed, holds)) return false;
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
@@ -139,7 +140,7 @@ public:
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.dropouts();
         dropouts.start(audio.dropouts());
-        audio.forgetRefused();
+        audio.forgetPositions();
         refusedAt = -1;
         audio.takeDisconnect();
         frozen = firstTime(next->song);
@@ -197,6 +198,8 @@ public:
     jint claimEnd() {
         const Game::State state = game.state();
         if (state.reason == Reason::None || reported.exchange(true)) return -1;
+        // Ended without waiting for a frame, so another song can be chosen also while nothing is drawn
+        phase = Phase::Ended;
         if (state.reason != Reason::Finished) mixer.stop();
         return static_cast<jint>(state.reason) | state.hits() << 8;
     }
@@ -229,8 +232,6 @@ public:
     jint stop() {
         if (phase != Phase::Playing || !game.stop()) return -1;
         const jint end = claimEnd();
-        // Ended without waiting for a frame, so another song can be chosen also while nothing is drawn
-        phase = Phase::Ended;
         renderer.redraw();
         return end;
     }
@@ -350,19 +351,24 @@ public:
             // In real seconds: the clock's song time against what the timestamp says
             difference = (tempo.realAt(clock.at(now)) - static_cast<double>(now - origin) / 1e9) * 1000;
         }
+        char sound[32] = "no sound position";
+        if (!std::isnan(audio.behindMs())) {
+            std::snprintf(sound, sizeof sound, "sound %.0f ms behind", audio.behindMs());
+        }
         char first[64] = "";
         if (audio.refused() > 0) {
-            std::snprintf(first, sizeof first, " (first at %d%%, %.0f ms behind)", std::max(0, refusedAt.load()),
-                          audio.firstRefusedMs());
+            // Refused only now, at the song's end, when no frame noted the place
+            const int place = refusedAt >= 0 ? refusedAt.load() : percentFor(game.state().hits(), game.total());
+            std::snprintf(first, sizeof first, " (first at %d%%, %.0f ms behind)", place, audio.firstRefusedMs());
         }
         std::snprintf(out, size,
                       "song end: song %d, tiles %d/%d, dropouts %d%s, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
-                      "sound %.0f ms behind, refused positions %d%s, "
+                      "%s, refused positions %d%s, "
                       "frame lead %.1f ms, speed %.0f%% to %.0f%%, timing %d ms, bluetooth %s, hold %s",
                       chosen.load(), game.state().hits(), game.total(), audio.dropouts() - xrunsAtStart,
                       dropouts.places().c_str(), audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
-                      at(0.95), at(1.0), difference, audio.behindMs(), audio.refused(), first, renderer.leadMillis(),
+                      at(0.95), at(1.0), difference, sound, audio.refused(), first, renderer.leadMillis(),
                       tempo.from * 100, tempo.to * 100,
                       static_cast<int>(offsetNs.load(std::memory_order_relaxed) / 1'000'000),
                       automaticAtStart ? "mode" : "off", holds ? "on" : "off");
@@ -403,10 +409,13 @@ private:
     void followSound(int64_t now) {
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};
+        const int refused = audio.refused();
         if (audio.timestamp(stamp)) {
             clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
             lastStamp = now;
             timed = true;
+        } else if (audio.refused() != refused) {
+            lastStamp = now;  // a refused one waits its turn too; only without any, each frame asks
         }
     }
 

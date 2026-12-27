@@ -834,7 +834,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             shown.lineFromBottom(settings.lineHeight.share).toInt() + again.minHeight / 2
     }
 
-    /** Redraws the pictures when the size or the less motion setting changed; keeps them otherwise. */
+    /** Play and what shows the pictures: off until the pictures are there. */
+    private fun allowPlaying(allowed: Boolean) {
+        playButton.isEnabled = allowed
+        findViewById<View>(R.id.again).isEnabled = allowed
+        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = allowed
+        settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = allowed
+    }
+
+    /** Redraws the pictures when the size or the less motion setting changed, or the drawing was dropped. */
     private fun rebuildArt(width: Int, height: Int) {
         val animations = !lessMotionNow()
         // The pictures stay right when the surface comes back at the same size, as after leaving the app
@@ -859,7 +867,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    /** Redraws the pictures when the phone or the player changed less motion; called from onResume and the switch. */
+    /** Redraws the pictures when less motion changed or the drawing was dropped. */
     private fun artMayHaveChanged() {
         if (field.width > 0 && field.height > 0) rebuildArt(field.width, field.height)
     }
@@ -877,9 +885,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (topTitle() != drawnTitle) drawTopBars()
         showLine()
         placeAgain()  // the end screen may be open when the size changes
-        playButton.isEnabled = true
-        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = true
-        settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = true
+        allowPlaying(true)
         earn.allowListening()
         if (autoplayWaits) {
             autoplayWaits = false
@@ -1000,9 +1006,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             stopSong()
             art = null
             drawnFor = null
-            playButton.isEnabled = false
-            settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = false
-            settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = false
+            allowPlaying(false)
             artMayHaveChanged()
         }
     }

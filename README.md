@@ -54,7 +54,7 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 
 The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms, trying the lock without ever waiting for it.
 
-Two faults of a phone are recovered from. A sound position that cannot be right (more than 1 s behind the sound handed over, or 0.1 s ahead of it) is not used, so the tiles follow the app's own count. When the drawing is dropped (a frame cannot be shown, or it cannot be set up again), a running song stops and the app builds its drawing and pictures again, once until the next time it comes to the front.
+Two faults of a phone are recovered from. A sound position that cannot be right (more than 1 s behind the sound handed over, or 0.1 s ahead of it) is not used: the tiles go on from the last right position, or from the app's own count when there was none. When the drawing is dropped (a frame cannot be shown, or it cannot be set up again), a running song stops and the app builds its drawing and pictures again. When no frame can be shown after that, it waits until the app comes to the front again.
 
 `python tools/midi_to_song.py` makes the song files: from the MIDI files in `tools/midi/`, and from the tunes in `tools/tunes/`, which `tools/tunes.py` describes. With song ids as arguments it makes only those. A piece that needs no code of its own is a JSON file in `tools/pieces/`. A new song also needs a line in `Song.all` (`Song.kt`), in the table of `app/src/test/cpp/rules_test.cpp` and in `THIRD-PARTY.md`, and its maker in the licences text.
 

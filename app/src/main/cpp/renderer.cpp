@@ -172,7 +172,7 @@ void Renderer::run() {
             if (nextFrameId_(display_, surface_, &id)) queued_[queuedAt_++ % 8] = {id, now};
         }
         if (!SwappyGL_swap(display_, surface_) && !eglSwapBuffers(display_, surface_)) {
-            lose();
+            lose("A frame could not be shown");
             moving = false;
             continue;
         }
@@ -244,12 +244,8 @@ void Renderer::applyWindow() {
     if (!window_) return;
     // A new window, as when the app comes to the front: one more try
     retried_ = false;
-    if (!attach()) {
-        lose();
-    } else if (picturesLost_) {
-        picturesLost_ = false;
-        scenes_.drawingLost();
-    }
+    stuck_ = false;
+    if (!attach()) lose("The drawing could not be set up");
 }
 
 void Renderer::release() {
@@ -270,21 +266,19 @@ void Renderer::release() {
     queuedAt_ = 0;
 }
 
-void Renderer::lose() {
-    __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "The drawing was dropped: error 0x%x", eglGetError());
+void Renderer::lose(const char* what) {
+    __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "%s: error 0x%x", what, eglGetError());
     release();
-    // Once: when that shows no frame either, it waits for the next window
-    if (retried_) {
-        picturesLost_ = true;
-        return;
-    }
-    retried_ = true;
-    picturesLost_ = false;
+    // The pictures wait in `nextPictures_` until there is a surface again
     scenes_.drawingLost();
-    if (window_ && !attach()) {
+    // Once: when that shows no frame either, it waits for the next window
+    if (!retried_) {
+        retried_ = true;
+        if (attach()) return;
         __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "The drawing was not built again: error 0x%x", eglGetError());
         release();
     }
+    stuck_ = true;
 }
 
 bool Renderer::attach() {

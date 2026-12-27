@@ -5,6 +5,7 @@
 
 #include <atomic>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -36,12 +37,16 @@ public:
     // reports a position that cannot be right.
     bool timestamp(Timestamp& out);
 
-    // How far behind the last position asked for put the sound, in ms; how many positions were refused since
-    // `forgetRefused`, and how far behind the first of those was
+    // How far the sound was behind at the last position the phone gave, in ms; no number without one
     double behindMs() const { return behindMs_.load(std::memory_order_relaxed); }
+    // Positions refused since `forgetPositions`
     int refused() const { return refused_.load(std::memory_order_relaxed); }
+    // How far behind the first refused one was, in ms
     double firstRefusedMs() const { return firstRefusedMs_.load(std::memory_order_relaxed); }
-    void forgetRefused() { refused_ = 0; }
+    void forgetPositions() {
+        behindMs_ = std::numeric_limits<double>::quiet_NaN();
+        refused_ = 0;
+    }
 
 #ifdef MUSIKEYS_AUTOPLAY
     // A wrong position on purpose: none for 9 s, then one that counts from 0 again
