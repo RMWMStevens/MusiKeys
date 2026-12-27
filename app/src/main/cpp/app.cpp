@@ -301,7 +301,6 @@ public:
             list[i].hitTime = static_cast<float>(game.hitTime(static_cast<int>(i)));
         }
         if (ended) {
-            phase = Phase::Ended;
             const jint end = claimEnd();
             if (end >= 0) notify(end);
         }

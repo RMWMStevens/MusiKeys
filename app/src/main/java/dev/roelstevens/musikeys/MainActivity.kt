@@ -931,15 +931,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         startRound()
     }
 
-    /** Starts the song at the speed of this round; false when the sound cannot be had. */
+    /** Starts the song at the speed of this round; false when the sound cannot be had or nothing can be drawn. */
     private fun startRound(): Boolean {
         if (art == null || !takeSound()) return false
         val speed = RoundSpeed.of(settings.speedOf(song.id).percent, round, settings.speedUp, Native.top())
         if (topTitle() != barTitle) drawTopBars()
         val bluetooth = settings.automatic(outputBluetooth)
+        // With the pictures there, only a drawing that could not be built again refuses
         if (!Native.play(speed.start, speed.end, timingNow(), bluetooth)) {
             giveSoundBack()
-            return false
+            return say(R.string.no_drawing)
         }
         roundSpeed = speed
         ending = null
