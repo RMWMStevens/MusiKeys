@@ -4,6 +4,9 @@
 
 #include <algorithm>
 
+#include "core/clock.h"
+#include "renderer.h"  // monotonicNs
+
 namespace musikeys {
 
 bool Audio::open() {
@@ -73,7 +76,23 @@ bool Audio::timestamp(Timestamp& out) {
     if (!guard.owns_lock() || !stream_) return false;
     const auto result = stream_->getTimestamp(CLOCK_MONOTONIC);
     if (!result) return false;
-    out = {result.value().position, result.value().timestamp};
+    int64_t position = result.value().position;
+    const int64_t now = monotonicNs();
+#ifdef MUSIKEYS_AUTOPLAY
+    if (const int64_t from = faultFromNs_.load(); from != 0) {
+        if (now < from) return false;
+        if (faultPosition_ == 0) faultPosition_ = position;
+        position -= faultPosition_;
+    }
+#endif
+    const double behind = soundBehindMs(position, result.value().timestamp, now, frames_.load(), rate_.load());
+    behindMs_ = behind;
+    if (!positionPlausible(behind)) {
+        if (refused_ == 0) firstRefusedMs_ = behind;
+        ++refused_;
+        return false;
+    }
+    out = {position, result.value().timestamp};
     return true;
 }
 

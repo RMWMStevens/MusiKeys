@@ -54,6 +54,6 @@ object Native {
 
     external fun startTiming(offsetMs: Int): Boolean
     external fun setTimingOffset(offsetMs: Int)
-    external fun startFalling()
+    external fun startFalling(): Boolean
     external fun stopTiming()
 }

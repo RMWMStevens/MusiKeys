@@ -76,6 +76,7 @@ public:
     jmethodID onSongStop = nullptr;
     jmethodID onRouteChanged = nullptr;
     jmethodID onSoundLost = nullptr;
+    jmethodID onDrawingLost = nullptr;
 
     bool load(AAssetManager* assets, const std::vector<std::string>& names) {
         // A rebuilt screen's new worker can ask while the old one still loads
@@ -125,7 +126,8 @@ public:
     // The speed rises from `speedPercent` to `endPercent` by the last tile; the same number keeps it still
     bool play(int speedPercent, int endPercent, int timingMs, bool automatic) {
         const Loaded* next = chosenSong();
-        if (!next || phase == Phase::Timing) return false;
+        // Not on a field where nothing is drawn: the tiles would never start
+        if (!next || phase == Phase::Timing || renderer.stuck()) return false;
         const Tempo speed(speedPercent / 100.0, endPercent / 100.0, next->song.tiles.back().start);
         if (!game.reset(&next->song, speed, holds)) return false;
         offsetNs = static_cast<int64_t>(timingMs) * 1'000'000;
@@ -138,6 +140,8 @@ public:
         while (mixer.popStarted(started)) {}
         xrunsAtStart = audio.dropouts();
         dropouts.start(audio.dropouts());
+        audio.forgetPositions();
+        refusedAt = -1;
         audio.takeDisconnect();
         frozen = firstTime(next->song);
         reported = false;
@@ -161,9 +165,9 @@ public:
 
     // The Timing screen: a note a second with its tile, to set the timing by ear. Not while a song plays.
     bool startTiming(int offsetMs) {
-        if (!ready || phase == Phase::Playing || phase == Phase::Timing) return false;
+        if (!ready || phase == Phase::Playing || phase == Phase::Timing || renderer.stuck()) return false;
         audio.takeDisconnect();
-        offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
+        offsetNs =static_cast<int64_t>(offsetMs) * 1'000'000;
         silent = false;
         // The draw thread starts the notes: a frame may still be reading what a start writes
         timingStarts = true;
@@ -174,12 +178,13 @@ public:
 
     // The red line height screen: the Timing screen's tiles, on the computer's clock and without any sound, so
     // other music plays on. Not while a song plays
-    void startFalling() {
-        if (phase == Phase::Playing) return;
+    bool startFalling() {
+        if (phase == Phase::Playing || renderer.stuck()) return false;
         silent = true;
         timingStarts = true;
         phase = Phase::Timing;
         renderer.redraw();
+        return true;
     }
 
     void stopTiming() {
@@ -194,6 +199,8 @@ public:
     jint claimEnd() {
         const Game::State state = game.state();
         if (state.reason == Reason::None || reported.exchange(true)) return -1;
+        // Ended without waiting for a frame, so another song can be chosen also while nothing is drawn
+        phase = Phase::Ended;
         if (state.reason != Reason::Finished) mixer.stop();
         return static_cast<jint>(state.reason) | state.hits() << 8;
     }
@@ -264,7 +271,9 @@ public:
                 clock.advance(now);
             }
             if (audio.takeDisconnect()) game.stop();
-            dropouts.see(audio.dropouts(), percentFor(game.state().hits(), game.total()));
+            const int percent = percentFor(game.state().hits(), game.total());
+            dropouts.see(audio.dropouts(), percent);
+            if (refusedAt < 0 && audio.refused() > 0) refusedAt = percent;
             const double songNow = songTime(now, first);
             if (autoplay) {
                 const Game::State state = game.state();
@@ -293,7 +302,6 @@ public:
             list[i].hitTime = static_cast<float>(game.hitTime(static_cast<int>(i)));
         }
         if (ended) {
-            phase = Phase::Ended;
             const jint end = claimEnd();
             if (end >= 0) notify(end);
         }
@@ -307,6 +315,9 @@ public:
         if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
         env->CallVoidMethod(listener, onSongStop, end & 0xFF, end >> 8, game.total());
     }
+
+    // The drawing was dropped: Kotlin stops a song and draws the pictures again. Called on the draw thread
+    void drawingLost() override { callListener(onDrawingLost); }
 
     // The sound's route changed: Kotlin checks the output again. Called on an Oboe thread
     void routeChanged() { callListener(onRouteChanged); }
@@ -340,13 +351,25 @@ public:
             // In real seconds: the clock's song time against what the timestamp says
             difference = (tempo.realAt(clock.at(now)) - static_cast<double>(now - origin) / 1e9) * 1000;
         }
+        char sound[32] = "no sound position";
+        if (!std::isnan(audio.behindMs())) {
+            std::snprintf(sound, sizeof sound, "sound %.0f ms behind", audio.behindMs());
+        }
+        char first[64] = "";
+        if (audio.refused() > 0) {
+            // Refused only now, at the song's end, when no frame noted the place
+            const int place = refusedAt >= 0 ? refusedAt.load() : percentFor(game.state().hits(), game.total());
+            std::snprintf(first, sizeof first, " (first at %d%%, %.0f ms behind)", place, audio.firstRefusedMs());
+        }
         std::snprintf(out, size,
                       "song end: song %d, tiles %d/%d, dropouts %d%s, buffer %d frames, exclusive %s, rate %d, taps %zu, "
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
+                      "%s, refused positions %d%s, "
                       "frame lead %.1f ms, speed %.0f%% to %.0f%%, timing %d ms, bluetooth %s, hold %s",
                       chosen.load(), game.state().hits(), game.total(), audio.dropouts() - xrunsAtStart,
                       dropouts.places().c_str(), audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
-                      at(0.95), at(1.0), difference, renderer.leadMillis(), tempo.from * 100, tempo.to * 100,
+                      at(0.95), at(1.0), difference, sound, audio.refused(), first, renderer.leadMillis(),
+                      tempo.from * 100, tempo.to * 100,
                       static_cast<int>(offsetNs.load(std::memory_order_relaxed) / 1'000'000),
                       automaticAtStart ? "mode" : "off", holds ? "on" : "off");
     }
@@ -386,10 +409,13 @@ private:
     void followSound(int64_t now) {
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};
+        const int refused = audio.refused();
         if (audio.timestamp(stamp)) {
             clock.observe(SongClock::originFrom(stamp.frame, stamp.ns, startFrame, audio.sampleRate()));
             lastStamp = now;
             timed = true;
+        } else if (audio.refused() != refused) {
+            lastStamp = now;  // a refused one waits its turn too; only without any, each frame asks
         }
     }
 
@@ -456,6 +482,7 @@ private:
     Tempo tempo;  // of the song playing now
     int xrunsAtStart = 0;
     Dropouts dropouts;  // where in the song they came
+    std::atomic<int> refusedAt{-1};  // where in the song the first position was refused, in percent
 };
 
 // One per process, never destroyed: the sound and draw threads may still run while the process exits
@@ -501,6 +528,7 @@ NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
     a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
     a.onSoundLost = env->GetMethodID(type, "onSoundLost", "()V");
+    a.onDrawingLost = env->GetMethodID(type, "onDrawingLost", "()V");
     a.audio.onRouteChange = [&a] { a.routeChanged(); };
     // Once a process: Android makes a new Activity after a change such as the font size
     static const bool paced = SwappyGL_init(env, context);
@@ -574,7 +602,7 @@ NATIVE(jboolean, startTiming)(JNIEnv*, jobject, jint offsetMs) { return app().st
 NATIVE(void, setTimingOffset)(JNIEnv*, jobject, jint offsetMs) {
     app().offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
 }
-NATIVE(void, startFalling)(JNIEnv*, jobject) { app().startFalling(); }
+NATIVE(jboolean, startFalling)(JNIEnv*, jobject) { return app().startFalling(); }
 NATIVE(void, stopTiming)(JNIEnv*, jobject) { app().stopTiming(); }
 
 NATIVE(jstring, stats)(JNIEnv* env, jobject) {
@@ -587,5 +615,14 @@ NATIVE(jstring, stats)(JNIEnv* env, jobject) {
 // The app taps every tile itself, for the speed checks on a phone. Only in the debug build.
 extern "C" JNIEXPORT void JNICALL Java_dev_roelstevens_musikeys_DebugHooks_autoplay(JNIEnv*, jobject) {
     app().autoplay = true;
+}
+
+// The two faults the app recovers from, made on purpose. Only in the debug build.
+extern "C" JNIEXPORT void JNICALL Java_dev_roelstevens_musikeys_DebugHooks_faultPosition(JNIEnv*, jobject) {
+    app().audio.faultPosition(musikeys::monotonicNs());
+}
+
+extern "C" JNIEXPORT void JNICALL Java_dev_roelstevens_musikeys_DebugHooks_faultDrawing(JNIEnv*, jobject) {
+    app().renderer.faultDrawing();
 }
 #endif

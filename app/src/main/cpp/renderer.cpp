@@ -154,6 +154,12 @@ void Renderer::run() {
             // The line moves without new pictures
             layout_.lineY = nextLayout_.lineY;
         }
+#ifdef MUSIKEYS_AUTOPLAY
+        if (context_ != EGL_NO_CONTEXT && fault_.exchange(false)) {
+            eglMakeCurrent(display_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+            eglDestroyContext(display_, context_);
+        }
+#endif
         if (surface_ == EGL_NO_SURFACE || textures_.empty()) {
             moving = false;
             continue;
@@ -165,7 +171,12 @@ void Renderer::run() {
             EGLuint64KHR id = 0;
             if (nextFrameId_(display_, surface_, &id)) queued_[queuedAt_++ % 8] = {id, now};
         }
-        if (!SwappyGL_swap(display_, surface_)) eglSwapBuffers(display_, surface_);
+        if (!SwappyGL_swap(display_, surface_) && !eglSwapBuffers(display_, surface_)) {
+            lose("A frame could not be shown");
+            moving = false;
+            continue;
+        }
+        retried_ = false;
         if (warmUp_) {
             warmUp_ = false;
             glFinish();
@@ -212,10 +223,7 @@ bool Renderer::setUpContext() {
     eglChooseConfig(display_, wanted, &config_, 1, &count);
     const EGLint version[] = {EGL_CONTEXT_CLIENT_VERSION, 3, EGL_NONE};
     context_ = count ? eglCreateContext(display_, config_, EGL_NO_CONTEXT, version) : EGL_NO_CONTEXT;
-    if (context_ == EGL_NO_CONTEXT) {
-        __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "No OpenGL ES 3 context: error 0x%x", eglGetError());
-        return false;
-    }
+    if (context_ == EGL_NO_CONTEXT) return false;
     nextFrameId_ = reinterpret_cast<PFNEGLGETNEXTFRAMEIDANDROIDPROC>(eglGetProcAddress("eglGetNextFrameIdANDROID"));
     frameTimestamps_ =
         reinterpret_cast<PFNEGLGETFRAMETIMESTAMPSANDROIDPROC>(eglGetProcAddress("eglGetFrameTimestampsANDROID"));
@@ -234,12 +242,49 @@ void Renderer::applyWindow() {
     nextWindow_ = nullptr;
     queuedAt_ = 0;
     if (!window_) return;
-    if (context_ == EGL_NO_CONTEXT && !setUpContext()) return;
-    surface_ = eglCreateWindowSurface(display_, config_, window_, nullptr);
-    if (surface_ == EGL_NO_SURFACE || !eglMakeCurrent(display_, surface_, surface_, context_)) {
-        __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "No drawing surface: error 0x%x", eglGetError());
-        return;
+    // A new window, as when the app comes to the front: one more try
+    retried_ = false;
+    stuck_ = false;
+    if (!attach()) lose("The drawing could not be set up");
+}
+
+void Renderer::release() {
+    if (display_ == EGL_NO_DISPLAY) return;
+    eglMakeCurrent(display_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    if (surface_ != EGL_NO_SURFACE) {
+        eglDestroySurface(display_, surface_);
+        surface_ = EGL_NO_SURFACE;
+        SwappyGL_setWindow(nullptr);
     }
+    if (context_ != EGL_NO_CONTEXT) eglDestroyContext(display_, context_);
+    context_ = EGL_NO_CONTEXT;
+    // They went with the context: nothing left to delete
+    program_ = 0;
+    white_ = 0;
+    textures_.clear();
+    sizes_.clear();
+    queuedAt_ = 0;
+}
+
+void Renderer::lose(const char* what) {
+    __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "%s: error 0x%x", what, eglGetError());
+    release();
+    // The pictures wait in `nextPictures_` until there is a surface again
+    scenes_.drawingLost();
+    // Once: when that shows no frame either, it waits for the next window
+    if (!retried_) {
+        retried_ = true;
+        if (attach()) return;
+        __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "The drawing was not built again: error 0x%x", eglGetError());
+        release();
+    }
+    stuck_ = true;
+}
+
+bool Renderer::attach() {
+    if (context_ == EGL_NO_CONTEXT && !setUpContext()) return false;
+    surface_ = eglCreateWindowSurface(display_, config_, window_, nullptr);
+    if (surface_ == EGL_NO_SURFACE || !eglMakeCurrent(display_, surface_, surface_, context_)) return false;
     eglSurfaceAttrib(display_, surface_, EGL_TIMESTAMPS_ANDROID, EGL_TRUE);
     width_ = ANativeWindow_getWidth(window_);
     height_ = ANativeWindow_getHeight(window_);
@@ -248,7 +293,7 @@ void Renderer::applyWindow() {
     SwappyGL_setSwapIntervalNS(kPeriodNs);
     SwappyGL_setAutoSwapInterval(false);
     SwappyGL_setAutoPipelineMode(false);
-    if (program_ != 0) return;
+    if (program_ != 0) return true;
     program_ = glCreateProgram();
     glAttachShader(program_, shader(GL_VERTEX_SHADER, kVertex));
     glAttachShader(program_, shader(GL_FRAGMENT_SHADER, kFragment));
@@ -260,6 +305,7 @@ void Renderer::applyWindow() {
     radiusAt_ = glGetUniformLocation(program_, "radius");
     const uint32_t white = 0xffffffff;
     white_ = texture(1, 1, &white);
+    return true;
 }
 
 void Renderer::upload() {

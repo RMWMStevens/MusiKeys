@@ -595,8 +595,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun openTiming() {
         ensureTiming()
         if (!takeSound()) return
+        // As in `startRound`: from this screen, only a drawing that could not be built again refuses
         if (!Native.startTiming(timingNow())) {
             giveSoundBack()
+            say(R.string.no_drawing)
             return
         }
         timingScreen?.refresh()
@@ -607,7 +609,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun openLine() {
         ensureLine()
         showLineWord()
-        Native.startFalling()
+        if (!Native.startFalling()) {
+            say(R.string.no_drawing)
+            return
+        }
         show(Screen.Line)
     }
 
@@ -834,7 +839,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             shown.lineFromBottom(settings.lineHeight.share).toInt() + again.minHeight / 2
     }
 
-    /** Redraws the pictures when the size or the less motion setting changed; keeps them otherwise. */
+    /** Play and what shows the pictures: off until the pictures are there. */
+    private fun allowPlaying(allowed: Boolean) {
+        playButton.isEnabled = allowed
+        findViewById<View>(R.id.again).isEnabled = allowed
+        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = allowed
+        settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = allowed
+    }
+
+    /** Redraws the pictures when the size or the less motion setting changed, or the drawing was dropped. */
     private fun rebuildArt(width: Int, height: Int) {
         val animations = !lessMotionNow()
         // The pictures stay right when the surface comes back at the same size, as after leaving the app
@@ -859,7 +872,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    /** Redraws the pictures when the phone or the player changed less motion; called from onResume and the switch. */
+    /** Redraws the pictures when less motion changed or the drawing was dropped. */
     private fun artMayHaveChanged() {
         if (field.width > 0 && field.height > 0) rebuildArt(field.width, field.height)
     }
@@ -877,9 +890,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (topTitle() != drawnTitle) drawTopBars()
         showLine()
         placeAgain()  // the end screen may be open when the size changes
-        playButton.isEnabled = true
-        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = true
-        settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = true
+        allowPlaying(true)
         earn.allowListening()
         if (autoplayWaits) {
             autoplayWaits = false
@@ -925,15 +936,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         startRound()
     }
 
-    /** Starts the song at the speed of this round; false when the sound cannot be had. */
+    /** Starts the song at the speed of this round; false when the sound cannot be had or nothing can be drawn. */
     private fun startRound(): Boolean {
         if (art == null || !takeSound()) return false
         val speed = RoundSpeed.of(settings.speedOf(song.id).percent, round, settings.speedUp, Native.top())
         if (topTitle() != barTitle) drawTopBars()
         val bluetooth = settings.automatic(outputBluetooth)
+        // With the pictures there, only a drawing that could not be built again refuses
         if (!Native.play(speed.start, speed.end, timingNow(), bluetooth)) {
             giveSoundBack()
-            return false
+            return say(R.string.no_drawing)
         }
         roundSpeed = speed
         ending = null
@@ -988,6 +1000,20 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         runOnUiThread {
             val changed = pushOutput()
             if (screen == Screen.Timing && !changed) restartTiming()
+        }
+    }
+
+    /**
+     * Called on the draw thread when the drawing was dropped, with its pictures. A song stops, as when the sound
+     * output changes, and the pictures are drawn again; until they are there, Play is off as at the start.
+     */
+    fun onDrawingLost() {
+        runOnUiThread {
+            stopSong()
+            art = null
+            drawnFor = null
+            allowPlaying(false)
+            artMayHaveChanged()
         }
     }
 

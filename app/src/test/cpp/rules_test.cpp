@@ -1412,6 +1412,75 @@ static void snap_belowStillUntil_takesTheMeasurementAtOnce() {
     CHECK(std::fabs(early.at(origin)) < 1e-9);
 }
 
+static void positionPlausible_positionThatCannotBeRight_isRefused() {
+    constexpr int rate = 48000;
+    constexpr int64_t now = 100'000'000'000;
+    // A position `seconds` behind the 60 s of sound handed over, stamped 5 ms ago
+    const auto behind = [](double seconds) {
+        constexpr int64_t written = 60 * rate, age = 5'000'000;
+        const auto position = written - static_cast<int64_t>((seconds + age / 1e9) * rate);
+        return soundBehindMs(position, now - age, now, written, rate);
+    };
+    CHECK(std::fabs(behind(0.008) - 8) < 0.1);
+    CHECK(positionPlausible(behind(0.008)));
+    CHECK(positionPlausible(behind(0.5)));  // Bluetooth
+    CHECK(!positionPlausible(behind(60)));  // counted from 0 again
+    CHECK(!positionPlausible(behind(1.1)));
+    CHECK(positionPlausible(behind(-0.05)));
+    CHECK(!positionPlausible(behind(-0.2)));
+}
+
+// Two songs in a row on the rules and the clock, joined as in app.cpp: from `wrongFrom` s into the first, every
+// position counts 60 s too low. The tiles must keep moving with the music, and a tap in time must count
+static void tiles_withWrongPositions_keepMovingWithTheMusic() {
+    constexpr int rate = 48000;
+    constexpr int64_t ms = 1'000'000, second = 1000 * ms, frame = 8 * ms, delay = 10 * ms;
+    const Song song = loadSong("ride_of_the_valkyries");
+    const double first = song.tiles.front().start;
+    static Game game;
+    for (const double wrongFrom : {0.0, 4.0}) {
+        const int64_t streamStart = 1000 * second;
+        int64_t now = streamStart + 60 * second;
+        const int64_t wrongAt = now + std::llround(wrongFrom * 1e9);
+        const auto written = [&](int64_t at) { return (at - streamStart) * rate / second; };
+        for (int round = 0; round < 2; ++round) {
+            game.reset(&song, {}, false);
+            CHECK(game.tap(song.tiles.front().column, first) == 0);
+            const int64_t tapAt = now;
+            const int64_t startFrame = written(tapAt);
+            // What Audio::timestamp gives: nothing for a position that cannot be right
+            const auto origin = [&](int64_t at, int64_t& out) {
+                const int64_t position = written(at - delay) - (at >= wrongAt ? 60 * rate : 0);
+                if (!positionPlausible(soundBehindMs(position, at, at, written(at), rate))) return false;
+                out = SongClock::originFrom(position, at, startFrame, rate);
+                return true;
+            };
+            SongClock clock;
+            int64_t start = SongClock::originFrom(written(tapAt), tapAt, startFrame, rate);
+            bool timed = origin(tapAt, start);
+            clock.start(start, tapAt);
+            double previous = first;
+            for (; now < tapAt + 10 * second; now += frame) {
+                const bool untimed = !timed;
+                int64_t measured = 0;
+                if ((now - tapAt) % (256 * ms) == 0 && origin(now, measured)) {
+                    clock.observe(measured);
+                    timed = true;
+                }
+                clock.snap(now, untimed ? 1e9 : first);
+                clock.advance(now);
+                const double shown = std::max(first, clock.at(now));
+                CHECK(shown >= previous);
+                // With the music: not behind it by more than the speaker's delay and a frame
+                CHECK(std::fabs(shown - std::max(first, static_cast<double>(now - tapAt) / 1e9)) < 0.02);
+                previous = shown;
+            }
+            const SongTile& next = song.tiles[1];
+            CHECK(game.tap(next.column, clock.at(tapAt + std::llround(next.start * 1e9))) == 1);
+        }
+    }
+}
+
 struct FakeEnv {};
 // Stands in for the Java machine: counts what a thread does
 struct FakeVm {
@@ -1453,6 +1522,8 @@ int main() {
     render_tapAndStopInOneBlock_fadesTheNote();
     render_startAndStopInOneBlock_keepsTheOrder();
     snap_belowStillUntil_takesTheMeasurementAtOnce();
+    positionPlausible_positionThatCannotBeRight_isRefused();
+    tiles_withWrongPositions_keepMovingWithTheMusic();
     withJavaThread_unattachedThread_isDetachedAfterTheCall();
     parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
     parseSong_notesAtOnce_areOneTile();
