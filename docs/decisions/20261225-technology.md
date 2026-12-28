@@ -42,3 +42,14 @@ Source: the first playable game, and fixes from playing. Only Roel's decisions a
 - Only better logging first: smaller, but the bug stays until it happens again.
 
 **Why:** not said. **Undo:** easy.
+
+## 5. What to do about the crackle in Bridal Chorus, with the cause on that phone not proven?
+
+**Decision:** fix both weak spots now: a larger sound buffer from the start, and a smooth volume dip on loud chords instead of bending them (Roel, 2026-12-28). Taps sound a few ms later.
+
+**Alternatives**
+- **Fix both now (chosen):** if it still crackles, the cause is something else.
+- Measure on the phone first: surer, but the fix waits.
+- Only the chords: a crackle from dropouts stays.
+
+**Why:** not said. **Undo:** easy.

@@ -8,8 +8,8 @@
 
 namespace musikeys {
 
-constexpr int kMinBursts = 2;  // the smallest buffer: least delay
-constexpr int kMaxBursts = 4;  // and the most one that grew is opened at again
+constexpr int kMinBursts = 4;  // the smallest buffer, so a phone rarely drops out before it grows
+constexpr int kMaxBursts = 8;  // and the most one that grew is opened at again
 
 // How many bursts the next stream opens with: `kept` until now, `frames` of `burst` each in use
 inline int burstsToKeep(int kept, int frames, int burst) {

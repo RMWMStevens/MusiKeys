@@ -1,6 +1,7 @@
 // The game rules, song clock, mixer and song files, run as a normal program
 #include <atomic>
 #include <cmath>
+#include <complex>
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -318,10 +319,11 @@ static void render_tapThenStop_soundsAndFades() {
     const SongTile one = tileOf({60});
     mixer.tap(one, 42);
     mixer.render(block.data(), 100, 500);
-    CHECK(block[0] != 0);
+    const auto delay = static_cast<size_t>(mixer.delay());
+    CHECK(block[delay] != 0);
     Started started{};
     CHECK(mixer.popStarted(started));
-    CHECK(started.frame == 500 && started.tapNs == 42);
+    CHECK(started.frame == 500 + mixer.delay() && started.tapNs == 42);
     mixer.stop();
     mixer.render(block.data(), 100, 600);
     CHECK(block[0] > block[50] && block[50] > 0);  // it fades
@@ -340,7 +342,7 @@ static void render_tapOnAChord_playsEveryNote() {
     const SongTile chord = tileOf({60, 64, 67});
     mixer.tap(chord, 7);
     mixer.render(block.data(), 96, 0);
-    CHECK(block[0] > 2 * 0.6f * 16000 / 32768);  // three notes at once, not one
+    CHECK(block[static_cast<size_t>(mixer.delay())] > 2 * 0.6f * 16000 / 32768);  // three notes at once, not one
     Started started{};
     CHECK(mixer.popStarted(started));
     CHECK(!mixer.popStarted(started));  // one tap, one delay measured
@@ -424,40 +426,92 @@ static void parseSong_everySong_asksNoImpossibleTap() {
     }
 }
 
-// The whole song through the mixer at every speed, every tile tapped on time: the limiter rarely bends the
-// sound, and no note is cut off to make room
+// The energy above 4 kHz of 1024 frames at 48 kHz, through a Hann window
+static double energyAbove4k(const float* frames) {
+    constexpr int size = 1024, from = 4000 * size / 48000 + 1;
+    const double turn = 2 * std::acos(-1.0) / size;
+    std::complex<double> bins[size];
+    for (int i = 0; i < size; ++i) {
+        int reversed = 0;
+        for (int bit = 1, mirror = size / 2; bit < size; bit <<= 1, mirror >>= 1) {
+            if (i & bit) reversed |= mirror;
+        }
+        bins[reversed] = frames[i] * (0.5 - 0.5 * std::cos(turn * i));
+    }
+    for (int half = 1; half < size; half *= 2) {
+        const auto step = std::polar(1.0, -turn * (size / 2 / half));
+        for (int start = 0; start < size; start += 2 * half) {
+            std::complex<double> twist = 1;
+            for (int i = start; i < start + half; ++i, twist *= step) {
+                const auto other = bins[i + half] * twist;
+                bins[i + half] = bins[i] - other;
+                bins[i] += other;
+            }
+        }
+    }
+    double sum = 0;
+    for (int i = from; i <= size / 2; ++i) sum += std::norm(bins[i]);
+    return sum;
+}
+
+// The whole song through the mixer at every speed, every tile tapped on time: no sample passes the limiter's
+// ceiling and no note is cut off to make room. At 100% the limiter also adds no noise: where the sound would
+// have passed 0.7, there is at most 0.5 dB more above 4 kHz than without it
 static void render_everySong_atEverySpeed_staysClean() {
     const Piano& piano = realPiano();
     CHECK(piano.samples.size() == 26);
     if (piano.samples.empty()) return;
-    constexpr int rate = 48000, block = 96;
+    constexpr int rate = 48000, block = 96, window = 1024;
+    // So quiet that the limiter leaves it alone; a power of 2, so it scales back exactly
+    constexpr float quieter = 16;
     forEverySong([&](const Expected& expected) {
         const Song song = loadSong(expected.name);
         if (song.tiles.empty()) return;  // the test above fails on it
+        Song quiet = song;
+        quiet.gain /= quieter;
         double last = song.tiles.back().start;
         for (const Note& note : song.left) last = std::max(last, note.start);
         for (const double speed : std::set<double>{0.6, 1.0, 1.5, song.top}) {
-            Mixer mixer;
-            mixer.prepare(&piano, rate);
-            mixer.startSong(&song, 0, speed);
-            std::vector<float> part(block);
-            size_t bent = 0, total = 0, tile = 0;
-            int most = 0;
-            for (int64_t frame = 0; frame < static_cast<int64_t>((last + 4) / speed * rate); frame += block) {
-                while (tile < song.tiles.size() &&
-                       std::llround(song.tiles[tile].start * rate / speed) < frame + block) {
-                    mixer.autoTap(song.tiles[tile++]);
+            const auto play = [&](const Song& played, int& most, int& cutOff) {
+                Mixer mixer;
+                mixer.prepare(&piano, rate);
+                mixer.startSong(&played, 0, speed);
+                std::vector<float> out, part(block);
+                size_t tile = 0;
+                for (int64_t frame = 0; frame < static_cast<int64_t>((last + 4) / speed * rate); frame += block) {
+                    while (tile < played.tiles.size() &&
+                           std::llround(played.tiles[tile].start * rate / speed) < frame + block) {
+                        mixer.autoTap(played.tiles[tile++]);
+                    }
+                    mixer.render(part.data(), block, frame);
+                    most = std::max(most, mixer.sounding());
+                    out.insert(out.end(), part.begin(), part.end());
                 }
-                mixer.render(part.data(), block, frame);
-                most = std::max(most, mixer.sounding());
-                for (const float value : part) bent += std::fabs(value) > 0.7f;
-                total += block;
+                cutOff = mixer.cutOff();
+                return out;
+            };
+            int most = 0, cutOff = 0;
+            const std::vector<float> out = play(song, most, cutOff);
+            float peak = 0;
+            for (const float value : out) peak = std::max(peak, std::fabs(value));
+            CHECK_SONG(peak <= 0.95f + 1e-6f, expected.name);
+            CHECK_SONG(cutOff == 0, expected.name);
+            if (speed != 1.0) continue;
+            std::vector<float> unlimited = play(quiet, most, cutOff);
+            for (float& value : unlimited) value *= quieter;
+            double added = -100;
+            int loud = 0;
+            for (size_t at = 0; at + window <= out.size(); at += window) {
+                float top = 0;
+                for (size_t i = at; i < at + window; ++i) top = std::max(top, std::fabs(unlimited[i]));
+                if (top <= 0.7f) continue;
+                ++loud;
+                const double more = 10 * std::log10(energyAbove4k(&out[at]) / energyAbove4k(&unlimited[at]));
+                added = std::max(added, more);
             }
-            const double share = 100.0 * static_cast<double>(bent) / static_cast<double>(total);
-            std::printf("%-24s %3.0f%% %.2f%% of the samples bent, at most %d notes\n", expected.name, speed * 100,
-                        share, most);
-            CHECK_SONG(share <= 0.5, expected.name);
-            CHECK_SONG(mixer.cutOff() == 0, expected.name);
+            std::printf("%-24s peak %.3f, at most %d notes, %d loud windows, %.2f dB added above 4 kHz\n",
+                        expected.name, peak, most, loud, loud ? added : 0.0);
+            CHECK_SONG(added <= 0.5, expected.name);
         }
     });
 }
@@ -506,7 +560,7 @@ static void render_everySong_equalLoudness_staysWithin2Db() {
         return *high - *low;
     };
     const double wholeSpread = spread(wholes), peakSpread = spread(peaks);
-    std::printf("whole-song spread %.2f dB, loudest 3 s spread %.2f dB (limit 2)\n", wholeSpread, peakSpread);
+    std::printf("whole-song spread %.3f dB, loudest 3 s spread %.3f dB (limit 2)\n", wholeSpread, peakSpread);
     CHECK(wholeSpread <= 2.0);
     CHECK(peakSpread <= 2.0);
 }
@@ -653,26 +707,28 @@ static void render_startedByATap_runsFromTheTapsBlock() {
             mixer.tap(song.tiles[0], 7);
             renderTo(out.size() + 4800);
 
+            // The tap's block comes out the limiter's delay later
+            const int64_t sounds = tapped + mixer.delay();
             const int64_t start = mixer.startFrame();
-            CHECK(start == tapped - std::llround(0.4 * rate / speed));
+            CHECK(start == sounds - std::llround(0.4 * rate / speed));
             std::vector<int64_t> heard;
             for (size_t i = 0; i < out.size(); ++i) {
                 if (out[i] != 0) heard.push_back(static_cast<int64_t>(i));
             }
-            std::vector<int64_t> expected{tapped};
+            std::vector<int64_t> expected{sounds};
             // Bluetooth mode plays the second tile by itself, and the first one not a second time
             if (mode == SongMode::Automatic) expected.push_back(start + std::llround(1.4 * rate / speed));
             expected.push_back(start + std::llround(2.4 * rate / speed));
             CHECK(heard == expected);
-            CHECK(mode != SongMode::Automatic || out[static_cast<size_t>(tapped)] < 0.6f * 16000 / 32768 * 1.5f);
+            CHECK(mode != SongMode::Automatic || out[static_cast<size_t>(sounds)] < 0.6f * 16000 / 32768 * 1.5f);
             Started started{};
-            CHECK(mixer.popStarted(started) && started.frame == tapped);
+            CHECK(mixer.popStarted(started) && started.frame == sounds);
 
             // The clock from that frame: the first tile is on the line as its note is heard, and the second
             // one reaches it exactly its own time later
             SongClock clock;
             const int64_t heardNs = 10 * second;
-            clock.start(SongClock::originFrom(tapped, heardNs, start, rate), heardNs, speed);
+            clock.start(SongClock::originFrom(sounds, heardNs, start, rate), heardNs, speed);
             CHECK(std::fabs(clock.at(heardNs) - 0.4) < 1e-3);
             CHECK(std::fabs(clock.at(heardNs + std::llround(1.0 / speed * second)) - 1.4) < 1e-3);
         }
@@ -726,19 +782,21 @@ static void render_automatic_playsEveryNoteWithoutATap() {
 }
 
 static void parseSong_longNoteAndTopSpeed_areKept() {
-    const Song song = parseSong("top 150\n0 2 60 1\n3 0.999 62 3\n4 5 64 2\n4.5 0.25 64 2\n");
+    const Song song = parseSong("top 150\n0 2 60 1\n3 0.499 62 3\n4 5 64 2\n4.25 0.25 64 2\n");
     CHECK(song.top == 1.5);
     CHECK(song.tiles.size() == 4);
     CHECK(song.tiles[0].isLong && song.tiles[0].full == 2 && song.tiles[0].length == kMaxTileLength);
     CHECK(!song.tiles[1].isLong);
-    CHECK(!song.tiles[2].isLong && song.tiles[2].full == 0.5);  // it ends where the next tile starts
+    CHECK(!song.tiles[2].isLong && song.tiles[2].full == 0.25);  // it ends where the next tile starts
     CHECK(small().top == 2.0);
     CHECK(parseSong("top 99\n0 1 60 1").tiles.empty());
     CHECK(parseSong("top 201\n0 1 60 1").tiles.empty());
 
     // The long notes of the song files, and their top speeds
     const std::map<std::string, size_t> longNotes = {
-        {"ode_to_joy", 10}, {"gymnopedie_1", 18}, {"clair_de_lune", 36}, {"traumerei", 29}, {"fur_elise", 7}};
+        {"ode_to_joy", 10}, {"gymnopedie_1", 18}, {"clair_de_lune", 36}, {"traumerei", 29}, {"fur_elise", 32},
+        {"bridal_chorus", 50}};
+    size_t all = 0;
     for (const Expected& expected : kSongs) {
         const Song file = loadSong(expected.name);
         CHECK_SONG(file.top == expected.top / 100.0, expected.name);
@@ -751,33 +809,71 @@ static void parseSong_longNoteAndTopSpeed_areKept() {
                 CHECK_SONG(tile.start + tile.full <= file.tiles[i + 1].start + 1e-9, expected.name);
             }
         }
-        if (longNotes.count(expected.name)) CHECK_SONG(found == longNotes.at(expected.name), expected.name);
+        if (longNotes.count(expected.name)) {
+            std::printf("%-24s %zu of %zu tiles to hold\n", expected.name, found, file.tiles.size());
+            CHECK_SONG(found == longNotes.at(expected.name), expected.name);
+        }
+        all += found;
+    }
+    std::printf("All songs: %zu tiles to hold\n", all);
+    CHECK(all == 7872);
+}
+
+// A tile to hold from 1 s, or from 0.5 s when it is 1.5 times the song's quick tile
+static void parseSong_tileLongForItsSong_isOneToHold() {
+    // Tiles of 0.3, 0.3, 0.3, 0.499 and 0.5 s: the quick one is 0.3 s, and nothing under 0.5 s is held
+    const Song quick = parseSong("0 0.3 60 1\n1 0.3 62 2\n2 0.3 64 3\n3 0.499 65 4\n4 0.5 67 1\n");
+    CHECK(!quick.tiles[0].isLong && !quick.tiles[3].isLong && quick.tiles[4].isLong);
+    // Tiles of 0.4, 0.4, 0.599, 0.6 and 0.7 s: the quick one is 0.4 s, not the usual 0.599 s
+    const Song slow = parseSong("0 0.4 60 1\n1 0.4 62 2\n2 0.599 64 3\n3 0.6 65 4\n4 0.7 67 1\n");
+    CHECK(!slow.tiles[2].isLong && slow.tiles[3].isLong && slow.tiles[4].isLong);
+    // Every tile 1 s: none is 1.5 times the quick one, all are to hold
+    const Song even = parseSong("0 1 60 1\n2 1 62 2\n");
+    CHECK(even.tiles[0].isLong && even.tiles[1].isLong);
+    // Of 4 tiles the quick one is the shortest: its place (4 - 1) / 4 is rounded down
+    const Song four = parseSong("0 0.3 60 1\n1 0.5 62 2\n2 0.5 64 3\n3 0.5 65 4\n");
+    CHECK(!four.tiles[0].isLong && four.tiles[1].isLong);
+}
+
+static void burstsToKeep_grownBuffer_isKeptFrom4To8() {
+    CHECK(burstsToKeep(4, 768, 192) == 4);  // never grew
+    CHECK(burstsToKeep(4, 960, 192) == 5);
+    CHECK(burstsToKeep(4, 800, 192) == 5);  // a part of a burst counts
+    CHECK(burstsToKeep(4, 3840, 192) == 8);
+    CHECK(burstsToKeep(6, 768, 192) == 6);  // never back down
+    CHECK(burstsToKeep(2, 2, 1) == 4);      // a size stored before the buffer started at 4
+    CHECK(burstsToKeep(1, 0, 0) == 4 && burstsToKeep(9, 0, 0) == 8);
+}
+
+// Quiet sound comes out as it went in, the look-ahead later, and none of it is lost: not the end of a song,
+// of a stop or of Listen
+static void limiter_quietSound_comesOutWholeAndLater() {
+    Limiter limiter;
+    limiter.prepare(48000);
+    CHECK(limiter.delay() == 72);  // 1.5 ms
+    for (int i = 0; i < 500; ++i) {
+        const float out = limiter.next(i < 100 ? 0.5f : 0.0f);
+        CHECK(out == (i >= 72 && i < 172 ? 0.5f : 0.0f));
     }
 }
 
-// A tile to hold from 1 s, or from 0.6 s when it is 1.5 times the song's median tile
-static void parseSong_tileLongForItsSong_isOneToHold() {
-    // Tiles of 0.3, 0.3, 0.3, 0.599 and 0.6 s: the usual one is 0.3 s
-    const Song quick = parseSong("0 0.3 60 1\n1 0.3 62 2\n2 0.3 64 3\n3 0.599 65 4\n4 0.6 67 1\n");
-    CHECK(!quick.tiles[0].isLong && !quick.tiles[3].isLong && quick.tiles[4].isLong);
-    // Tiles of 0.5, 0.5, 0.5, 0.74 and 0.75 s: the usual one is 0.5 s
-    const Song slow = parseSong("0 0.5 60 1\n1 0.5 62 2\n2 0.5 64 3\n3 0.74 65 4\n4 0.75 67 1\n");
-    CHECK(!slow.tiles[3].isLong && slow.tiles[4].isLong);
-    // Every tile 1 s: none is 1.5 times the usual one, all are to hold
-    const Song even = parseSong("0 1 60 1\n2 1 62 2\n");
-    CHECK(even.tiles[0].isLong && even.tiles[1].isLong);
-    // With an even count the usual one is between the two in the middle: 0.3 and 0.5 give 0.4
-    const Song between = parseSong("0 0.3 60 1\n1 0.3 62 2\n2 0.5 64 3\n3 0.6 65 4\n");
-    CHECK(between.tiles[3].isLong && !between.tiles[2].isLong);
-}
-
-static void burstsToKeep_grownBuffer_isKeptFrom2To4() {
-    CHECK(burstsToKeep(2, 384, 192) == 2);  // never grew
-    CHECK(burstsToKeep(2, 576, 192) == 3);
-    CHECK(burstsToKeep(2, 400, 192) == 3);  // a part of a burst counts
-    CHECK(burstsToKeep(2, 1920, 192) == 4);
-    CHECK(burstsToKeep(3, 384, 192) == 3);  // never back down
-    CHECK(burstsToKeep(1, 0, 0) == 2 && burstsToKeep(9, 0, 0) == 4);
+// A loud burst is turned down before it comes out, without a jump in the gain, and the sound is back after it
+static void limiter_loudSound_staysUnderTheCeilingAndComesBack() {
+    Limiter limiter;
+    limiter.prepare(48000);
+    const auto in = [](int i) { return i >= 1000 && i < 2000 ? 2.0f : 0.5f; };
+    float gain = 1, step = 0;
+    for (int i = 0; i < 48000; ++i) {
+        const float out = limiter.next(in(i));
+        CHECK(std::fabs(out) <= Limiter::kCeiling + 1e-6f);
+        if (i < 72) continue;
+        const float now = out / in(i - 72);
+        step = std::max(step, std::fabs(now - gain));
+        gain = now;
+        if (i >= 1072 && i < 2072) CHECK(std::fabs(out - Limiter::kCeiling) < 1e-4f);
+    }
+    CHECK(step < 0.01f);  // 0.525 down, spread over 73 samples
+    CHECK(gain > 0.999f);
 }
 
 static void dropouts_first5_areNamedByTheirPlace() {
@@ -1320,7 +1416,9 @@ int main() {
     flashes_everySong_atEverySpeed_staysUnderTheLimit();
     parseSong_longNoteAndTopSpeed_areKept();
     parseSong_tileLongForItsSong_isOneToHold();
-    burstsToKeep_grownBuffer_isKeptFrom2To4();
+    burstsToKeep_grownBuffer_isKeptFrom4To8();
+    limiter_quietSound_comesOutWholeAndLater();
+    limiter_loudSound_staysUnderTheCeilingAndComesBack();
     dropouts_first5_areNamedByTheirPlace();
     lift_atEverySpeed_countsFrom300msBeforeTheEnd();
     update_heldTiles_countAndEndTheSong();

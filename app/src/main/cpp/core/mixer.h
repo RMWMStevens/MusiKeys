@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "limiter.h"
 #include "queue.h"
 #include "song.h"
 #include "tempo.h"
@@ -110,6 +111,7 @@ public:
     void prepare(const Piano* piano, int sampleRate) {
         piano_ = piano;
         rate_ = sampleRate;
+        limiter_.prepare(sampleRate);
         for (auto& voice : voices_) voice.sample = nullptr;
         left_ = nullptr;
         song_.store(nullptr, std::memory_order_release);
@@ -120,7 +122,7 @@ public:
     // So far ahead that no note is due until then
     static constexpr int64_t kAtFirstTap = INT64_MAX / 2;
 
-    // The frame at which song time is 0; kAtFirstTap until the block that takes the first tap
+    // The frame at which song time is 0, as it comes out; kAtFirstTap until the block that takes the first tap
     int64_t startFrame() const { return startFrame_.load(std::memory_order_acquire); }
 
     // The notes that play by themselves start from `startFrame`, the frame at which song time is 0. At a
@@ -155,7 +157,9 @@ public:
 
     bool popStarted(Started& started) { return started_.pop(started); }
 
-    // For the tests, on the thread that renders: notes sounding now, and notes cut off to make room
+    // For the tests, on the thread that renders: notes sounding now, notes cut off to make room, and the
+    // frames by which the sound comes out after its block (`startFrame` and `Started` already count them in)
+    int delay() const { return limiter_.delay(); }
     int sounding() const {
         return static_cast<int>(std::count_if(voices_.begin(), voices_.end(),
                                               [](const Voice& voice) { return voice.sample != nullptr; }));
@@ -192,9 +196,10 @@ public:
             }
         }
         startTaps(firstFrame);
-        // The frame within this block at which a note of the song starts, or -1 when it comes later
+        // The frame within this block at which a note of the song starts, or -1 when it comes later. It starts
+        // the limiter's delay early, so it comes out at its own frame
         const auto delayOf = [this, firstFrame, frames](double start) {
-            const int64_t frame = leftStart_ + std::llround(tempoNow_.realAt(start) * rate_);
+            const int64_t frame = leftStart_ + std::llround(tempoNow_.realAt(start) * rate_) - limiter_.delay();
             if (frame >= firstFrame + frames) return -1;
             return static_cast<int>(std::max<int64_t>(0, frame - firstFrame));
         };
@@ -212,7 +217,7 @@ public:
             ++nextTile_;
         }
         for (auto& voice : voices_) mix(voice, out, frames);
-        for (int i = 0; i < frames; ++i) out[i] = limit(out[i]);
+        for (int i = 0; i < frames; ++i) out[i] = limiter_.next(out[i]);
         if (left_ && playsTiles_ && nextLeft_ == left_->left.size() && nextTile_ == left_->tiles.size() &&
             sounding() == 0) {
             // Not when a newer song was started meanwhile
@@ -239,7 +244,7 @@ private:
         while (taps_.pop(tapped)) {
             startWaiting(firstFrame);
             play(*tapped.tile, 0);
-            if (tapped.tapNs != 0) started_.push({firstFrame, tapped.tapNs});
+            if (tapped.tapNs != 0) started_.push({firstFrame + limiter_.delay(), tapped.tapNs});
         }
         while (autoTaps_.pop(tapped)) {
             startWaiting(firstFrame);
@@ -251,7 +256,7 @@ private:
     void startWaiting(int64_t firstFrame) {
         if (!left_ || leftStart_ != kAtFirstTap) return;
         nextTile_ = 1;  // the first tile is the one tapped
-        leftStart_ = firstFrame - std::llround(tempoNow_.realAt(left_->tiles.front().start) * rate_);
+        leftStart_ = firstFrame + limiter_.delay() - std::llround(tempoNow_.realAt(left_->tiles.front().start) * rate_);
         startFrame_.store(leftStart_, std::memory_order_release);
     }
 
@@ -317,15 +322,6 @@ private:
         }
     }
 
-    // Leaves quiet sound as it is and bends loud sound under 1, so many notes at once do not crackle
-    static float limit(float x) {
-        constexpr float knee = 0.7f;
-        const float size = std::fabs(x);
-        if (size <= knee) return x;
-        const float over = (size - knee) / (1 - knee);
-        return std::copysign(knee + (1 - knee) * over / (1 + over), x);
-    }
-
     static constexpr double kStopFade = 0.1;  // seconds to silence when the song stops
 
     const Piano* piano_ = nullptr;
@@ -336,6 +332,7 @@ private:
     Queue<Tap, 16> taps_;
     Queue<Tap, 16> autoTaps_;
     Queue<Started, 512> started_;
+    Limiter limiter_;  // written by `prepare` before the stream starts, then only by `render`
     std::atomic<const Song*> song_{nullptr};
     std::atomic<int64_t> startFrame_{0};
     std::atomic<double> from_{1.0};  // the Tempo of the song started last

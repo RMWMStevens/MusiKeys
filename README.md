@@ -24,7 +24,7 @@ The releases come from `.github/workflows/release.yml`, started by hand on `main
 - Tap when a tile touches the red line, anywhere in its column. A tap counts from 200 ms before the tile is due to 120 ms after it.
 - You tap the melody. Where two of its notes come closer than 0.15 seconds, one plays by itself. Where it rests for more than 3 seconds, you tap the left hand's chords.
 - A tile with a chord plays all its notes with one tap.
-- "Hold long notes" (on at first): a long note has a line along its tile: every note of 1 second or longer, and in a quick song also one from 0.6 seconds that is at least 1.5 times as long as the song's usual note. Keep your finger on it until it ends; the last 0.3 seconds are free. Letting go earlier ends the song. Off, one tap is enough.
+- "Hold long notes" (on at first): a long note has a line along its tile: every note of 1 second or longer, and in a quicker song also one from 0.5 seconds that is at least 1.5 times as long as the song's quick notes. Keep your finger on it until it ends; the last 0.3 seconds are free. Letting go earlier ends the song. Off, one tap is enough.
 - After a whole song, "Great job!" offers the same song again, faster: a press anywhere starts the next round, faster than the last by 15% of Normal speed, up to the song's top speed (1.1 to 2 times Normal, so no song flashes too fast; no setting plays it faster). The song list shows your best round of each song under its stars, with the song speed you played it at.
 - "Speed-up" in the settings (off at first) makes the song get faster while you play, by 15% of Normal speed at its end.
 - A missed tile or a wrong tap ends the song. So does the X, the back gesture, a phone call, another app's music or leaving the app. A message sound does not.
@@ -66,13 +66,13 @@ The debug build can play a whole song by itself, for speed checks on a phone (`-
 adb shell am start -S -n dev.roelstevens.musikeys.debug/dev.roelstevens.musikeys.MainActivity --ez autoplay true --es song mountain_king
 ```
 
-It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. A buffer that grew stays that size, up to 4 bursts, also after a restart. The line also gives how far the sound was behind in ms and how many positions were refused, with where in the song the first one was and its ms. A dropped drawing gives a line of its own with the error code.
+It writes one line with the sound numbers to the log when the song ends (`adb logcat -s MusiKeys`): among them the sound buffer's size and how often the sound dropped out, with where in the song the first 5 times were. The buffer starts at 4 bursts (a burst is what the phone takes at once); one that grew stays that size, up to 8, also after a restart. The line also gives how far the sound was behind in ms and how many positions were refused, with where in the song the first one was and its ms. A dropped drawing gives a line of its own with the error code.
 
 The debug build makes the two faults on purpose: `--es fault position` (no sound position for 9 s, then one that counts from 0 again) or `--es fault drawing` (destroys the drawing context after 8 s, or after `--ei after {ms}`).
 
 The debug build also sets best results, so a check need not earn stars: add `--es best "ode_to_joy=100,minuet_in_g=30"` (percentages; `ode_to_joy=100x5@125` also sets best round 5 at speed 125). `--es plays 20000` adds that many made-up rounds to the statistics.
 
-Two more extras set what a check needs: `--es speed 125` (the song speed in the settings: 80 Slow, 100 Normal, 125 Fast; a song with its own speed keeps that) and `--ez bluetooth true` (pretend the sound goes to Bluetooth). `--es bursts 3` sets the buffer size the app remembers (2 to 4).
+Two more extras set what a check needs: `--es speed 125` (the song speed in the settings: 80 Slow, 100 Normal, 125 Fast; a song with its own speed keeps that) and `--ez bluetooth true` (pretend the sound goes to Bluetooth). `--es bursts 6` sets the buffer size the app remembers (4 to 8).
 
 ## Licence
 

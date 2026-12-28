@@ -212,7 +212,7 @@
 {"waltzing_matilda", 66.2, 164, false, 170},
 {"water_music_hornpipe", 49.7, 106, false, 200},
 {"we_three_kings", 80.0, 124, false, 200},
-{"wedding_march", 46.7, 76, false, 160},
+{"wedding_march", 46.7, 76, false, 150},
 {"what_a_friend_we_have_in_jesus", 46.8, 60, true, 200},
 {"when_johnny_comes_marching_home", 49.7, 112, false, 150},
 {"when_the_saints_go_marching_in", 53.3, 94, false, 200},

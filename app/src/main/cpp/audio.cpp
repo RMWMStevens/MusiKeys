@@ -39,7 +39,7 @@ bool Audio::openLocked() {
     stream->setPerformanceHintEnabled(true);
     burst_ = stream->getFramesPerBurst();
     tuner_ = std::make_unique<oboe::LatencyTuner>(*stream);
-    // The tuner goes back to its own minimum of 2 bursts when it resets, so that is set too
+    // The tuner goes back to its own minimum when it resets, so that is set too
     const int size = burst_ * bursts_.load();
     tuner_->setMinimumBufferSize(size);
     stream->setBufferSizeInFrames(size);

@@ -17,8 +17,7 @@ namespace musikeys {
 constexpr double kPeakSeconds = 3.0;
 constexpr double kPeakStep = 0.25;
 
-// The level every song is brought to: the average of its whole-song and loudest-part mean square in dB.
-// Half a dB below where the clean limit starts to bind (measured 2026-12-26)
+// The level every song is brought to: the average of its whole-song and loudest-part mean square in dB
 constexpr double kTargetLevelDb = -15.5;
 
 class Loudness {

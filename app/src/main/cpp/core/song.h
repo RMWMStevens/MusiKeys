@@ -11,9 +11,10 @@ namespace musikeys {
 
 constexpr double kMaxTileLength = 0.75;  // seconds: a longer tile would look like one to hold
 // A tile is one to hold from kLongTile seconds, or from kHoldTile when it is also long for its song: at
-// least kHoldRatio times the song's usual tile, which is the median of all its tiles
+// least kHoldRatio times the song's quick tile. With its tiles sorted from short to long, the quick tile is
+// the one a quarter of the way
 constexpr double kLongTile = 1.0 - 1e-6;
-constexpr double kHoldTile = 0.6 - 1e-6;
+constexpr double kHoldTile = 0.5 - 1e-6;
 constexpr double kHoldRatio = 1.5;
 
 struct Note {
@@ -128,8 +129,8 @@ inline Song parseSong(const std::string& text) {
         lengths.reserve(song.tiles.size());
         for (const SongTile& tile : song.tiles) lengths.push_back(tile.full);
         std::sort(lengths.begin(), lengths.end());
-        const double usual = (lengths[(lengths.size() - 1) / 2] + lengths[lengths.size() / 2]) / 2;
-        const double longHere = std::max(kHoldTile, kHoldRatio * usual - 1e-6);
+        const double quick = lengths[(lengths.size() - 1) / 4];
+        const double longHere = std::max(kHoldTile, kHoldRatio * quick - 1e-6);
         for (SongTile& tile : song.tiles) tile.isLong = tile.full >= std::min(kLongTile, longHere);
     }
     std::stable_sort(song.left.begin(), song.left.end(),
