@@ -48,13 +48,11 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 
 ## How it is made
 
-| Part | Where | What it does |
-|---|---|---|
-| Rules, clock, mixer | `app/src/main/cpp/core/` | Plain C++, also built and tested on a computer |
-| Sound | `app/src/main/cpp/audio.cpp` | One [Oboe](https://github.com/google/oboe) stream, open while the app is in front |
-| Drawing | `app/src/main/cpp/renderer.cpp` | OpenGL ES 3 on its own thread, asking the screen for 120 frames a second |
-| Joins the two | `app/src/main/cpp/app.cpp` | What Kotlin calls |
-| Touch, menus, pictures | `app/src/main/java/` | A single Activity; Kotlin draws the pictures before a song starts, C++ moves them |
+- **Rules, clock, mixer** (`app/src/main/cpp/core/`): plain C++, also built and tested on a computer
+- **Sound** (`app/src/main/cpp/audio.cpp`): one [Oboe](https://github.com/google/oboe) stream, open while the app is in front
+- **Drawing** (`app/src/main/cpp/renderer.cpp`): OpenGL ES 3 on its own thread, asking the screen for 120 frames a second
+- **Joins the two** (`app/src/main/cpp/app.cpp`): what Kotlin calls
+- **Touch, menus, pictures** (`app/src/main/java/`): a single Activity; Kotlin draws the pictures before a song starts, C++ moves them
 
 The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms, trying the lock without ever waiting for it.
 
