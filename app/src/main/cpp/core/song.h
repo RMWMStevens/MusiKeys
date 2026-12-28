@@ -11,7 +11,8 @@ namespace musikeys {
 
 constexpr double kMaxTileLength = 0.75;  // seconds: a longer tile would look like one to hold
 // A tile is one to hold from kLongTile seconds, or from kHoldTile when it is also long for its song: at
-// least kHoldRatio times the song's quick tile, which a quarter of its tiles are no longer than
+// least kHoldRatio times the song's quick tile. With its tiles sorted from short to long, the quick tile is
+// the one a quarter of the way
 constexpr double kLongTile = 1.0 - 1e-6;
 constexpr double kHoldTile = 0.5 - 1e-6;
 constexpr double kHoldRatio = 1.5;

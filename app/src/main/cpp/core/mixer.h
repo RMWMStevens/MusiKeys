@@ -122,9 +122,6 @@ public:
     // So far ahead that no note is due until then
     static constexpr int64_t kAtFirstTap = INT64_MAX / 2;
 
-    // Frames by which the sound comes out after its block: what the limiter looks ahead
-    int delay() const { return limiter_.delay(); }
-
     // The frame at which song time is 0, as it comes out; kAtFirstTap until the block that takes the first tap
     int64_t startFrame() const { return startFrame_.load(std::memory_order_acquire); }
 
@@ -160,7 +157,9 @@ public:
 
     bool popStarted(Started& started) { return started_.pop(started); }
 
-    // For the tests, on the thread that renders: notes sounding now, and notes cut off to make room
+    // For the tests, on the thread that renders: notes sounding now, notes cut off to make room, and the
+    // frames by which the sound comes out after its block (`startFrame` and `Started` already count them in)
+    int delay() const { return limiter_.delay(); }
     int sounding() const {
         return static_cast<int>(std::count_if(voices_.begin(), voices_.end(),
                                               [](const Voice& voice) { return voice.sample != nullptr; }));
@@ -333,7 +332,7 @@ private:
     Queue<Tap, 16> taps_;
     Queue<Tap, 16> autoTaps_;
     Queue<Started, 512> started_;
-    Limiter limiter_;  // `prepare` and `render` only, after that
+    Limiter limiter_;  // written by `prepare` before the stream starts, then only by `render`
     std::atomic<const Song*> song_{nullptr};
     std::atomic<int64_t> startFrame_{0};
     std::atomic<double> from_{1.0};  // the Tempo of the song started last
