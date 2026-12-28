@@ -25,7 +25,7 @@ class SettingsTest {
         assertTrue(settings.bluetoothMode)
         assertTrue(settings.holdLongNotes)
         assertFalse(settings.speedUp)
-        assertEquals(2, settings.bufferBursts)
+        assertEquals(4, settings.bufferBursts)
         assertEquals(SongSort.AToZ, settings.songSort)
         assertFalse(settings.groupByDifficulty)
     }

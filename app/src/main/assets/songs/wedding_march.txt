@@ -1,7 +1,7 @@
 # Wedding March, Mendelssohn. Our version of tools/tunes/wedding_march.txt by tools/midi_to_song.py.
 # start length pitch column (1-4: a tile; L: plays by itself)
 pedal off
-top 160
+top 150
 1.6667 0.1852 60 2
 1.8518 0.1852 60 3
 2.0370 0.1852 60 2

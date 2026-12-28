@@ -118,6 +118,8 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 
 **Replaces** [record 8](#8-which-notes-do-you-hold-and-is-that-on-at-first) for which notes; holding stays on at first.
 
+**Replaced by** [record 14](#14-which-notes-longer-than-a-tap-do-you-hold) (2026-12-28): more notes are held.
+
 ## 12. How fast may tiles follow each other?
 
 **Decision:** 0.15 seconds apart (Roel, 2026-12-27).
@@ -139,3 +141,16 @@ Source: the plan of the game and the first playable game. Only Roel's decisions 
 - Also notes in between: more to press, but no longer only the tune.
 
 **Why:** not said. **Undo:** easy.
+
+## 14. Which notes longer than a tap do you hold?
+
+**Decision:** notes longer than the song's quick notes: from 1.5 times a quick note and at least 0.5 seconds, plus all from 1 second (Roel, 2026-12-28).
+
+**Alternatives**
+- **Longer than a quick note (chosen):** 26% of all tiles; in 43 of 224 songs you hold more than half.
+- Long for the song, a bit looser (1.25 times the usual note, from 0.5 s): 21% of the tiles, 3 songs with more than half.
+- Every note from 0.5 s: 34% of the tiles, 77 songs with more than half.
+
+**Why:** "medium-long notes should also be hold notes when they are longer than one tap". **Undo:** easy, two numbers.
+
+**Replaces** [record 11](#11-which-longer-notes-do-you-hold).

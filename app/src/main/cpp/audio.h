@@ -56,8 +56,8 @@ public:
     // The stream's dropouts as the sound callback last saw them: asking never waits
     int dropouts() const { return dropouts_.load(std::memory_order_relaxed); }
 
-    // How far the buffer grew, in bursts, at most 4: every stream opens at that size. `keepBursts` gives what an
-    // earlier start of the app saw, before the first `open`
+    // The buffer's size in bursts, 4, and up to 8 once it grew: every stream opens at that size. `keepBursts`
+    // gives what an earlier start of the app saw, before the first `open`
     int bursts() const { return bursts_.load(); }
     void keepBursts(int bursts) { bursts_ = burstsToKeep(bursts_.load(), bursts, 1); }
 
