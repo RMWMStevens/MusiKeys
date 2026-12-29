@@ -9,9 +9,9 @@ settings in tools/pieces/, or our own arrangement in tools/tunes/ (see tunes.py)
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
 all. A key that both hands strike at the same moment sounds once, until the later of the two ends; where one of
-the two is a tile, the tile's note stays. The line `pedal off` changes how the song sounds (default: pedal on). The line `top 150` is the song's
-top speed in percent (default: 200): a song that fails the flash test in `rules_test.cpp` gets a lower one.
-The app sets each song's volume from its notes, so the file holds no gain.
+the two is a tile, the tile's note stays. The line `pedal off` changes how the song sounds (default: pedal on).
+The line `top 150` is the song's top speed in percent (default: 200): a song that fails the flash test in
+`rules_test.cpp` gets a lower one. The app sets each song's volume from its notes, so the file holds no gain.
 
 The tiles are the melody: the top voice of the right hand (a note under a longer, higher one that still sounds
 is not melody) and the left hand where the song's `tune` says the tune goes on there. A tile holds the whole
