@@ -104,6 +104,11 @@ class SongTilesTest {
         assertTappedWhole("fur_elise", 29.5..33.0, moments = 15)
         assertTappedWhole("fur_elise", 50.5..54.0, moments = 15)
         assertTappedWhole("the_entertainer", 4.75..6.0, moments = 5)
+    }
+
+    // The opening run of Arabesque No. 1 goes from hand to hand
+    @Test
+    fun tiles_tuneGoesFromHandToHand_isTappedWhole() {
         assertTappedWhole("arabesque_1", 0.0..4.2, moments = 24)
     }
 
