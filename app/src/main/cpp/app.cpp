@@ -171,7 +171,7 @@ public:
     bool startTiming(int offsetMs) {
         if (!ready || phase == Phase::Playing || phase == Phase::Timing || renderer.stuck()) return false;
         audio.takeDisconnect();
-        offsetNs =static_cast<int64_t>(offsetMs) * 1'000'000;
+        offsetNs = static_cast<int64_t>(offsetMs) * 1'000'000;
         silent = false;
         // The draw thread starts the notes: a frame may still be reading what a start writes
         timingStarts = true;
@@ -316,7 +316,7 @@ public:
         return scene;
     }
 
-    // The one call into Kotlin, made when a song ends on its own
+    // Made when a song ends on its own; routeChanged, soundLost and drawingLost call Kotlin through callListener too
     // On the draw thread, which never ends, so it stays attached
     void notify(jint end) {
         JNIEnv* env = nullptr;
@@ -434,7 +434,7 @@ private:
             if (timingStarts.exchange(false)) silentStart = shown;
             return fallingTiles(static_cast<double>(shown - silentStart) / 1e9, scene);
         }
-        // The stream was lost and opened again: Kotlin starts the notes again
+        // The stream was lost: Kotlin makes sure it is open again and starts the notes again
         if (audio.takeDisconnect()) soundLost();
         if (timingStarts.exchange(false)) {
             startClock(audio.framesWritten() + static_cast<int64_t>((1.0 - kTimingLead) * audio.sampleRate()), {});

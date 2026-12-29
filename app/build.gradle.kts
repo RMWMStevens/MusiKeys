@@ -117,6 +117,17 @@ val hostTest = tasks.register<Exec>("hostTest") {
     commandLine("ctest")
 }
 
+// The unit tests read these files outside the tested code, so a change to one of them alone runs them again
+tasks.withType<Test>().configureEach {
+    inputs.files(
+        file("../THIRD-PARTY.md"),
+        file("../tools/tunes"),
+        file("../tools/pieces"),
+        file("src/main/assets"),
+        file("src/main/res"),
+    )
+}
+
 // The app has no permissions at all, also not one that a library adds (no internet, no BLUETOOTH_CONNECT)
 abstract class CheckNoPermissions : DefaultTask() {
     @get:InputFile

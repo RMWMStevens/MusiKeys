@@ -106,6 +106,21 @@ class SongTilesTest {
         assertTappedWhole("the_entertainer", 4.75..6.0, moments = 5)
     }
 
+    // The opening run of Arabesque No. 1 goes from hand to hand
+    @Test
+    fun tiles_tuneGoesFromHandToHand_isTappedWhole() {
+        assertTappedWhole("arabesque_1", 0.0..4.2, moments = 24)
+    }
+
+    // A key both hands strike at once sounds once: no pitch starts twice at one moment
+    @Test
+    fun notes_everySong_noPitchTwiceAtOneStart() {
+        for ((name, notes) in songs) {
+            val doubled = notes.groupingBy { it.start to it.pitch }.eachCount().filter { it.value > 1 }.keys
+            assertTrue("$name $doubled", doubled.isEmpty())
+        }
+    }
+
     @Test
     fun tiles_fastRunInTheLeftHand_standsAtLeast015Apart() {
         assertTilesAt("maple_leaf_rag", 7.5, 7.65, 7.8, 7.95, 8.1, 8.25, 8.4, 8.55, 8.7, 8.85, 9.0)

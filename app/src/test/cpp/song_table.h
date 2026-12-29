@@ -18,7 +18,7 @@
 {"raindrop_prelude", 75.7, 112, true, 200},
 {"toccata_d_minor", 86.2, 285, false, 130},
 {"maple_leaf_rag", 77.1, 359, false, 150},
-{"arabesque_1", 69.8, 139, true, 190},
+{"arabesque_1", 69.8, 150, true, 170},
 {"minute_waltz", 69.9, 300, false, 160},
 {"fantaisie_impromptu", 74.0, 287, false, 130},
 {"revolutionary_etude", 60.0, 164, false, 150},

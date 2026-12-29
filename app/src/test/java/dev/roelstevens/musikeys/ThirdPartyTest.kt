@@ -63,21 +63,16 @@ class ThirdPartyTest {
         assertTrue("LLVM Exceptions" in File(assets, "licences/LLVM-exception.txt").readText())
     }
 
-    // Every name in the Maker column of THIRD-PARTY.md's tables. A cell holds names, sometimes with a
-    // qualifier ("typeset for the X", "typeset by Y for the X"); a new kind of qualifier fails the test
-    // until the text or this rule names it
+    // Every name in the maker cell of THIRD-PARTY.md's lists: the first cell after the title and the files.
+    // A cell holds names, sometimes with a qualifier ("typeset for the X", "typeset by Y for the X"); a new
+    // kind of qualifier fails the test until the text or this rule names it
     private fun makers(): List<String> {
         val names = mutableListOf<String>()
-        var column = -1
-        for (line in list.lines().filter { it.startsWith('|') }) {
-            val cells = line.split('|').map { it.trim() }.filter { it.isNotEmpty() }
-            if ("Maker" in cells) {
-                column = cells.indexOf("Maker")
-                continue
-            }
-            if (cells.all { it.matches(Regex(":?-+:?")) }) continue  // the separator row
-            if (column < 0 || column >= cells.size) continue
-            for (part in cells[column].split(';', ',')) {
+        for (line in list.lines().filter { it.startsWith("- **") }) {
+            val rest = line.removePrefix("- **").substringAfter("**").trim()
+            val cells = (if (rest.startsWith("(")) rest.substringAfter(")") else rest)
+                .removePrefix(":").trim().split(" · ")
+            for (part in cells[0].split(';', ',')) {
                 val name = part.trim()
                 if (name.isEmpty() || name.startsWith("changed")) continue
                 val stripped =

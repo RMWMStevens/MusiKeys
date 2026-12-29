@@ -19,7 +19,7 @@ Source: the first playable game. Only Roel's decisions are here.
 
 **Alternatives**
 - **The test phone (chosen):** no steps for Roel; the app's name and ID stay open.
-- Also Roel's own Pixel 11: needs a signing key, and the app ID can then never change.
+- Also Roel's own Pixel 9 Pro: needs a signing key, and the app ID can then never change.
 
 **Why:** not said. **Undo:** easy, the release comes later.
 

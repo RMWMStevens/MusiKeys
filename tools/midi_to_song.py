@@ -8,9 +8,10 @@ settings in tools/pieces/, or our own arrangement in tools/tunes/ (see tunes.py)
 
 A song file has one line per note: start, length (both in seconds), MIDI pitch, and the column 1 to 4 of its
 tile, or L for a note that plays by itself. Notes of one tile share their start and column: one tap plays them
-all. The line `pedal off` changes how the song sounds (default: pedal on). The line `top 150` is the song's
-top speed in percent (default: 200): a song that fails the flash test in `rules_test.cpp` gets a lower one.
-The app sets each song's volume from its notes, so the file holds no gain.
+all. A key that both hands strike at the same moment sounds once, until the later of the two ends; where one of
+the two is a tile, the tile's note stays. The line `pedal off` changes how the song sounds (default: pedal on).
+The line `top 150` is the song's top speed in percent (default: 200): a song that fails the flash test in
+`rules_test.cpp` gets a lower one. The app sets each song's volume from its notes, so the file holds no gain.
 
 The tiles are the melody: the top voice of the right hand (a note under a longer, higher one that still sounds
 is not melody) and the left hand where the song's `tune` says the tune goes on there. A tile holds the whole
@@ -146,9 +147,9 @@ SONGS = [
     Song("maple_leaf_rag", "Maple Leaf Rag, Scott Joplin", 23, "maple.mid", 0.5,
          at_speed(100, (0, 128.5)), pedal=False,
          tune=((12.5, 15), (44.5, 47)), top=150),  # the rising run is in the left hand alone
-    # Arabesque No. 1: the opening (bars 1-32)
+    # Arabesque No. 1: the opening (bars 1-32); the opening run goes from hand to hand, so it is tapped whole
     Song("arabesque_1", "Arabesque No. 1, Claude Debussy", 1777, "debussy_Arabesque_1.mid", 0.5,
-         at_speed(110, (0, 128)), top=190),
+         at_speed(110, (0, 128)), tune=((0, 8),), top=170),
     # Minute Waltz: the A section with its written repeat. The file holds the repeat written out,
     # so this plays to the chord of the second ending, where the print has Fine
     Song("minute_waltz", "Minute Waltz, Frédéric Chopin", 483, "chopin_valse_op64_no1.mid", 1,
@@ -555,7 +556,12 @@ def convert(song):
     held = max(tiles[starts[-1]], key=lambda note: note.pitch).length
     end = starts[-1] + (max(TAIL, held + RING_OUT) if held >= LONG_TILE else TAIL)
     heard = [note for note in right + left if note.start <= end]
+    # A key both hands strike at once sounds once, until the longer of the two ends: the tile's note stays
+    keys = {}
     for note in sorted(heard, key=lambda note: (round(note.start, 4), note.column == "L")):
+        kept = keys.setdefault((round(note.start, 4), note.pitch), note)
+        kept.length = max(kept.length, note.length)
+    for note in keys.values():
         start = round(note.start, 4)
         if note.column != "L":
             start = min(starts, key=lambda tile: abs(tile - start))

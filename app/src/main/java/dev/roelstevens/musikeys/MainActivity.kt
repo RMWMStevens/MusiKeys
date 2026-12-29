@@ -939,8 +939,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (ending != null) showEnd()
         // After dropouts while listening or on the Timing screen too; an equal value is not written again
         settings.bufferBursts = Native.bursts()
-        Native.closeSound()
         super.onPause()
+    }
+
+    override fun onStop() {
+        // Here, not in onPause: the notes of a stopped song fade out before the stream closes
+        Native.closeSound()
+        super.onStop()
     }
 
     override fun onDestroy() {

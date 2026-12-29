@@ -12,8 +12,8 @@ class LayoutTest {
             .flatMap { File("src/main/res/layout/$it.xml").readText().split("<") }
         val numbered = listOf(
             "best", "round", "end_line", "count_text", "need", "stars_text", "speed_about_text", "licences_text",
-            "row_round", "stat_value", "total_value", "bar_count", "played_about_text", "hardest_about_text",
-            "hardest_none",
+            "row_round", "stat_value", "total_value", "total_under", "bar_count", "played_about_text",
+            "hardest_about_text", "hardest_none",
         )
         val missing = numbered.filterNot { id ->
             val found = views.filter { "android:id=\"@+id/$id\"" in it }
