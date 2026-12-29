@@ -316,7 +316,7 @@ public:
         return scene;
     }
 
-    // Made when a song ends on its own; routeChanged and soundLost call Kotlin through callListener too
+    // Made when a song ends on its own; routeChanged, soundLost and drawingLost call Kotlin through callListener too
     // On the draw thread, which never ends, so it stays attached
     void notify(jint end) {
         JNIEnv* env = nullptr;
