@@ -96,6 +96,22 @@ static void songTable_everySongFile_isListed() {
     CHECK(listed.size() == std::size(kSongs));
 }
 
+// A key both hands strike at once sounds once: in every song file a pitch starts once at each moment
+static void parseSong_everySongFile_hasNoPitchTwiceAtOneStart() {
+    for (const auto& file : std::filesystem::directory_iterator(std::filesystem::path(ASSETS) / "songs")) {
+        const std::string name = file.path().stem().string();
+        const Song song = loadSong(name);
+        std::set<std::pair<double, int>> heard;
+        const auto check = [&](const Note& note) {
+            CHECK_SONG(heard.insert({note.start, note.pitch}).second, name.c_str());
+        };
+        for (const SongTile& tile : song.tiles) {
+            for (const Note& note : tile.notes) check(note);
+        }
+        for (const Note& note : song.left) check(note);
+    }
+}
+
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
 static Song small() {
     return parseSong("# test\n0 0.5 60 1\n1 0.25 62 3\n1.25 0.25 64 3\n0 0.25 40 L\n");
@@ -648,18 +664,18 @@ static void clock_withAnOffset_movesTilesAndTapsButNotTheSound() {
     const Song song = parseSong("0 0.25 60 1\n1 0.25 60 1\n");
     SongClock clock;
     clock.start(5 * second, 5 * second, speed);
-    // The app reads the clock at (now - offset): the tile touches the line offset later in real time
+    // The app reads the clock with atWithOffset, as at a tap: the tile touches the line offset later in real time
     const int64_t touchNs = 5 * second + offset + static_cast<int64_t>(1.0 / speed * second);
-    CHECK(std::fabs(clock.at(touchNs - offset) - 1.0) < 1e-9);
+    CHECK(std::fabs(clock.atWithOffset(touchNs, offset) - 1.0) < 1e-9);
     Game game;
     CHECK(game.reset(&song, speed));
     CHECK(game.tap(0, 0) == 0);
-    CHECK(game.tap(0, clock.at(touchNs - offset)) == 1);
+    CHECK(game.tap(0, clock.atWithOffset(touchNs, offset)) == 1);
     // At the moment the tile would touch without the offset, the tap is too early by the offset
     Game early;
     CHECK(early.reset(&song, speed));
     CHECK(early.tap(0, 0) == 0);
-    CHECK(early.tap(0, clock.at(touchNs - 2 * offset)) == -1);
+    CHECK(early.tap(0, clock.atWithOffset(touchNs - offset, offset)) == -1);
     CHECK(early.state().reason == Reason::TooEarly);
 
     // The mixer never sees the offset: the tile's note starts at its own frame
@@ -1403,6 +1419,7 @@ int main() {
     render_songAlone_playsTilesAtTheirFrameAndEnds();
     render_mistake_playsNoneOfTheTile();
     songTable_everySongFile_isListed();
+    parseSong_everySongFile_hasNoPitchTwiceAtOneStart();
     parseSong_everySong_asksNoImpossibleTap();
     render_everySong_atEverySpeed_staysClean();
     render_everySong_equalLoudness_staysWithin2Db();

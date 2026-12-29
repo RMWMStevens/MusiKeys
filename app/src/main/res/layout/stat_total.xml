@@ -37,6 +37,7 @@
             android:id="@+id/total_under"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFeatureSettings="lnum"
             android:gravity="end"
             android:maxWidth="200dp"
             android:textColor="@color/quiet"
