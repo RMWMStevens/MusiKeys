@@ -1,6 +1,5 @@
 package dev.roelstevens.musikeys
 
-import android.animation.AnimatorInflater
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -26,18 +25,14 @@ import android.view.ViewStub
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.CheckBox
-import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.ListView
 import android.widget.PopupWindow
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
@@ -80,13 +75,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             save = ::saveOpened,
         )
     }
-    // TalkBack says "button" after a row's title, composer and stars
-    private val asButton = object : View.AccessibilityDelegate() {
-        override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
-            super.onInitializeAccessibilityNodeInfo(host, info)
-            info.className = Button::class.java.name
-        }
-    }
     private val settings by lazy {
         val stored = getSharedPreferences("settings", MODE_PRIVATE)
         Settings(
@@ -124,7 +112,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun outputChanged() {
         stopSong()
         if (screen == Screen.Timing) restartTiming()
-        if (screen == Screen.Settings) refreshTimingRow()
+        if (screen == Screen.Settings) settingsScreen?.refreshTiming()
     }
 
     /** Starts the Timing screen's notes again with the timing in use now; leaves for Settings with a
@@ -164,9 +152,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private lateinit var field: SurfaceView
     private lateinit var songs: View
-    private var settingsScreen: View? = null  // inflated on first use, so the cold start stays fast
+    private var settingsView: View? = null  // inflated on first use, so the cold start stays fast
+    private var settingsScreen: SettingsScreen? = null  // built when the Settings screen inflates
     private var timingScreenView: View? = null
-    private var lineScreen: View? = null
+    private var lineView: View? = null
+    private var lineScreen: LineScreen? = null  // built when the red line height screen inflates
     private var statisticsView: View? = null
     private var statistics: StatisticsScreen? = null  // built when the Statistics screen inflates
     private var greatScreen: View? = null
@@ -243,7 +233,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         askText = findViewById(R.id.ask_text)
         playButton = findViewById(R.id.play)
         stopButton = findViewById(R.id.stop)
-        stopButton.accessibilityDelegate = asButton  // a plain View: TalkBack would not say it can be pressed
+        stopButton.accessibilityDelegate = AsButton  // a plain View: TalkBack would not say it can be pressed
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
         earn = SongsToEarn(
@@ -318,31 +308,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    /** The look of the Settings screen; called once its views inflate. */
-    private fun dressSettings() {
-        settingsScreen?.background = Lacquer()
-        window.decorView.setTypefaces(
-            mapOf(
-                serif to listOf(R.id.settings_title),
-                plain to listOf(
-                    R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
-                    R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
-                ),
-                bold to listOf(
-                    R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
-                    R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
-                    R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label,
-                    R.id.licences_label,
-                ),
-            ),
-        )
-    }
-
-    /** The look of the red line height screen; called once its views inflate. */
-    private fun dressLine() {
-        window.decorView.setTypefaces(mapOf(serif to listOf(R.id.line_title), bold to listOf(R.id.line_word)))
-    }
-
     /** The look of the Timing screen; called once its views inflate. */
     private fun dressTiming() {
         window.decorView.setTypefaces(
@@ -360,7 +325,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         row.findViewById<TextView>(R.id.row_composer).typeface = plain
         row.findViewById<TextView>(R.id.row_round).typeface = plain
         row.findViewById<StarsView>(R.id.row_stars).size = 18 * resources.displayMetrics.density
-        row.accessibilityDelegate = asButton
+        row.accessibilityDelegate = AsButton
     }
 
     /** A row of the songs screen: the stars of an open song, or the lock of one still to earn. */
@@ -423,7 +388,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<View>(R.id.choose_a_song).setOnClickListener(choose)
         findViewById<View>(R.id.open_choose).setOnClickListener(choose)
         findViewById<View>(R.id.earn_back).setOnClickListener { showSongs() }
-        setUpAbout(R.id.stars_about, R.id.stars_text)
+        window.decorView.setUpAbout(R.id.stars_about, R.id.stars_text)
         songList = SongList(
             findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow, { it.typeface = serif },
         ) { it.typeface = bold }
@@ -482,29 +447,18 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun lockedEntries() = SongOrder.locked(progress.locked, settings.songSort, settings.groupByDifficulty)
 
-    /**
-     * An (i) button or a row with the text it shows and hides, closed at first. [toggled] gets whether a press
-     * opened it.
-     */
-    private fun setUpAbout(button: Int, explanation: Int, toggled: (open: Boolean) -> Unit = {}) {
-        val about = findViewById<View>(button)
-        val text = findViewById<View>(explanation)
-        about.stateDescription = getString(R.string.hidden)
-        about.setOnClickListener {
-            val open = text.visibility != View.VISIBLE
-            text.visibility = visibleIf(open)
-            about.stateDescription = getString(if (open) R.string.shown else R.string.hidden)
-            toggled(open)
-        }
-    }
-
     /** The Settings screen inflates the first time it opens, so the cold start does not pay for its views. */
     private fun ensureSettings() {
         if (settingsScreen != null) return
         findViewById<ViewStub>(R.id.settings_stub).inflate()
-        settingsScreen = findViewById(R.id.settings)
-        dressSettings()
-        setUpSettings()
+        val root = findViewById<View>(R.id.settings)
+        root.background = Lacquer()
+        settingsView = root
+        settingsScreen = SettingsScreen(
+            root, settings, ::timingNow, ::lessMotionNow, serif, plain, bold, ::openTiming, ::openLine,
+            ::artMayHaveChanged,
+        ).apply { allowPictures(art != null) }  // as the Play button: off until the songs are loaded
+        findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
     }
 
     /** The Timing screen inflates the first time it opens, for the same reason. */
@@ -521,11 +475,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun ensureLine() {
         if (lineScreen != null) return
         findViewById<ViewStub>(R.id.line_stub).inflate()
-        lineScreen = findViewById(R.id.line)
-        dressLine()
+        val root = findViewById<View>(R.id.line)
+        lineView = root
+        lineScreen = LineScreen(root, settings, serif, bold, ::showLine)
         findViewById<View>(R.id.line_back).setOnClickListener { show(Screen.Settings) }
-        findViewById<View>(R.id.line_down).setOnClickListener { stepLine(-1) }
-        findViewById<View>(R.id.line_up).setOnClickListener { stepLine(1) }
     }
 
     /** The Statistics screen inflates the first time it opens, for the same reason as Settings. */
@@ -536,12 +489,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         root.background = Lacquer()
         statisticsView = root
         statistics = StatisticsScreen(
-            root, progress, ::bestRoundOf, { results.getInt(it, 0) }, ::roundText, ::spokenRound, asButton, serif,
-            plain, bold, ::openSong,
+            root, progress, ::bestRoundOf, { results.getInt(it, 0) }, ::roundText, ::spokenRound, serif, plain, bold,
+            ::openSong,
         )
         findViewById<View>(R.id.statistics_back).setOnClickListener { showSongs() }
-        setUpAbout(R.id.played_about, R.id.played_about_text)
-        setUpAbout(R.id.hardest_about, R.id.hardest_about_text)
+        root.setUpAbout(R.id.played_about, R.id.played_about_text)
+        root.setUpAbout(R.id.hardest_about, R.id.hardest_about_text)
     }
 
     /** Fills the Statistics screen: the kept results at once, the plays once they are read. */
@@ -590,7 +543,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         for (id in listOf(R.id.great_more, R.id.quit)) findViewById<TextView>(id).typeface = bold
         findViewById<StarsView>(R.id.great_stars).size = 58 * resources.displayMetrics.density
         findViewById<View>(R.id.great_press).apply {
-            accessibilityDelegate = asButton
+            accessibilityDelegate = AsButton
             setOnClickListener { continueFaster() }
         }
         findViewById<View>(R.id.quit).setOnClickListener { if (greatShownLongEnough()) showEnd() }
@@ -629,102 +582,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         showEnd()
     }
 
-    /** Moves the red line one height down (-1) or up (1). */
-    private fun stepLine(step: Int) {
-        val heights = LineHeight.upwards
-        settings.lineHeight = heights[(heights.indexOf(settings.lineHeight) + step).coerceIn(heights.indices)]
-        showLineWord()
-        showLine()
-    }
-
-    /** The word of the height on the red line screen, and which arrow still moves the line. */
-    private fun showLineWord() {
-        val height = settings.lineHeight
-        findViewById<TextView>(R.id.line_word).apply {
-            text = getString(height.word)
-            contentDescription = getString(R.string.line_row, getString(height.word))
-        }
-        for ((id, end) in listOf(R.id.line_down to LineHeight.upwards.first(), R.id.line_up to LineHeight.upwards.last())) {
-            findViewById<View>(id).apply {
-                isEnabled = height != end
-                alpha = if (isEnabled) 1f else .35f
-            }
-        }
-    }
-
     /** Puts the red line at the chosen height. The pictures stay: only their places move. */
     private fun showLine() {
         val shown = art ?: return
         Native.setLine(shown.lineY(settings.lineHeight.share))
-    }
-
-    private fun setUpSettings() {
-        findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
-        val timingRow = findViewById<View>(R.id.timing_row)
-        // Disabled until the songs are loaded, as the Play button is: a tap would do nothing
-        timingRow.isEnabled = art != null
-        timingRow.accessibilityDelegate = asButton
-        timingRow.setOnClickListener { openTiming() }
-
-        // Disabled with the Timing row: its screen shows the pictures
-        val lineRow = findViewById<View>(R.id.line_row)
-        lineRow.isEnabled = art != null
-        lineRow.accessibilityDelegate = asButton
-        lineRow.setOnClickListener { openLine() }
-
-        findViewById<ChoicesView>(R.id.speed_choices).onPress { settings.speed = SongSpeed.entries[it] }
-        setUpAbout(R.id.speed_about, R.id.speed_about_text)
-
-        findViewById<Switch>(R.id.speed_up).setOnCheckedChangeListener { _, checked -> settings.speedUp = checked }
-        setUpAbout(R.id.speed_up_about, R.id.speed_up_about_text)
-        findViewById<Switch>(R.id.hold_notes).setOnCheckedChangeListener { _, checked ->
-            settings.holdLongNotes = checked
-        }
-        setUpAbout(R.id.hold_about, R.id.hold_about_text)
-
-        val bluetooth = findViewById<Switch>(R.id.bluetooth_mode)
-        bluetooth.setOnCheckedChangeListener { _, checked -> settings.bluetoothMode = checked }
-        setUpAbout(R.id.bluetooth_about, R.id.bluetooth_about_text)
-
-        val lessMotion = findViewById<Switch>(R.id.less_motion)
-        // On a change, not a click: a swipe sends no click. Setting the switch to what is in use, as
-        // `refreshSettings` does, stores nothing, so the phone's "Remove animations" still counts
-        lessMotion.setOnCheckedChangeListener { _, checked ->
-            if (checked != lessMotionNow()) {
-                settings.setLessMotion(checked)
-                settingsScreen?.let { giveOnPress(it, !checked) }
-                artMayHaveChanged()
-            }
-        }
-        setUpAbout(R.id.less_motion_about, R.id.less_motion_about_text)
-
-        // Music and licences: a row that opens its text, like the (i) buttons
-        val licencesRow = findViewById<View>(R.id.licences_row)
-        val chevron = findViewById<ImageView>(R.id.licences_chevron)
-        licencesRow.contentDescription = getString(R.string.music_licences)
-        licencesRow.accessibilityDelegate = asButton
-        setUpAbout(R.id.licences_row, R.id.licences_text) { open -> chevron.rotation = if (open) 270f else 90f }
-    }
-
-    /** The Timing row shows the value in use now; called when Settings opens and the output changes. */
-    private fun refreshTimingRow() {
-        val row = findViewById<View>(R.id.timing_row)
-        val ms = timingNow()
-        findViewById<TextView>(R.id.timing_value).text = getString(R.string.timing_value, ms)
-        row.contentDescription = getString(R.string.timing_row, ms)
-    }
-
-    /** Fills the Settings screen with the stored values; called when it opens. */
-    private fun refreshSettings() {
-        findViewById<ChoicesView>(R.id.speed_choices).mark(settings.speed.ordinal)
-        val height = getString(settings.lineHeight.word)
-        findViewById<TextView>(R.id.line_value).text = height
-        findViewById<View>(R.id.line_row).contentDescription = getString(R.string.line_row, height)
-        findViewById<Switch>(R.id.speed_up).isChecked = settings.speedUp
-        findViewById<Switch>(R.id.hold_notes).isChecked = settings.holdLongNotes
-        findViewById<Switch>(R.id.bluetooth_mode).isChecked = settings.bluetoothMode
-        findViewById<Switch>(R.id.less_motion).isChecked = lessMotionNow()
-        refreshTimingRow()
     }
 
     /** Opens the Timing screen with the sound ready; says why when it cannot be had. */
@@ -744,7 +605,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Opens the red line height screen. It asks for no sound, so other music plays on. */
     private fun openLine() {
         ensureLine()
-        showLineWord()
+        lineScreen?.refresh()
         if (!Native.startFalling()) {
             say(R.string.no_drawing)
             return
@@ -769,15 +630,15 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (next != Screen.Earn) earn.stopListening()
         if (next == Screen.Settings) {
             pushOutput()
-            refreshSettings()
+            settingsScreen?.refresh()
         }
         if (next == Screen.Statistics) refreshStatistics()
         songs.visibility = visibleIf(next == Screen.Songs)
         earnScreen.visibility = visibleIf(next == Screen.Earn)
         statisticsView?.visibility = visibleIf(next == Screen.Statistics)
-        settingsScreen?.visibility = visibleIf(next == Screen.Settings)
+        settingsView?.visibility = visibleIf(next == Screen.Settings)
         timingScreenView?.visibility = visibleIf(next == Screen.Timing)
-        lineScreen?.visibility = visibleIf(next == Screen.Line)
+        lineView?.visibility = visibleIf(next == Screen.Line)
         ask.visibility = visibleIf(next == Screen.Ask)
         end.visibility = visibleIf(next == Screen.End)
         greatScreen?.visibility = visibleIf(next == Screen.Great)
@@ -811,38 +672,24 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             Screen.Songs -> songs
             Screen.Earn -> earnScreen
             Screen.Statistics -> statisticsView
-            Screen.Settings -> settingsScreen
+            Screen.Settings -> settingsView
             Screen.Timing -> timingScreenView
-            Screen.Line -> lineScreen
+            Screen.Line -> lineView
             Screen.Ask -> ask
             Screen.Great -> greatScreen
             Screen.End -> end
             Screen.Playing, Screen.Stopping -> null
         } ?: return
         val moves = !lessMotionNow()
-        giveOnPress(view, moves)
+        view.giveOnPress(moves)
         // A list takes its header in only once it is laid out
-        if (next == Screen.Songs) giveOnPress(songsHeader, moves)
-        if (next == Screen.Earn) giveOnPress(earn.header, moves)
+        if (next == Screen.Songs) songsHeader.giveOnPress(moves)
+        if (next == Screen.Earn) earn.header.giveOnPress(moves)
         view.animate().cancel()
         view.alpha = 1f
         if (moves && changed) {
             view.alpha = 0f
             view.animate().alpha(1f).setStartDelay(0).setDuration(150)
-        }
-    }
-
-    /** Sets on every button under [view], not on a switch, whether it gives when pressed. */
-    private fun giveOnPress(view: View, gives: Boolean) {
-        if ((view is Button && view !is Switch) || view is ImageButton) {
-            view.stateListAnimator =
-                if (gives) AnimatorInflater.loadStateListAnimator(this, R.animator.give) else null
-            if (!gives) {
-                view.scaleX = 1f
-                view.scaleY = 1f
-            }
-        } else if (view is ViewGroup) {
-            for (i in 0 until view.childCount) giveOnPress(view.getChildAt(i), gives)
         }
     }
 
@@ -927,7 +774,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         Native.openSound()
         pushOutput()
         // The phone's "Remove animations" may have changed while the app was away: the switch and the pictures
-        if (screen == Screen.Settings) refreshSettings()
+        if (screen == Screen.Settings) settingsScreen?.refresh()
         artMayHaveChanged()
     }
 
@@ -987,8 +834,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun allowPlaying(allowed: Boolean) {
         playButton.isEnabled = allowed
         findViewById<View>(R.id.again).isEnabled = allowed
-        settingsScreen?.findViewById<View>(R.id.timing_row)?.isEnabled = allowed
-        settingsScreen?.findViewById<View>(R.id.line_row)?.isEnabled = allowed
+        settingsScreen?.allowPictures(allowed)
     }
 
     /** Redraws the pictures when the size or the less motion setting changed, or the drawing was dropped. */
