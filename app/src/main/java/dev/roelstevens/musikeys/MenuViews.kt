@@ -4,10 +4,17 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import android.widget.TextView
 
 fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
+
+/** Gives the texts under this view their typeface, per the ids listed with each in [faces]. */
+fun View.setTypefaces(faces: Map<Typeface, List<Int>>) {
+    for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
+}
 
 /**
  * The 3 rectangles of a level: filled when they count, else an outline. Dark on the white row of a picked song.

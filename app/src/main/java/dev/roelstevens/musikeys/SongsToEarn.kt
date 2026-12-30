@@ -9,7 +9,8 @@ import android.widget.ImageView
 import android.widget.TextView
 
 /**
- * The screen with the locked songs: a tap picks one and plays all of it, and it is unlocked when the stars allow.
+ * The screen with the locked songs: a tap picks one and plays all of it. Unlock opens the picked one, when the
+ * stars allow.
  * [takeSound] makes the sound ready and says so when it cannot be had; [onOpen] shows the song just unlocked.
  */
 class SongsToEarn(
@@ -122,9 +123,9 @@ class SongsToEarn(
         val opening = progress.openings > 0
         title.setText(if (opening) R.string.open_one_song else R.string.songs_to_earn)
         screen.accessibilityPaneTitle = title.text
-        need.visibility = if (opening) View.GONE else View.VISIBLE
+        need.visibility = visibleIf(!opening)
         need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
-        openButton.visibility = if (opening) View.VISIBLE else View.GONE
+        openButton.visibility = visibleIf(opening)
         pick(song)
         list.scrollTo(song)  // the picked song can stand far down
     }

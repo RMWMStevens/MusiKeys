@@ -135,14 +135,11 @@ class ProgressTest {
     // A best result and an opened song are saved under the song's ID: one that is gone loses both
     @Test
     fun update_everyIdThatWasEverInTheApp_isStillThere() {
-        val everShipped = listOf(
-            "ode_to_joy", "minuet_in_g", "prelude_in_c", "fur_elise", "gymnopedie_1", "the_entertainer",
-            "mountain_king", "rondo_alla_turca", "clair_de_lune", "lullaby", "canon_in_d", "traumerei",
-            "prelude_in_e_minor", "waltz_in_a_flat", "arabesque", "pathetique_slow", "raindrop_prelude",
-            "toccata_d_minor", "maple_leaf_rag", "arabesque_1", "minute_waltz", "fantaisie_impromptu",
-            "revolutionary_etude",
-        )
+        // Every id of the releases up to v0.1.5. A release with new songs adds theirs; no line is ever removed
+        val everShipped = requireNotNull(javaClass.getResource("/shipped_song_ids.txt")).readText().lines()
+            .filter { it.isNotBlank() }
 
+        assertTrue(everShipped.size >= 224)
         assertEquals(emptyList<String>(), everShipped - Song.all.map { it.id }.toSet())
     }
 }

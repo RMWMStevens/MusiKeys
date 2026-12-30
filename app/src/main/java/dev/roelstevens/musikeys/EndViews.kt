@@ -215,6 +215,7 @@ class GrandPianoView @JvmOverloads constructor(context: Context, attrs: Attribut
             typeface = face
             textAlign = Paint.Align.CENTER
             color = Look.INK
+            fontFeatureSettings = "lnum"
         }
         // Large text grows the labels, as far as the room beside the piano allows
         val wanted = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics) / scale()

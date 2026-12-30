@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A round outlined button, for the − and + of the Timing screen -->
+<!-- A round outlined button, on the Timing and red line height screens -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#40F1F5EC">
     <item>
