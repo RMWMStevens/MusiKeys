@@ -1,5 +1,6 @@
 // The game rules, song clock, mixer and song files, run as a normal program
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <complex>
 #include <cstdio>
@@ -477,7 +478,7 @@ static void render_everySong_atEverySpeed_staysClean() {
         quiet.gain /= quieter;
         double last = song.tiles.back().start;
         for (const Note& note : song.left) last = std::max(last, note.start);
-        for (const double speed : std::set<double>{0.6, 1.0, 1.5, song.top}) {
+        for (const double speed : std::set<double>{0.8, 1.0, 1.5, song.top}) {
             const auto play = [&](const Song& played, int& most, int& cutOff) {
                 Mixer mixer;
                 mixer.prepare(&piano, rate);
@@ -1177,8 +1178,9 @@ static SongFlashes songFlashes(const Song& song, double limit) {
     const int top = static_cast<int>(std::lround(song.top * 100));
     SongFlashes all{0, 0};
     for (const int line : kLines) {
-        // Each 5%: the rounds and Speed-up also play at speeds between the steps of 10
-        for (int percent = 60; percent <= top; percent += 5) {
+        // Each 5% from 80, the slowest speed a setting plays; the rounds and Speed-up also play at speeds
+        // between the steps of 10
+        for (int percent = 80; percent <= top; percent += 5) {
             for (const bool fades : {true, false}) {
                 for (const bool hold : {false, true}) {
                     if (hold && !anyLong) continue;  // the same screen
@@ -1369,52 +1371,62 @@ static void withJavaThread_unattachedThread_isDetachedAfterTheCall() {
     CHECK(calls == 2);
 }
 
+// Runs one test and prints its time, so the CI log shows where the minutes go, not only the total
+static void runTimed(const char* name, void (*test)()) {
+    const auto start = std::chrono::steady_clock::now();
+    test();
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    std::printf("%-56s %6.2f s\n", name, seconds);
+}
+
+#define RUN(test) runTimed(#test, test)
+
 int main() {
-    render_tapAndStopInOneBlock_fadesTheNote();
-    render_startAndStopInOneBlock_keepsTheOrder();
-    snap_belowStillUntil_takesTheMeasurementAtOnce();
-    positionPlausible_positionThatCannotBeRight_isRefused();
-    tiles_withWrongPositions_keepMovingWithTheMusic();
-    withJavaThread_unattachedThread_isDetachedAfterTheCall();
-    parseSong_songText_givesTilesAndNotesThatPlayByThemselves();
-    parseSong_notesAtOnce_areOneTile();
-    tap_inTime_hitsTheTile();
-    tap_onTheFirstTile_startsAtAnyTime();
-    prepare_tapLeftOver_nextSongStillWaits();
-    render_startedByATap_runsFromTheTapsBlock();
-    tap_mistake_endsTheSong();
-    stop_duringASong_keepsTheResult();
-    percentFor_almostAll_isRoundedDown();
-    observe_driftingSoundChip_isFollowed();
-    render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame();
-    render_tapThenStop_soundsAndFades();
-    render_tapOnAChord_playsEveryNote();
-    render_songAlone_playsTilesAtTheirFrameAndEnds();
-    render_mistake_playsNoneOfTheTile();
-    songTable_everySongFile_isListed();
-    parseSong_everySong_asksNoImpossibleTap();
-    render_everySong_atEverySpeed_staysClean();
-    render_everySong_equalLoudness_staysWithin2Db();
-    soundStart_leadingSilence_isSkipped();
-    nearest_twoRecordingsAsFar_picksTheLowerInAnyOrder();
-    tap_atEverySpeed_counts200msEarlyTo120msLateReal();
-    addSample_soundAtBothEnds_rampsFromAndToSilence();
-    play_atEverySpeed_sameHitsAndStars();
-    clock_withAnOffset_movesTilesAndTapsButNotTheSound();
-    render_automatic_playsEveryNoteWithoutATap();
-    flashes_everySong_atEverySpeed_staysUnderTheLimit();
-    parseSong_longNoteAndTopSpeed_areKept();
-    parseSong_tileLongForItsSong_isOneToHold();
-    burstsToKeep_grownBuffer_isKeptFrom4To8();
-    limiter_quietSound_comesOutWholeAndLater();
-    limiter_loudSound_staysUnderTheCeilingAndComesBack();
-    dropouts_first5_areNamedByTheirPlace();
-    lift_atEverySpeed_countsFrom300msBeforeTheEnd();
-    update_heldTiles_countAndEndTheSong();
-    lift_withAnOffset_usesTheSameClockAsATap();
-    tempo_risingSpeed_runsEvenlyInRealTime();
-    speedUp_notesAndTaps_staySynchronous();
-    lights_overTheField_stayUnderAFlash();
+    RUN(render_tapAndStopInOneBlock_fadesTheNote);
+    RUN(render_startAndStopInOneBlock_keepsTheOrder);
+    RUN(snap_belowStillUntil_takesTheMeasurementAtOnce);
+    RUN(positionPlausible_positionThatCannotBeRight_isRefused);
+    RUN(tiles_withWrongPositions_keepMovingWithTheMusic);
+    RUN(withJavaThread_unattachedThread_isDetachedAfterTheCall);
+    RUN(parseSong_songText_givesTilesAndNotesThatPlayByThemselves);
+    RUN(parseSong_notesAtOnce_areOneTile);
+    RUN(tap_inTime_hitsTheTile);
+    RUN(tap_onTheFirstTile_startsAtAnyTime);
+    RUN(prepare_tapLeftOver_nextSongStillWaits);
+    RUN(render_startedByATap_runsFromTheTapsBlock);
+    RUN(tap_mistake_endsTheSong);
+    RUN(stop_duringASong_keepsTheResult);
+    RUN(percentFor_almostAll_isRoundedDown);
+    RUN(observe_driftingSoundChip_isFollowed);
+    RUN(render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame);
+    RUN(render_tapThenStop_soundsAndFades);
+    RUN(render_tapOnAChord_playsEveryNote);
+    RUN(render_songAlone_playsTilesAtTheirFrameAndEnds);
+    RUN(render_mistake_playsNoneOfTheTile);
+    RUN(songTable_everySongFile_isListed);
+    RUN(parseSong_everySong_asksNoImpossibleTap);
+    RUN(render_everySong_atEverySpeed_staysClean);
+    RUN(render_everySong_equalLoudness_staysWithin2Db);
+    RUN(soundStart_leadingSilence_isSkipped);
+    RUN(nearest_twoRecordingsAsFar_picksTheLowerInAnyOrder);
+    RUN(tap_atEverySpeed_counts200msEarlyTo120msLateReal);
+    RUN(addSample_soundAtBothEnds_rampsFromAndToSilence);
+    RUN(play_atEverySpeed_sameHitsAndStars);
+    RUN(clock_withAnOffset_movesTilesAndTapsButNotTheSound);
+    RUN(render_automatic_playsEveryNoteWithoutATap);
+    RUN(flashes_everySong_atEverySpeed_staysUnderTheLimit);
+    RUN(parseSong_longNoteAndTopSpeed_areKept);
+    RUN(parseSong_tileLongForItsSong_isOneToHold);
+    RUN(burstsToKeep_grownBuffer_isKeptFrom4To8);
+    RUN(limiter_quietSound_comesOutWholeAndLater);
+    RUN(limiter_loudSound_staysUnderTheCeilingAndComesBack);
+    RUN(dropouts_first5_areNamedByTheirPlace);
+    RUN(lift_atEverySpeed_countsFrom300msBeforeTheEnd);
+    RUN(update_heldTiles_countAndEndTheSong);
+    RUN(lift_withAnOffset_usesTheSameClockAsATap);
+    RUN(tempo_risingSpeed_runsEvenlyInRealTime);
+    RUN(speedUp_notesAndTaps_staySynchronous);
+    RUN(lights_overTheField_stayUnderAFlash);
     std::printf(failures ? "%d checks failed\n" : "All checks passed\n", failures.load());
     return failures ? 1 : 0;
 }

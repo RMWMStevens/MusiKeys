@@ -108,21 +108,35 @@ val windows = System.getProperty("os.name").startsWith("Windows")
 fun cmakeTool(name: String): String =
     sdkDirectory.get().file("cmake/$cmakeVersion/bin/$name${if (windows) ".exe" else ""}").asFile.path
 
+// Each step declares its inputs and outputs, so the C++ tests do not run again when nothing changed.
+// The tests read the song files and the piano samples at run time, so the assets are inputs of the run.
+val hostTestDir = hostTestDirectory.get().asFile.path
+val hostTestExe = file("$hostTestDir/${if (windows) "Release/" else ""}rules_test${if (windows) ".exe" else ""}")
+
 val hostTestConfigure = tasks.register<Exec>("hostTestConfigure") {
     val source = file("src/test/cpp").path
     val output = hostTestDirectory.get().asFile.path
+    inputs.file(file("src/test/cpp/CMakeLists.txt"))
+    inputs.property("cmakeVersion", cmakeVersion)
+    outputs.file(file("$output/CMakeCache.txt"))
     doFirst { commandLine(cmakeTool("cmake"), "-S", source, "-B", output, "-DCMAKE_BUILD_TYPE=Release") }
     commandLine("cmake")
 }
 val hostTestBuild = tasks.register<Exec>("hostTestBuild") {
     dependsOn(hostTestConfigure)
     val output = hostTestDirectory.get().asFile.path
+    inputs.files(fileTree("src/test/cpp"), fileTree("src/main/cpp") { include("**/*.h") })
+    inputs.file(file("$output/CMakeCache.txt"))
+    inputs.property("cmakeVersion", cmakeVersion)
+    outputs.file(hostTestExe)
     doFirst { commandLine(cmakeTool("cmake"), "--build", output, "--config", "Release") }
     commandLine("cmake")
 }
 val hostTest = tasks.register<Exec>("hostTest") {
     dependsOn(hostTestBuild)
     val output = hostTestDirectory.get().asFile.path
+    inputs.files(hostTestExe, fileTree("src/main/assets"))
+    outputs.file(file("$output/Testing/Temporary/LastTest.log"))
     doFirst { commandLine(cmakeTool("ctest"), "--test-dir", output, "-C", "Release", "--output-on-failure") }
     commandLine("ctest")
 }
