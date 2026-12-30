@@ -125,6 +125,7 @@ tasks.withType<Test>().configureEach {
         file("../tools/pieces"),
         file("src/main/assets"),
         file("src/main/res"),
+        file("src/main/cpp/core/game.h"),
     )
 }
 

@@ -85,7 +85,8 @@ class Renderer {
 public:
     explicit Renderer(Scenes& scenes) : scenes_(scenes) {}
 
-    // All from the main thread. A null window waits until the draw thread has let go of the old one.
+    // setArt comes from Kotlin's worker thread, the others from the main thread. A null window waits until the draw
+    // thread has let go of the old one.
     void setWindow(ANativeWindow* window);
     void setArt(Layout layout, std::vector<Picture> pictures);
     // Replaces only the two top bars, after `setArt`

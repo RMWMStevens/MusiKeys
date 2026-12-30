@@ -922,7 +922,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onResume() {
         super.onResume()
-        // Opened here so the first note is not late; `play` says so when it could not be
+        // Opened here so the first note is not late; `takeSound` says so when it could not be
         Native.openSound()
         pushOutput()
         // The phone's "Remove animations" may have changed while the app was away: the switch and the pictures

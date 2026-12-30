@@ -54,7 +54,7 @@ This builds the debug and release app, runs lint, the Kotlin tests and the C++ t
 - **Joins the two** (`app/src/main/cpp/app.cpp`): what Kotlin calls
 - **Touch, menus, pictures** (`app/src/main/java/`): a single Activity; Kotlin draws the pictures before a song starts, C++ moves them
 
-The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms, trying the lock without ever waiting for it.
+The sound callback takes no locks, allocates nothing and logs nothing. The drawing loop allocates and logs nothing either, but while a song plays it reads the sound's clock at most every 250 ms (each frame while the phone gives no position), trying the lock without ever waiting for it.
 
 Two faults of a phone are recovered from. A sound position that cannot be right (more than 1 s behind the sound handed over, or 0.1 s ahead of it) is not used: the tiles go on from the last right position, or from the app's own count when there was none. When the drawing is dropped (a frame cannot be shown, or it cannot be set up again), a running song stops and the app builds its drawing and pictures again. When no frame can be shown after that, it waits until the app comes to the front again.
 

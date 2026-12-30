@@ -12,7 +12,7 @@ import android.widget.RadioGroup
 class ChoicesView(context: Context, attributes: AttributeSet) : RadioGroup(context, attributes) {
     private val buttons get() = (0 until childCount).map { getChildAt(it) as RadioButton }
 
-    /** Fills the choice at [index], as without a press. */
+    /** Fills the choice at [index]; [onPress] is not called. */
     fun mark(index: Int) = check(buttons[index].id)
 
     /** [press] gets the place of a choice the player presses. */

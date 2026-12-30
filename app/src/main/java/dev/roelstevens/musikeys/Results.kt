@@ -3,13 +3,11 @@ package dev.roelstevens.musikeys
 /** Why a song stopped, with the same numbers as in the C++ rules. */
 enum class Reason { None, Missed, TooEarly, TooLate, WrongColumn, Stopped, LetGo, Finished }
 
-fun starsFor(hits: Int, total: Int): Int = when {
-    total <= 0 -> 0
-    hits >= total -> 3
-    hits * 100 >= total * 65 -> 2
-    hits * 100 >= total * 25 -> 1
-    else -> 0
-}
+/** From how much of a song each star is earned, in percent. */
+val STAR_MARKS = listOf(25, 65, 100)
+
+fun starsFor(hits: Int, total: Int): Int =
+    if (total <= 0) 0 else STAR_MARKS.count { hits * 100 >= total * it }
 
 /** The stars of the round a song stopped in: the 3 of round 1 stay through the later rounds. */
 fun starsInRound(round: Int, hits: Int, total: Int): Int = if (round > 1) 3 else starsFor(hits, total)
