@@ -161,6 +161,11 @@ val checkSongFiles = tasks.register<Exec>("checkSongFiles") {
     onlyIf { System.getenv("CI") != null }
     workingDir = rootDir
     // --intent-to-add: so a new file that was not committed shows in the diff too
-    commandLine("bash", "-c", "python3 tools/midi_to_song.py > /dev/null && git add --intent-to-add . && git diff --exit-code")
+    val fix = "The song files do not match the converter: run python tools/midi_to_song.py and commit what it changes"
+    commandLine(
+        "bash", "-c",
+        "python3 tools/midi_to_song.py > /dev/null && git add --intent-to-add . && " +
+            "{ git diff --exit-code || { echo '$fix' >&2; exit 1; }; }",
+    )
 }
 tasks.named("check") { dependsOn(checkSongFiles) }

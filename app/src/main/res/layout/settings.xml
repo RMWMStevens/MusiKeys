@@ -69,13 +69,13 @@
 
                     <TextView
                         android:id="@+id/speed_label"
+                        style="@style/SettingLabel"
                         tools:ignore="InefficientWeight"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:importantForAccessibility="no"
-                        android:text="@string/song_speed"
-                        style="@style/SettingLabel" />
+                        android:text="@string/song_speed" />
 
                     <ImageButton
                         android:id="@+id/speed_about"
@@ -147,13 +147,13 @@
 
                             <TextView
                                 android:id="@+id/speed_up_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:importantForAccessibility="no"
-                                android:text="@string/speed_up"
-                                style="@style/SettingLabel" />
+                                android:text="@string/speed_up" />
 
                             <ImageButton
                                 android:id="@+id/speed_up_about"
@@ -209,13 +209,13 @@
 
                             <TextView
                                 android:id="@+id/hold_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:importantForAccessibility="no"
-                                android:text="@string/hold_long_notes"
-                                style="@style/SettingLabel" />
+                                android:text="@string/hold_long_notes" />
 
                             <ImageButton
                                 android:id="@+id/hold_about"
@@ -346,13 +346,13 @@
 
                             <TextView
                                 android:id="@+id/bluetooth_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:importantForAccessibility="no"
-                                android:text="@string/bluetooth_mode"
-                                style="@style/SettingLabel" />
+                                android:text="@string/bluetooth_mode" />
 
                             <ImageButton
                                 android:id="@+id/bluetooth_about"
@@ -408,13 +408,13 @@
 
                             <TextView
                                 android:id="@+id/less_motion_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:importantForAccessibility="no"
-                                android:text="@string/less_motion"
-                                style="@style/SettingLabel" />
+                                android:text="@string/less_motion" />
 
                             <ImageButton
                                 android:id="@+id/less_motion_about"
@@ -462,12 +462,12 @@
 
                     <TextView
                         android:id="@+id/licences_label"
+                        style="@style/SettingLabel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:importantForAccessibility="no"
-                        android:text="@string/music_licences"
-                        style="@style/SettingLabel" />
+                        android:text="@string/music_licences" />
 
                     <ImageView
                         android:id="@+id/licences_chevron"

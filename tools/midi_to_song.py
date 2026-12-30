@@ -15,10 +15,11 @@ The line `top 150` is the song's top speed in percent (default: 200): a song tha
 
 The tiles are the melody: the top voice of the right hand (a note under a longer, higher one that still sounds
 is not melody) and the left hand where the song's `tune` says the tune goes on there. A tile holds every note
-its hand starts at that moment; the other hand's notes play by themselves. Two tiles stand at least 0.15 s apart. Where the melody is faster, the best choice over
-the whole song is taken: the most tiles, then the notes on a beat and the long ones. Grace notes (under 0.07 s)
-and the accompaniment play by themselves. Where the melody rests for over 3 s, chords of the left hand on the
-song's grid become tiles. The first moment of a song is always a tile.
+its hand starts at that moment; the other hand's notes play by themselves. Two tiles stand at least 0.15 s
+apart. Where the melody is faster, the best choice over the whole song is taken: the most tiles, then the notes
+on a beat and the long ones. Grace notes (under 0.07 s) and the accompaniment play by themselves. Where the
+melody rests for over 3 s, chords of the left hand on the song's grid become tiles. The first moment of a song
+is always a tile.
 In a MIDI file the right hand is the first track and all other tracks count as the left hand, unless
 `left_first` is set.
 

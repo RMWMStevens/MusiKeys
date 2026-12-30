@@ -1,7 +1,7 @@
 // The level of a song, computed from its notes and the piano's samples, so no song file hand-sets a gain.
 // Each note's energy comes from its sample, pitch-shifted, held and faded as the mixer plays it. Songs
-// compare by mean square in dB, without the K-weighting of BS.1770: on the first 16 songs that moved the level
-// by at most 0.2 dB. The prediction is independent of the output rate.
+// compare by mean square in dB, without the K-weighting of BS.1770: leaving it out moved the level of the first
+// 16 songs by at most 0.2 dB. The prediction is independent of the output rate.
 #pragma once
 
 #include <algorithm>
