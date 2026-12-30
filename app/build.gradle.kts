@@ -85,6 +85,16 @@ kotlin {
 }
 
 dependencies {
+    constraints {
+        // Minimums for lint's own tool classpath, which resolves older versions than the build classpath;
+        // jose4j and jdom2 do not resolve there, and httpclient is already new enough on the build classpath
+        add("androidLintTool", "org.bouncycastle:bcprov-jdk18on:1.87")
+        add("androidLintTool", "org.bouncycastle:bcpkix-jdk18on:1.87")
+        add("androidLintTool", "org.bouncycastle:bcutil-jdk18on:1.87")
+        add("androidLintTool", "com.google.guava:guava:33.8.0-jre")
+        add("androidLintTool", "org.apache.commons:commons-lang3:3.22.0")
+        add("androidLintTool", "org.apache.httpcomponents:httpclient:4.5.14")
+    }
     implementation("com.google.oboe:oboe:1.11.2")
     implementation("androidx.games:games-frame-pacing:2.3.0-beta01")
     testImplementation("junit:junit:4.13.2")
@@ -98,22 +108,34 @@ val windows = System.getProperty("os.name").startsWith("Windows")
 fun cmakeTool(name: String): String =
     sdkDirectory.get().file("cmake/$cmakeVersion/bin/$name${if (windows) ".exe" else ""}").asFile.path
 
+// Each step declares its inputs and outputs, so the C++ tests do not run again when nothing changed.
+// The tests read the song files and the piano samples at run time, so the assets are inputs of the run.
+val hostTestDir = hostTestDirectory.get().asFile.path
+val hostTestExe = file("$hostTestDir/${if (windows) "Release/" else ""}rules_test${if (windows) ".exe" else ""}")
+
 val hostTestConfigure = tasks.register<Exec>("hostTestConfigure") {
     val source = file("src/test/cpp").path
-    val output = hostTestDirectory.get().asFile.path
-    doFirst { commandLine(cmakeTool("cmake"), "-S", source, "-B", output, "-DCMAKE_BUILD_TYPE=Release") }
+    inputs.file("src/test/cpp/CMakeLists.txt")
+    inputs.property("cmakeVersion", cmakeVersion)
+    outputs.file("$hostTestDir/CMakeCache.txt")
+    doFirst { commandLine(cmakeTool("cmake"), "-S", source, "-B", hostTestDir, "-DCMAKE_BUILD_TYPE=Release") }
     commandLine("cmake")
 }
 val hostTestBuild = tasks.register<Exec>("hostTestBuild") {
     dependsOn(hostTestConfigure)
-    val output = hostTestDirectory.get().asFile.path
-    doFirst { commandLine(cmakeTool("cmake"), "--build", output, "--config", "Release") }
+    inputs.files(fileTree("src/test/cpp"), fileTree("src/main/cpp") { include("**/*.h") })
+    inputs.file("$hostTestDir/CMakeCache.txt")
+    outputs.file(hostTestExe)
+    doFirst { commandLine(cmakeTool("cmake"), "--build", hostTestDir, "--config", "Release") }
     commandLine("cmake")
 }
 val hostTest = tasks.register<Exec>("hostTest") {
     dependsOn(hostTestBuild)
-    val output = hostTestDirectory.get().asFile.path
-    doFirst { commandLine(cmakeTool("ctest"), "--test-dir", output, "-C", "Release", "--output-on-failure") }
+    // CTestTestfile.cmake lists the tests that ctest runs
+    inputs.files(hostTestExe, "$hostTestDir/CTestTestfile.cmake", fileTree("src/main/assets"))
+    outputs.file("$hostTestDir/Testing/Temporary/LastTest.log")
+    // --verbose puts each test's time in the log, also when all pass
+    doFirst { commandLine(cmakeTool("ctest"), "--test-dir", hostTestDir, "-C", "Release", "--verbose") }
     commandLine("ctest")
 }
 
