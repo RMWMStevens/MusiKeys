@@ -137,7 +137,6 @@ abstract class CheckNoPermissions : DefaultTask() {
     @TaskAction
     fun check() {
         val text = manifest.get().asFile.readText()
-        // Any permission fails the build, also one a library adds, such as AD_ID or BILLING
         val tags = Regex("<uses-permission\\b[^>]*>").findAll(text).map { it.value }.toList()
         if (tags.isEmpty()) return
         val names = tags.mapNotNull { tag -> Regex("android:name=\"([^\"]+)\"").find(tag)?.groupValues?.get(1) }
