@@ -18,7 +18,6 @@ class StatisticsScreen(
     private val percent: (id: String) -> Int,
     private val roundText: (BestRound) -> String,
     private val spokenRound: (BestRound) -> String,
-    private val asButton: View.AccessibilityDelegate,
     private val serif: Typeface,
     private val plain: Typeface,
     private val bold: Typeface,
@@ -138,7 +137,7 @@ class StatisticsScreen(
                 text = value
             }
             contentDescription = resources.getString(R.string.stat_row, song.title, song.composer, spoken)
-            accessibilityDelegate = asButton
+            accessibilityDelegate = AsButton
             setOnClickListener { open(song) }
         }
 
