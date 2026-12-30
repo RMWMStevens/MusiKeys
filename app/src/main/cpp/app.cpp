@@ -160,7 +160,9 @@ public:
         audio.takeDisconnect();
         // A tenth of a second ahead, so the first note is not cut short
         const int64_t start = audio.framesWritten() + audio.sampleRate() / 10;
-        mixer.startSong(&songs.at(static_cast<size_t>(index)).song, start, speedPercent / 100.0, SongMode::Listen);
+        const Song& song = songs.at(static_cast<size_t>(index)).song;
+        // Never faster than the song can be played
+        mixer.startSong(&song, start, std::min(speedPercent / 100.0, song.top), SongMode::Listen);
         return true;
     }
 
