@@ -44,7 +44,7 @@ Needs JDK 21, the Android SDK (platform 37), NDK `30.0.16248370`, CMake `4.1.2`,
 ./gradlew build
 ```
 
-This builds the debug and release app, runs lint, the Kotlin tests and the C++ tests, and fails if the app asks for any permission. The app runs on Android 12 and newer, on 64-bit ARM.
+This builds the debug and release app, runs lint, the Kotlin tests and the C++ tests, and fails if the app asks for any permission. On CI it also fails when the song files no longer match the converter. The app runs on Android 12 and newer, on 64-bit ARM.
 
 ## How it is made
 

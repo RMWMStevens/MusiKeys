@@ -154,3 +154,13 @@ androidComponents {
 }
 
 tasks.named("check") { dependsOn(hostTest) }
+
+// The song files come from tools/midi_to_song.py: on CI the build fails when the two no longer match.
+// Not on your own computer, where a new song is not committed yet
+val checkSongFiles = tasks.register<Exec>("checkSongFiles") {
+    onlyIf { System.getenv("CI") != null }
+    workingDir = rootDir
+    // --intent-to-add: so a new file that was not committed shows in the diff too
+    commandLine("bash", "-c", "python3 tools/midi_to_song.py > /dev/null && git add --intent-to-add . && git diff --exit-code")
+}
+tasks.named("check") { dependsOn(checkSongFiles) }
