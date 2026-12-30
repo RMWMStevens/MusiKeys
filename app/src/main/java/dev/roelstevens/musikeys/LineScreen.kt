@@ -15,8 +15,6 @@ class LineScreen(
     bold: Typeface,
     private val lineMoved: () -> Unit,
 ) {
-    private val context = root.context
-
     init {
         root.setTypefaces(mapOf(serif to listOf(R.id.line_title), bold to listOf(R.id.line_word)))
         root.findViewById<View>(R.id.line_down).setOnClickListener { step(-1) }

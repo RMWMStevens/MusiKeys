@@ -233,7 +233,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         askText = findViewById(R.id.ask_text)
         playButton = findViewById(R.id.play)
         stopButton = findViewById(R.id.stop)
-        stopButton.accessibilityDelegate = AsButton  //a plain View: TalkBack would not say it can be pressed
+        stopButton.accessibilityDelegate = AsButton  // a plain View: TalkBack would not say it can be pressed
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
         earn = SongsToEarn(
