@@ -76,6 +76,8 @@ public:
     int scheduledBeats = 0;       // the next beat to schedule a note for
 
     JavaVM* vm = nullptr;
+    // Guards listener: attach replaces it on the main thread while the sound and draw threads call through it
+    std::mutex listenerMutex;
     jobject listener = nullptr;
     jmethodID onSongStop = nullptr;
     jmethodID onRouteChanged = nullptr;
@@ -323,7 +325,15 @@ public:
     void notify(jint end) {
         JNIEnv* env = nullptr;
         if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
-        env->CallVoidMethod(listener, onSongStop, end & 0xFF, end >> 8, game.total());
+        // A local reference stays valid when attach replaces the global one during the call
+        jobject target = nullptr;
+        {
+            const std::lock_guard<std::mutex> guard(listenerMutex);
+            if (listener) target = env->NewLocalRef(listener);
+        }
+        if (!target) return;
+        env->CallVoidMethod(target, onSongStop, end & 0xFF, end >> 8, game.total());
+        env->DeleteLocalRef(target);
     }
 
     // The drawing was dropped: Kotlin stops a song and draws the pictures again. Called on the draw thread
@@ -387,10 +397,18 @@ public:
 private:
     // Calls a no-argument method on the Kotlin activity, from any thread
     void callListener(jmethodID method) {
-        if (!vm || !listener || !method) return;
+        if (!vm || !method) return;
         // An Oboe thread lives for one route change
         withJavaThread<JNIEnv>(*vm, JNI_VERSION_1_6, [this, method](JNIEnv* env) {
-            env->CallVoidMethod(listener, method);
+            // A local reference stays valid when attach replaces the global one during the call
+            jobject target = nullptr;
+            {
+                const std::lock_guard<std::mutex> guard(listenerMutex);
+                if (listener) target = env->NewLocalRef(listener);
+            }
+            if (!target) return;
+            env->CallVoidMethod(target, method);
+            env->DeleteLocalRef(target);
         });
     }
 
@@ -530,15 +548,24 @@ using musikeys::app;
 
 NATIVE(void, attach)(JNIEnv* env, jobject, jobject activity, jobject context) {
     auto& a = app();
-    env->GetJavaVM(&a.vm);
-    if (a.listener) env->DeleteGlobalRef(a.listener);
-    a.listener = env->NewGlobalRef(activity);
+    if (!a.vm) env->GetJavaVM(&a.vm);
     jclass type = env->GetObjectClass(activity);
-    a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
-    a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
-    a.onSoundLost = env->GetMethodID(type, "onSoundLost", "()V");
-    a.onDrawingLost = env->GetMethodID(type, "onDrawingLost", "()V");
-    a.audio.onRouteChange = [&a] { a.routeChanged(); };
+    {
+        const std::lock_guard<std::mutex> guard(a.listenerMutex);
+        if (a.listener) env->DeleteGlobalRef(a.listener);
+        a.listener = env->NewGlobalRef(activity);
+        if (!a.onSongStop) {
+            // Only MainActivity calls attach, so the method ids never change: fetch them on the first call
+            a.onSongStop = env->GetMethodID(type, "onSongStop", "(III)V");
+            a.onRouteChanged = env->GetMethodID(type, "onRouteChanged", "()V");
+            a.onSoundLost = env->GetMethodID(type, "onSoundLost", "()V");
+            a.onDrawingLost = env->GetMethodID(type, "onDrawingLost", "()V");
+        }
+    }
+    // Once a process: the callback only reads app(), which lives until the process ends, and no sound
+    // stream runs before the first attach
+    static std::once_flag routeOnce;
+    std::call_once(routeOnce, [&a] { a.audio.onRouteChange = [&a] { a.routeChanged(); }; });
     // Once a process: Android makes a new Activity after a change such as the font size
     static const bool paced = SwappyGL_init(env, context);
     if (!paced) __android_log_print(ANDROID_LOG_WARN, "MusiKeys", "Frame pacing is off");
