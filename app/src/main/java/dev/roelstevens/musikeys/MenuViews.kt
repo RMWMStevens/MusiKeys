@@ -1,5 +1,6 @@
 package dev.roelstevens.musikeys
 
+import android.animation.AnimatorInflater
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -7,9 +8,51 @@ import android.graphics.Path
 import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.Switch
 import android.widget.TextView
 
 fun visibleIf(shown: Boolean) = if (shown) View.VISIBLE else View.GONE
+
+/** TalkBack says "button" after what such a view says, as after a row's title, composer and stars. */
+object AsButton : View.AccessibilityDelegate() {
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        info.className = Button::class.java.name
+    }
+}
+
+/** Sets on every button under this view, not on a switch, whether it gives when pressed. */
+fun View.giveOnPress(gives: Boolean) {
+    if ((this is Button && this !is Switch) || this is ImageButton) {
+        stateListAnimator = if (gives) AnimatorInflater.loadStateListAnimator(context, R.animator.give) else null
+        if (!gives) {
+            scaleX = 1f
+            scaleY = 1f
+        }
+    } else if (this is ViewGroup) {
+        for (i in 0 until childCount) getChildAt(i).giveOnPress(gives)
+    }
+}
+
+/**
+ * An (i) button or a row under this view with the text it shows and hides, closed at first. [toggled] gets
+ * whether a press opened it.
+ */
+fun View.setUpAbout(button: Int, explanation: Int, toggled: (open: Boolean) -> Unit = {}) {
+    val about = findViewById<View>(button)
+    val text = findViewById<View>(explanation)
+    about.stateDescription = context.getString(R.string.hidden)
+    about.setOnClickListener {
+        val open = text.visibility != View.VISIBLE
+        text.visibility = visibleIf(open)
+        about.stateDescription = context.getString(if (open) R.string.shown else R.string.hidden)
+        toggled(open)
+    }
+}
 
 /** Gives the texts under this view their typeface, per the ids listed with each in [faces]. */
 fun View.setTypefaces(faces: Map<Typeface, List<Int>>) {
