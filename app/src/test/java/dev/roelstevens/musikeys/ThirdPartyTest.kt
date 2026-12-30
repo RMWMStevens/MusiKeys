@@ -18,32 +18,32 @@ class ThirdPartyTest {
 
     // Each tune and piece file names the printed score it was checked against
     @Test
-    fun tunesAndPieces_everyPrint_isLinkedInItsSongsRow() {
+    fun tunesAndPieces_everyPrint_isLinkedInItsSongsLine() {
         val prints = listOf("tunes" to Regex("(?m)^print: (\\S+)"), "pieces" to Regex("\"print\": \"([^\"]+)\""))
         for ((folder, print) in prints) {
             for (file in File("../tools/$folder").listFiles()!!) {
                 val url = print.find(file.readText())!!.groupValues[1].replace("(", "%28").replace(")", "%29")
-                val row = list.lines().single { "`songs/${file.nameWithoutExtension}.txt`" in it }
-                assertTrue("The row of ${file.nameWithoutExtension} does not link $url", "($url)" in row)
+                val line = list.lines().single { "`songs/${file.nameWithoutExtension}.txt`" in it }
+                assertTrue("The line of ${file.nameWithoutExtension} does not link $url", "($url)" in line)
             }
         }
     }
 
     @Test
     fun ccBySongs_areNotPublicDomain_nameTheirMakerLicenceAndChange() {
-        val songs = listOf(
-            Triple("canon_in_d", "4.0", "Michael Fischer v. Mollard"),
-            Triple("consolation_no_3", "3.0", "Ryan Prince"),
-            Triple("venetian_boat_song", "3.0", "Ryan Prince"),
-        )
-        for ((song, version, maker) in songs) {
-            val line = list.lines().single { "`songs/$song.txt`" in it }
+        // Each such song file says so in its first line
+        val licence = Regex("""\(CC BY ([\d.]+), (.+), changed\)""")
+        val songs = File(assets, "songs").listFiles()!!.mapNotNull { file ->
+            licence.find(file.useLines { it.first() })?.let { file.name to it.destructured }
+        }
+        assertTrue("Only ${songs.size} CC BY songs found", songs.size >= 3)
+        for ((song, found) in songs) {
+            val (version, maker) = found
+            val line = list.lines().single { "`songs/$song`" in it }
             val url = "https://creativecommons.org/licenses/by/$version/"
             for (part in listOf(maker, "CC BY $version", url, "changed")) {
                 assertTrue("THIRD-PARTY.md does not say '$part' for $song", part in line)
             }
-            val header = File(assets, "songs/$song.txt").useLines { it.first() }
-            assertTrue(header, "(CC BY $version, $maker, changed)" in header)
         }
     }
 

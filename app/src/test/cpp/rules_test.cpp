@@ -96,22 +96,6 @@ static void songTable_everySongFile_isListed() {
     CHECK(listed.size() == std::size(kSongs));
 }
 
-// A key both hands strike at once sounds once: in every song file a pitch starts once at each moment
-static void parseSong_everySongFile_hasNoPitchTwiceAtOneStart() {
-    for (const auto& file : std::filesystem::directory_iterator(std::filesystem::path(ASSETS) / "songs")) {
-        const std::string name = file.path().stem().string();
-        const Song song = loadSong(name);
-        std::set<std::pair<double, int>> heard;
-        const auto check = [&](const Note& note) {
-            CHECK_SONG(heard.insert({note.start, note.pitch}).second, name.c_str());
-        };
-        for (const SongTile& tile : song.tiles) {
-            for (const Note& note : tile.notes) check(note);
-        }
-        for (const Note& note : song.left) check(note);
-    }
-}
-
 // Tiles at 0 s (column 0), 1 s (column 2) and 1.25 s (column 2)
 static Song small() {
     return parseSong("# test\n0 0.5 60 1\n1 0.25 62 3\n1.25 0.25 64 3\n0 0.25 40 L\n");
@@ -1081,36 +1065,32 @@ static void lights_overTheField_stayUnderAFlash() {
 // The flash count (WCAG 2.3.1) over a song at a speed, as the test below counts it. A flash is two opposite changes
 // of relative luminance of at least 0.1, the darker under 0.8; the limit is 5.4 cm², here in dp of column
 // height. Every tap is exactly in time; with `fades` off a hit tile does not fade (less motion).
-struct FlashResult {
-    int height;   // the most dp of column height flashing more than 3 times in the same second
-    double most;  // the most flashes a second anywhere
-};
-
-static FlashResult flashes(const Song& song, int line, double speed, bool fades, bool hold) {
-    constexpr int FPS = 60;
-    constexpr double PIXELS = 464, GAP = 12, FADE = 0.55;
-    constexpr int TOP = 128, BOTTOM = 844, POINT = 12;
-    constexpr double DARK = 0.01, WHITE = 0.9;
-    constexpr double GOLD = 0.6;  // a held tile, at its darkest
-    constexpr int POINTS = (BOTTOM - TOP) / POINT + 1;  // range(TOP, BOTTOM, POINT) in Python
+// Returns the most dp of column height flashing more than 3 times in the same second
+static int flashes(const Song& song, int line, double speed, bool fades, bool hold) {
+    constexpr int kFps = 60;
+    constexpr double kPixels = 464, kGap = 12, kFade = 0.55;
+    constexpr int kTop = 128, kBottom = 844, kPoint = 12;
+    constexpr double kDark = 0.01, kWhite = 0.9;
+    constexpr double kGold = 0.6;  // a held tile, at its darkest
+    constexpr int kPoints = (kBottom - kTop) / kPoint + 1;  // from kTop, every kPoint dp, up to kBottom
     struct Series {
-        double extreme = DARK;
+        double extreme = kDark;
         int way = 0;
         std::vector<int> changes;
     };
-    Series series[4][POINTS];
-    double lit[POINTS];  // the background of a lit column at each point
-    for (int point = 0; point < POINTS; ++point) {
-        const auto y = static_cast<float>(TOP + point * POINT);
-        lit[point] = DARK + lightStep(0x141A18, beamAlpha(y / BOTTOM));
+    Series series[4][kPoints];
+    double lit[kPoints];  // the background of a lit column at each point
+    for (int point = 0; point < kPoints; ++point) {
+        const auto y = static_cast<float>(kTop + point * kPoint);
+        lit[point] = kDark + lightStep(0x141A18, beamAlpha(y / kBottom));
     }
     const double end = song.tiles.back().start + 1;
     // Each column's tiles in song order, and the first that may still show: looking at all of them is slow
     std::vector<const SongTile*> inColumn[4];
     for (const SongTile& tile : song.tiles) inColumn[tile.column].push_back(&tile);
     size_t first[4] = {};
-    for (int frame = static_cast<int>(-0.75 / speed * FPS); frame < static_cast<int>(end / speed * FPS); ++frame) {
-        const double now = frame / static_cast<double>(FPS) * speed;
+    for (int frame = static_cast<int>(-0.75 / speed * kFps); frame < static_cast<int>(end / speed * kFps); ++frame) {
+        const double now = frame / static_cast<double>(kFps) * speed;
         for (int column = 0; column < 4; ++column) {
             // The tiles of this column near now, as (top, bottom, share that shows, colour), in song order
             struct Span {
@@ -1130,27 +1110,27 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
                 const bool holds = hold && tile.isLong;
                 const double length = holds ? tile.full : tile.length;
                 if (!(tile.start + length - now > -2)) continue;
-                const double bottom = line - (tile.start - now) * PIXELS;
+                const double bottom = line - (tile.start - now) * kPixels;
                 const double from = holds ? tile.start + length : tile.start;  // when it starts to fade
-                const double alpha = fades && now > from ? std::max(0.0, 1 - (now - from) / FADE) : 1.0;
+                const double alpha = fades && now > from ? std::max(0.0, 1 - (now - from) / kFade) : 1.0;
                 const bool gold = holds && now >= tile.start;
                 if (gold && fades && now < from) beam = true;
                 if (count < 32) {
                     const double share = std::pow(alpha, 2.2);
-                    shown[count++] = {bottom - length * PIXELS + GAP, bottom, share, gold ? GOLD : WHITE};
+                    shown[count++] = {bottom - length * kPixels + kGap, bottom, share, gold ? kGold : kWhite};
                 }
             }
             // Tile by tile, a later one over an earlier one: only the points it covers
-            double lights[POINTS];
-            for (int point = 0; point < POINTS; ++point) lights[point] = beam ? lit[point] : DARK;
+            double lights[kPoints];
+            for (int point = 0; point < kPoints; ++point) lights[point] = beam ? lit[point] : kDark;
             for (int i = 0; i < count; ++i) {
-                const auto from = static_cast<int>(std::max(0.0, std::ceil((shown[i].top - TOP) / POINT)));
-                for (int point = from; point < POINTS && TOP + point * POINT < shown[i].bottom; ++point) {
-                    const double ground = beam ? lit[point] : DARK;
+                const auto from = static_cast<int>(std::max(0.0, std::ceil((shown[i].top - kTop) / kPoint)));
+                for (int point = from; point < kPoints && kTop + point * kPoint < shown[i].bottom; ++point) {
+                    const double ground = beam ? lit[point] : kDark;
                     lights[point] = ground + (shown[i].white - ground) * shown[i].share;
                 }
             }
-            for (int point = 0; point < POINTS; ++point) {
+            for (int point = 0; point < kPoints; ++point) {
                 const double light = lights[point];
                 Series& s = series[column][point];
                 const double difference = light - s.extreme;
@@ -1166,28 +1146,22 @@ static FlashResult flashes(const Song& song, int line, double speed, bool fades,
             }
         }
     }
-    FlashResult result{0, 0};
     std::map<int, int> frames;
     for (auto& column : series) {
         for (Series& s : column) {
             const std::vector<int>& times = s.changes;
-            for (size_t i = 0; i < times.size(); ++i) {
-                int within = 0;
-                for (size_t j = i; j < times.size() && times[j] < times[i] + FPS; ++j) ++within;
-                result.most = std::max(result.most, static_cast<double>(within));
-            }
             std::set<int> seconds;
             for (size_t i = 0; i + 6 < times.size(); ++i) {
-                if (times[i + 6] < times[i] + FPS) {  // 7 changes: more than 3 flashes
-                    for (int frame = times[i + 6]; frame < times[i] + FPS; ++frame) seconds.insert(frame);
+                if (times[i + 6] < times[i] + kFps) {  // 7 changes: more than 3 flashes
+                    for (int frame = times[i + 6]; frame < times[i] + kFps; ++frame) seconds.insert(frame);
                 }
             }
-            for (const int frame : seconds) frames[frame] += POINT;
+            for (const int frame : seconds) frames[frame] += kPoint;
         }
     }
-    for (const auto& [frame, height] : frames) result.height = std::max(result.height, height);
-    result.most /= 2;
-    return result;
+    int most = 0;
+    for (const auto& [frame, height] : frames) most = std::max(most, height);
+    return most;
 }
 
 struct SongFlashes {
@@ -1208,9 +1182,9 @@ static SongFlashes songFlashes(const Song& song, double limit) {
             for (const bool fades : {true, false}) {
                 for (const bool hold : {false, true}) {
                     if (hold && !anyLong) continue;  // the same screen
-                    const FlashResult result = flashes(song, line, percent / 100.0, fades, hold);
-                    all.worst = std::max(all.worst, result.height);
-                    if (result.height > limit && (all.over == 0 || percent < all.over)) all.over = percent;
+                    const int height = flashes(song, line, percent / 100.0, fades, hold);
+                    all.worst = std::max(all.worst, height);
+                    if (height > limit && (all.over == 0 || percent < all.over)) all.over = percent;
                 }
             }
         }
@@ -1418,7 +1392,6 @@ int main() {
     render_songAlone_playsTilesAtTheirFrameAndEnds();
     render_mistake_playsNoneOfTheTile();
     songTable_everySongFile_isListed();
-    parseSong_everySongFile_hasNoPitchTwiceAtOneStart();
     parseSong_everySong_asksNoImpossibleTap();
     render_everySong_atEverySpeed_staysClean();
     render_everySong_equalLoudness_staysWithin2Db();

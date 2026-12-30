@@ -75,14 +75,15 @@ inline Song parseSong(const std::string& text) {
     for (; at < end; at = stop + 1) {
         stop = std::find(at, end, '\n');
         if (*at == '#' || at == stop || (*at == '\r' && at + 1 == stop)) continue;
-        if (std::string_view(at, static_cast<size_t>(stop - at)).rfind("pedal ", 0) == 0) {
+        const std::string_view line(at, static_cast<size_t>(stop - at));
+        if (line.starts_with("pedal ")) {
             at += 6;
             const std::string_view value = word();
             if (value != "on" && value != "off") return {};
             song.pedal = value == "on";
             continue;
         }
-        if (std::string_view(at, static_cast<size_t>(stop - at)).rfind("top ", 0) == 0) {
+        if (line.starts_with("top ")) {
             at += 4;
             double percent = 0;
             if (!number(percent) || percent < 100 || percent > 200) return {};
