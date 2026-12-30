@@ -1,7 +1,7 @@
 // The level of a song, computed from its notes and the piano's samples, so no song file hand-sets a gain.
 // Each note's energy comes from its sample, pitch-shifted, held and faded as the mixer plays it. Songs
-// compare by mean square in dB, which moves each song by at most 0.2 dB against BS.1770 K-weighting here
-// (measured 2026-12-26). The prediction is independent of the output rate.
+// compare by mean square in dB, without the K-weighting of BS.1770: on the first 16 songs that moved the level
+// by at most 0.2 dB. The prediction is independent of the output rate.
 #pragma once
 
 #include <algorithm>
@@ -39,58 +39,61 @@ public:
 
     // The gain that brings the song to the target level
     float gainFor(const Song& song) const {
-        double end = 0, whole = 0, peak = 0;
-        measure(song, end, whole, peak);
-        if (end <= 0 || grids_.empty()) return song.gain;
-        const double level = (10.0 * std::log10(whole / end + 1e-12) +
-                              10.0 * std::log10(peak + 1e-12)) /
+        const Level measured = measure(song);
+        if (measured.end <= 0) return song.gain;
+        const double level = (10.0 * std::log10(measured.whole / measured.end + 1e-12) +
+                              10.0 * std::log10(measured.peak + 1e-12)) /
                              2.0;
         return static_cast<float>(std::pow(10.0, (kTargetLevelDb - level) / 20.0));
     }
 
-    // The end of the last note's sound: the window the whole-song measure covers
-    double soundingEnd(const Song& song) const {
-        double end = 0, whole = 0, peak = 0;
-        measure(song, end, whole, peak);
-        return end;
-    }
+    // For the tests: the end of the last note's sound, up to which the whole-song measure goes
+    double soundingEnd(const Song& song) const { return measure(song).end; }
 
 private:
     static constexpr size_t kGrid = 64;  // frames between the stored cumulative energies
 
-    // One pass over the notes: the end of the last sound, the note energies summed (each is a mean square
-    // times seconds) and the loudest window's mean square, all at gain 1
-    void measure(const Song& song, double& end, double& whole, double& peak) const {
+    // The end of the last sound, the note energies summed (each is a mean square times seconds) and the loudest
+    // window's mean square, all at gain 1
+    struct Level {
+        double end = 0, whole = 0, peak = 0;
+    };
+
+    Level measure(const Song& song) const {
         struct Event {
             double start, end, energy;  // mean square while sounding, times the sounding seconds
         };
         std::vector<Event> events;
-        end = 0;
-        whole = 0;
-        const auto add = [this, &song, &events, &end, &whole](const Note& note) {
+        Level level;
+        const auto add = [this, &song, &events, &level](const Note& note) {
             double seconds = 0;
             const double energy = noteEnergy(note, song.pedal, seconds);
             if (seconds <= 0) return;
             events.push_back({note.start, note.start + seconds, energy});
-            end = std::max(end, note.start + seconds);
-            whole += energy;
+            level.end = std::max(level.end, note.start + seconds);
+            level.whole += energy;
         };
         for (const Note& note : song.left) add(note);
         for (const SongTile& tile : song.tiles)
             for (const Note& note : tile.notes) add(note);
-        peak = 0;
-        if (end <= kPeakSeconds) {
-            peak = end > 0 ? whole / end : 0;  // a song shorter than one window is its own loudest part
-            return;
+        if (level.end <= kPeakSeconds) {
+            // A song shorter than one window is its own loudest part
+            level.peak = level.end > 0 ? level.whole / level.end : 0;
+            return level;
         }
-        for (double window = 0; window + kPeakSeconds <= end; window += kPeakStep) {
-            double energy = 0;
-            for (const Event& event : events) {
+        // Each note counts in the windows it sounds in
+        std::vector<double> windows(static_cast<size_t>((level.end - kPeakSeconds) / kPeakStep) + 1);
+        for (const Event& event : events) {
+            const double first = std::max(0.0, std::ceil((event.start - kPeakSeconds) / kPeakStep));
+            for (auto i = static_cast<size_t>(first); i < windows.size(); ++i) {
+                const double window = static_cast<double>(i) * kPeakStep;
+                if (window >= event.end) break;
                 const double overlap = std::min(event.end, window + kPeakSeconds) - std::max(event.start, window);
-                if (overlap > 0) energy += event.energy * overlap / (event.end - event.start);
+                windows[i] += event.energy * overlap / (event.end - event.start);
             }
-            peak = std::max(peak, energy / kPeakSeconds);
         }
+        level.peak = *std::max_element(windows.begin(), windows.end()) / kPeakSeconds;
+        return level;
     }
 
     // The note's mean square while it sounds, multiplied by its sounding seconds, at gain 1; and the
@@ -103,8 +106,8 @@ private:
             return 0;
         }
         const double shift = std::pow(2.0, (note.pitch - sample->pitch) / 12.0);
-        const double held = std::max(pedal ? 1.0 : 0.3, note.length);
-        const double fade = pedal ? 0.5 : 0.2;  // the mixer's fade once the note is released
+        const double held = heldSeconds(note, pedal);
+        const double fade = fadeSeconds(pedal);
         const double size = static_cast<double>(sample->data.size());
         const double h = std::min(held * sample->rate * shift, size);
         const double e = std::min((held + fade) * sample->rate * shift, size);

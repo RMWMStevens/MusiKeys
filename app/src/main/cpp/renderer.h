@@ -176,6 +176,4 @@ private:
     PFNEGLGETFRAMETIMESTAMPSANDROIDPROC frameTimestamps_ = nullptr;
 };
 
-int64_t monotonicNs();
-
 }  // namespace musikeys

@@ -5,7 +5,7 @@
 #include <algorithm>
 
 #include "core/clock.h"
-#include "renderer.h"  // monotonicNs
+#include "monotonic.h"
 
 namespace musikeys {
 

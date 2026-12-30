@@ -21,6 +21,7 @@
 #include "core/clock.h"
 #include "core/game.h"
 #include "core/java_thread.h"
+#include "monotonic.h"
 #include "renderer.h"
 
 namespace musikeys {
@@ -141,7 +142,6 @@ public:
                         automatic ? SongMode::Automatic : SongMode::Play);
         Started started{};
         while (mixer.popStarted(started)) {}
-        xrunsAtStart = audio.dropouts();
         dropouts.start(audio.dropouts());
         audio.forgetPositions();
         refusedAt = -1;
@@ -316,8 +316,8 @@ public:
         return scene;
     }
 
-    // Made when a song ends on its own; routeChanged, soundLost and drawingLost call Kotlin through callListener too
-    // On the draw thread, which never ends, so it stays attached
+    // Tells Kotlin that a song ended on its own. On the draw thread, which never ends, so it stays attached; the
+    // other calls into Kotlin go through callListener
     void notify(jint end) {
         JNIEnv* env = nullptr;
         if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
@@ -374,7 +374,7 @@ public:
                       "tap-to-sound median %.1f ms, 95%% %.1f ms, max %.1f ms, tiles-sound difference %.2f ms, "
                       "%s, refused positions %d%s, "
                       "frame lead %.1f ms, speed %.0f%% to %.0f%%, timing %d ms, bluetooth %s, hold %s",
-                      chosen.load(), game.state().hits(), game.total(), audio.dropouts() - xrunsAtStart,
+                      chosen.load(), game.state().hits(), game.total(), dropouts.count(audio.dropouts()),
                       dropouts.places().c_str(), audio.bufferFrames(), audio.exclusive() ? "yes" : "no", rate, latencies.size(), at(0.5),
                       at(0.95), at(1.0), difference, sound, audio.refused(), first, renderer.leadMillis(),
                       tempo.from * 100, tempo.to * 100,
@@ -412,8 +412,8 @@ private:
         lastStamp = 0;
     }
 
-    // A new measurement of the sound's own clock, at most every 250 ms; `advance` eases toward it, and `snap`
-    // takes it at once while song time is below its `stillUntil`
+    // A new measurement of the sound's own clock, at most every 250 ms once there is one; `advance` eases toward
+    // it, and `snap` takes it at once while song time is below its `stillUntil`
     void followSound(int64_t now) {
         if (now - lastStamp <= 250'000'000) return;
         Timestamp stamp{};
@@ -488,8 +488,7 @@ private:
     int64_t lastStamp = 0;
     double frozen = 0;
     Tempo tempo;  // of the song playing now
-    int xrunsAtStart = 0;
-    Dropouts dropouts;  // where in the song they came
+    Dropouts dropouts;  // of the song, and where in it they came
     std::atomic<int> refusedAt{-1};  // where in the song the first position was refused, in percent
 };
 

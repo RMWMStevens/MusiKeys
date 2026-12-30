@@ -41,6 +41,11 @@ struct Piano {
     }
 };
 
+// How long a note sounds at 100% speed: with the pedal of the score at least a second, without it notes must not
+// blur. The mixer plays it so, and loudness.h predicts each song's level from it
+inline double heldSeconds(const Note& note, bool pedal) { return std::max(pedal ? 1.0 : 0.3, note.length); }
+inline double fadeSeconds(bool pedal) { return pedal ? 0.5 : 0.2; }
+
 // The first frame of a recording that can be heard: the silence before a note adds straight to the delay.
 inline size_t soundStart(const std::vector<int16_t>& data) {
     int peak = 0;
@@ -113,13 +118,13 @@ public:
         rate_ = sampleRate;
         limiter_.prepare(sampleRate);
         for (auto& voice : voices_) voice.sample = nullptr;
-        left_ = nullptr;
+        playing_ = nullptr;
         song_.store(nullptr, std::memory_order_release);
         listening_.store(0, std::memory_order_release);
     }
 
-    // As `startFrame`: the song waits for the first tap, which is the tap of its first tile
-    // So far ahead that no note is due until then
+    // As `startFrame`: the song waits for the first tap, which is the tap of its first tile. So far ahead that no
+    // note is due until then
     static constexpr int64_t kAtFirstTap = INT64_MAX / 2;
 
     // The frame at which song time is 0, as it comes out; kAtFirstTap until the block that takes the first tap
@@ -177,12 +182,12 @@ public:
             // the stop fades it too
             startTaps(firstFrame);
             for (auto& voice : voices_) release(voice);
-            left_ = nullptr;
+            playing_ = nullptr;
         }
         if (generation != seenGeneration_) {
             seenGeneration_ = generation;
-            left_ = song_.load(std::memory_order_acquire);
-            leftStart_ = startFrame_.load(std::memory_order_relaxed);
+            playing_ = song_.load(std::memory_order_acquire);
+            playingStart_ = startFrame_.load(std::memory_order_relaxed);
             tempoNow_ = Tempo{};
             tempoNow_.from = from_.load(std::memory_order_relaxed);
             tempoNow_.to = to_.load(std::memory_order_relaxed);
@@ -190,35 +195,35 @@ public:
             nextLeft_ = 0;
             nextTile_ = 0;
             playsTiles_ = mode_.load(std::memory_order_relaxed) != SongMode::Play;
-            if (left_) {
-                gain_ = left_->gain;
-                pedal_ = left_->pedal;
+            if (playing_) {
+                gain_ = playing_->gain;
+                pedal_ = playing_->pedal;
             }
         }
         startTaps(firstFrame);
         // The frame within this block at which a note of the song starts, or -1 when it comes later. It starts
         // the limiter's delay early, so it comes out at its own frame
         const auto delayOf = [this, firstFrame, frames](double start) {
-            const int64_t frame = leftStart_ + std::llround(tempoNow_.realAt(start) * rate_) - limiter_.delay();
+            const int64_t frame = playingStart_ + std::llround(tempoNow_.realAt(start) * rate_) - limiter_.delay();
             if (frame >= firstFrame + frames) return -1;
             return static_cast<int>(std::max<int64_t>(0, frame - firstFrame));
         };
-        while (left_ && nextLeft_ < left_->left.size()) {
-            const Note& next = left_->left[nextLeft_];
+        while (playing_ && nextLeft_ < playing_->left.size()) {
+            const Note& next = playing_->left[nextLeft_];
             const int delay = delayOf(next.start);
             if (delay < 0) break;
             play(next, delay);
             ++nextLeft_;
         }
-        while (left_ && playsTiles_ && nextTile_ < left_->tiles.size()) {
-            const int delay = delayOf(left_->tiles[nextTile_].start);
+        while (playing_ && playsTiles_ && nextTile_ < playing_->tiles.size()) {
+            const int delay = delayOf(playing_->tiles[nextTile_].start);
             if (delay < 0) break;
-            play(left_->tiles[nextTile_], delay);
+            play(playing_->tiles[nextTile_], delay);
             ++nextTile_;
         }
         for (auto& voice : voices_) mix(voice, out, frames);
         for (int i = 0; i < frames; ++i) out[i] = limiter_.next(out[i]);
-        if (left_ && playsTiles_ && nextLeft_ == left_->left.size() && nextTile_ == left_->tiles.size() &&
+        if (playing_ && playsTiles_ && nextLeft_ == playing_->left.size() && nextTile_ == playing_->tiles.size() &&
             sounding() == 0) {
             // Not when a newer song was started meanwhile
             uint32_t ended = seenGeneration_;
@@ -254,10 +259,11 @@ private:
 
     // The first tap of a song that waits: the rest of it runs from this block
     void startWaiting(int64_t firstFrame) {
-        if (!left_ || leftStart_ != kAtFirstTap) return;
+        if (!playing_ || playingStart_ != kAtFirstTap) return;
         nextTile_ = 1;  // the first tile is the one tapped
-        leftStart_ = firstFrame + limiter_.delay() - std::llround(tempoNow_.realAt(left_->tiles.front().start) * rate_);
-        startFrame_.store(leftStart_, std::memory_order_release);
+        playingStart_ =
+            firstFrame + limiter_.delay() - std::llround(tempoNow_.realAt(playing_->tiles.front().start) * rate_);
+        startFrame_.store(playingStart_, std::memory_order_release);
     }
 
     void release(Voice& voice) {
@@ -285,11 +291,9 @@ private:
         }
         if (free->sample) ++cutOff_;
         const double step = std::pow(2.0, (pitch - sample->pitch) / 12.0) * sample->rate / rate_;
-        // With the pedal of the score a note rings for at least a second; without it, notes must not blur.
-        // At a higher speed the note rings shorter, so the mix stays as clean as at 100%.
-        // loudness.h predicts each song's level from these same hold and fade times
-        const int64_t held = std::llround(std::max(pedal_ ? 1.0 : 0.3, note.length) * rate_ / speed);
-        const double fade = pedal_ ? 0.5 : 0.2;
+        // At a higher speed the note rings shorter, so the mix stays as clean as at 100%
+        const int64_t held = std::llround(heldSeconds(note, pedal_) * rate_ / speed);
+        const double fade = fadeSeconds(pedal_);
         // Above 100% more notes sound at once, and a short sample still rings its full natural length:
         // lower the gain, so the limiter stays as clean as at 100%
         const float gain = gain_ * static_cast<float>(std::min(1.0, 1.0 / speed));
@@ -343,8 +347,8 @@ private:
     std::atomic<uint32_t> stops_{0};
     std::atomic<uint32_t> listening_{0};  // the generation listened to, 0 for none
     // Only the sound callback touches these
-    const Song* left_ = nullptr;
-    int64_t leftStart_ = 0;
+    const Song* playing_ = nullptr;
+    int64_t playingStart_ = 0;
     Tempo tempoNow_;
     size_t nextLeft_ = 0;
     size_t nextTile_ = 0;

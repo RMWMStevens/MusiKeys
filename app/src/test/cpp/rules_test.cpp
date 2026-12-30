@@ -288,6 +288,17 @@ static Piano click() {
     return piano;
 }
 
+// A piano of one long, even sound
+static Piano steady() {
+    Sample sample;
+    sample.rate = 1000;
+    sample.pitch = 60;
+    sample.data.assign(20000, 8000);
+    Piano piano;
+    piano.samples.push_back(sample);
+    return piano;
+}
+
 static void render_atEverySpeed_notesThatPlayByThemselvesStartAtTheirFrame() {
     const Song song = loadSong("fur_elise");
     constexpr int rate = 1000, buffer = 96;
@@ -323,12 +334,7 @@ static SongTile tileOf(std::vector<int> pitches) {
 }
 
 static void render_tapThenStop_soundsAndFades() {
-    Piano piano;
-    Sample sample;
-    sample.rate = 1000;
-    sample.pitch = 60;
-    sample.data.assign(20000, 8000);
-    piano.samples.push_back(sample);
+    const Piano piano = steady();
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     std::vector<float> block(100);
@@ -510,7 +516,7 @@ static void render_everySong_atEverySpeed_staysClean() {
             const std::vector<float> out = play(song, most, cutOff);
             float peak = 0;
             for (const float value : out) peak = std::max(peak, std::fabs(value));
-            CHECK_SONG(peak <= 0.95f + 1e-6f, expected.name);
+            CHECK_SONG(peak <= Limiter::kCeiling + 1e-6f, expected.name);
             CHECK_SONG(cutOff == 0, expected.name);
             if (speed != 1.0) continue;
             std::vector<float> unlimited = play(quiet, most, cutOff);
@@ -901,6 +907,9 @@ static void dropouts_first5_areNamedByTheirPlace() {
     dropouts.see(6, 40);
     dropouts.see(20, 90);
     CHECK(dropouts.places() == " at 12% 40% 40% 90% 90%");
+    CHECK(dropouts.count(20) == 17);
+    CHECK(dropouts.count(0) == 17);  // a stream that was opened again counts from 0
+    CHECK(dropouts.count(21) == 18);
     dropouts.start(20);
     CHECK(dropouts.places().empty());
 }
@@ -1226,12 +1235,7 @@ static void flashes_everySong_atEverySpeed_staysUnderTheLimit() {
 
 // A right and a wrong finger at once: the tap and the stop wait for the same block, and the note must fade
 static void render_tapAndStopInOneBlock_fadesTheNote() {
-    Piano piano;
-    Sample sample;
-    sample.rate = 1000;
-    sample.pitch = 60;
-    sample.data.assign(20000, 8000);
-    piano.samples.push_back(sample);
+    const Piano piano = steady();
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     const SongTile one = tileOf({60});
@@ -1245,12 +1249,7 @@ static void render_tapAndStopInOneBlock_fadesTheNote() {
 
 // The Timing screen is left just as its next note is scheduled: nothing sounds. A start after a stop plays
 static void render_startAndStopInOneBlock_keepsTheOrder() {
-    Piano piano;
-    Sample sample;
-    sample.rate = 1000;
-    sample.pitch = 60;
-    sample.data.assign(20000, 8000);
-    piano.samples.push_back(sample);
+    const Piano piano = steady();
     Mixer mixer;
     mixer.prepare(&piano, 1000);
     Song song;

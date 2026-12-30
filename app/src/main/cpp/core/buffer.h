@@ -17,16 +17,22 @@ inline int burstsToKeep(int kept, int frames, int burst) {
     return std::clamp(std::max(kept, used), kMinBursts, kMaxBursts);
 }
 
-// Where in the song the first dropouts came, in percent. Written by the draw thread, read at the song's end.
+// The dropouts of a song, and where the first came, in percent. `start` is called before the song's first frame,
+// `see` by the draw thread, and the rest at the song's end.
 class Dropouts {
 public:
     static constexpr int kNoted = 5;
 
     // At the start of a song, with the stream's count of dropouts until then
     void start(int count) {
+        from_ = count;
         seen_ = count;
         noted_ = 0;
     }
+
+    // Since the start of the song, with the stream's count now. Never below what was seen: a stream that was
+    // opened again counts from 0
+    int count(int streamCount) const { return std::max(streamCount, seen_.load()) - from_; }
 
     // The stream's count now, and how far the song is
     void see(int count, int percent) {
@@ -48,7 +54,8 @@ public:
     }
 
 private:
-    int seen_ = 0;
+    int from_ = 0;
+    std::atomic<int> seen_{0};
     std::atomic<int> noted_{0};
     std::array<std::atomic<int>, kNoted> at_{};
 };
