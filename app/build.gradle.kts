@@ -115,29 +115,27 @@ val hostTestExe = file("$hostTestDir/${if (windows) "Release/" else ""}rules_tes
 
 val hostTestConfigure = tasks.register<Exec>("hostTestConfigure") {
     val source = file("src/test/cpp").path
-    val output = hostTestDirectory.get().asFile.path
-    inputs.file(file("src/test/cpp/CMakeLists.txt"))
+    inputs.file("src/test/cpp/CMakeLists.txt")
     inputs.property("cmakeVersion", cmakeVersion)
-    outputs.file(file("$output/CMakeCache.txt"))
-    doFirst { commandLine(cmakeTool("cmake"), "-S", source, "-B", output, "-DCMAKE_BUILD_TYPE=Release") }
+    outputs.file("$hostTestDir/CMakeCache.txt")
+    doFirst { commandLine(cmakeTool("cmake"), "-S", source, "-B", hostTestDir, "-DCMAKE_BUILD_TYPE=Release") }
     commandLine("cmake")
 }
 val hostTestBuild = tasks.register<Exec>("hostTestBuild") {
     dependsOn(hostTestConfigure)
-    val output = hostTestDirectory.get().asFile.path
     inputs.files(fileTree("src/test/cpp"), fileTree("src/main/cpp") { include("**/*.h") })
-    inputs.file(file("$output/CMakeCache.txt"))
-    inputs.property("cmakeVersion", cmakeVersion)
+    inputs.file("$hostTestDir/CMakeCache.txt")
     outputs.file(hostTestExe)
-    doFirst { commandLine(cmakeTool("cmake"), "--build", output, "--config", "Release") }
+    doFirst { commandLine(cmakeTool("cmake"), "--build", hostTestDir, "--config", "Release") }
     commandLine("cmake")
 }
 val hostTest = tasks.register<Exec>("hostTest") {
     dependsOn(hostTestBuild)
-    val output = hostTestDirectory.get().asFile.path
-    inputs.files(hostTestExe, fileTree("src/main/assets"))
-    outputs.file(file("$output/Testing/Temporary/LastTest.log"))
-    doFirst { commandLine(cmakeTool("ctest"), "--test-dir", output, "-C", "Release", "--output-on-failure") }
+    // CTestTestfile.cmake lists the tests that ctest runs
+    inputs.files(hostTestExe, "$hostTestDir/CTestTestfile.cmake", fileTree("src/main/assets"))
+    outputs.file("$hostTestDir/Testing/Temporary/LastTest.log")
+    // --verbose puts each test's time in the log, also when all pass
+    doFirst { commandLine(cmakeTool("ctest"), "--test-dir", hostTestDir, "-C", "Release", "--verbose") }
     commandLine("ctest")
 }
 

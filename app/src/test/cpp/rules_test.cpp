@@ -1178,8 +1178,8 @@ static SongFlashes songFlashes(const Song& song, double limit) {
     const int top = static_cast<int>(std::lround(song.top * 100));
     SongFlashes all{0, 0};
     for (const int line : kLines) {
-        // Each 5% from 80, the slowest speed a setting plays; the rounds and Speed-up also play at speeds
-        // between the steps of 10
+        // Each 5% from 80, the slowest speed a setting plays: the rounds and Speed-up also play at speeds
+        // between the settings
         for (int percent = 80; percent <= top; percent += 5) {
             for (const bool fades : {true, false}) {
                 for (const bool hold : {false, true}) {
