@@ -4,8 +4,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class ResultsTest {
+    @Test
+    fun reason_inKotlinAndCpp_hasTheSameOrder() {
+        val rules = File("src/main/cpp/core/game.h").readText()
+        val names = Regex("""enum class Reason : int \{([^}]*)\}""").find(rules)!!.groupValues[1]
+            .split(",").map { it.substringBefore("=").trim() }
+        assertEquals(names, Reason.entries.map { it.name })
+    }
+
     @Test
     fun starsFor_atEachMark_givesTheNextStar() {
         val expected = mapOf(0 to 0, 46 to 0, 47 to 1, 120 to 1, 121 to 2, 185 to 2, 186 to 3)

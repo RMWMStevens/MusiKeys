@@ -215,11 +215,12 @@ class GrandPianoView @JvmOverloads constructor(context: Context, attrs: Attribut
             typeface = face
             textAlign = Paint.Align.CENTER
             color = Look.INK
+            fontFeatureSettings = "lnum"
         }
         // Large text grows the labels, as far as the room beside the piano allows
         val wanted = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16f, resources.displayMetrics) / scale()
         text.textSize = min(wanted, 24f)
-        for (mark in listOf(25, 65, 100)) {
+        for (mark in STAR_MARKS) {
             val y = 452f - mark * (452f - 101f) / 100
             Look.drawStar(canvas, 24f, y - 22, 24f, percent >= mark)
             canvas.drawText(resources.getString(R.string.percent, mark), 36f, y + 2 - text.ascent(), text)

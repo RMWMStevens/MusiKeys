@@ -4,11 +4,11 @@
 #include <oboe/Oboe.h>
 
 #include <atomic>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <memory>
 #include <mutex>
-#include <vector>
 
 #include "core/buffer.h"
 #include "core/mixer.h"
@@ -101,7 +101,7 @@ private:
     std::atomic<bool> disconnected_{false};
     std::atomic<int> dropouts_{0};
     std::atomic<int> bursts_{kMinBursts};
-    std::atomic<double> behindMs_{0};
+    std::atomic<double> behindMs_{std::numeric_limits<double>::quiet_NaN()};
     std::atomic<int> refused_{0};
     std::atomic<double> firstRefusedMs_{0};
 #ifdef MUSIKEYS_AUTOPLAY

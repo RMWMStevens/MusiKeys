@@ -34,6 +34,34 @@
         <item name="android:textSize">28sp</item>
     </style>
 
+    <!-- The parts of the Settings screen -->
+    <style name="SettingCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
+    <style name="SettingLabel">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- The text of an (i) button or of the licences row, closed at first -->
+    <style name="SettingText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/quiet</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
     <!-- The parts of the Statistics screen -->
     <style name="StatCard">
         <item name="android:layout_width">match_parent</item>

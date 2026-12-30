@@ -125,6 +125,7 @@ tasks.withType<Test>().configureEach {
         file("../tools/pieces"),
         file("src/main/assets"),
         file("src/main/res"),
+        file("src/main/cpp/core/game.h"),
     )
 }
 
@@ -136,7 +137,6 @@ abstract class CheckNoPermissions : DefaultTask() {
     @TaskAction
     fun check() {
         val text = manifest.get().asFile.readText()
-        // Any permission fails the build, also one a library adds, such as AD_ID or BILLING
         val tags = Regex("<uses-permission\\b[^>]*>").findAll(text).map { it.value }.toList()
         if (tags.isEmpty()) return
         val names = tags.mapNotNull { tag -> Regex("android:name=\"([^\"]+)\"").find(tag)?.groupValues?.get(1) }
@@ -154,3 +154,18 @@ androidComponents {
 }
 
 tasks.named("check") { dependsOn(hostTest) }
+
+// The song files come from tools/midi_to_song.py: on CI the build fails when the two no longer match.
+// Not on your own computer, where a new song is not committed yet
+val checkSongFiles = tasks.register<Exec>("checkSongFiles") {
+    onlyIf { System.getenv("CI") != null }
+    workingDir = rootDir
+    val fix = "The song files do not match the converter: run python tools/midi_to_song.py and commit what it changes"
+    // --intent-to-add: so a new file that was not committed shows in the diff too
+    commandLine(
+        "bash", "-c",
+        "python3 tools/midi_to_song.py > /dev/null && git add --intent-to-add . && " +
+            "{ git diff --exit-code || { echo '$fix' >&2; exit 1; }; }",
+    )
+}
+tasks.named("check") { dependsOn(checkSongFiles) }

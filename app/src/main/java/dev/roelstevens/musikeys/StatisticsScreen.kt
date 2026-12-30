@@ -28,16 +28,18 @@ class StatisticsScreen(
     private val resources = context.resources
 
     init {
-        val faces = mapOf(
-            serif to listOf(
-                R.id.statistics_title, R.id.best_heading, R.id.totals_heading, R.id.played_heading,
-                R.id.hardest_heading, R.id.far_heading,
-            ),
-            plain to listOf(
-                R.id.best_none, R.id.played_about_text, R.id.played_none, R.id.hardest_about_text, R.id.hardest_none,
+        root.setTypefaces(
+            mapOf(
+                serif to listOf(
+                    R.id.statistics_title, R.id.best_heading, R.id.totals_heading, R.id.played_heading,
+                    R.id.hardest_heading, R.id.far_heading,
+                ),
+                plain to listOf(
+                    R.id.best_none, R.id.played_about_text, R.id.played_none, R.id.hardest_about_text,
+                    R.id.hardest_none,
+                ),
             ),
         )
-        for ((face, ids) in faces) for (id in ids) root.findViewById<TextView>(id).typeface = face
     }
 
     /** Brings the screen to its top and fills it from the kept results. */

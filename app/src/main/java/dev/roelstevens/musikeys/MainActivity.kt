@@ -128,7 +128,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     /** Starts the Timing screen's notes again with the timing in use now; leaves for Settings with a
-     * message when the stream cannot be opened. */
+     * message when the stream cannot be opened or nothing can be drawn. */
     private fun restartTiming() {
         // The stream may be gone for good: leave with a message, or the tiles fall without a sound
         if (!Native.openSound()) {
@@ -140,7 +140,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // Set it directly, not via pushOutput(): that recurses into outputChanged() and restartTiming()
         outputBluetooth = soundGoesToBluetooth()
         Native.stopTiming()
-        if (Native.startTiming(timingNow())) timingScreen?.refresh()
+        // As in `openTiming`: only a drawing that could not be built again refuses
+        if (!Native.startTiming(timingNow())) {
+            say(R.string.no_drawing)
+            show(Screen.Settings)
+            return
+        }
+        timingScreen?.refresh()
     }
 
     private val deviceCallback = object : AudioDeviceCallback() {
@@ -287,16 +293,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         for (menu in listOf(songs, earnScreen, end)) menu.background = Lacquer()
         findViewById<GrandPianoView>(R.id.grand).face = bold
         findViewById<StarsView>(R.id.count_stars).size = 26 * resources.displayMetrics.density
-        val faces = mapOf(
-            serif to listOf(R.id.songs_title, R.id.tune, R.id.percent, R.id.end_title),
-            plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text, R.id.speed_only),
-            bold to listOf(
-                R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
-                R.id.ask_speed, R.id.ask_speed_up, R.id.round, R.id.end_speed_label, R.id.end_slow,
-                R.id.end_normal, R.id.end_fast,
+        window.decorView.setTypefaces(
+            mapOf(
+                serif to listOf(R.id.songs_title, R.id.tune, R.id.percent, R.id.end_title),
+                plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text, R.id.speed_only),
+                bold to listOf(
+                    R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
+                    R.id.ask_speed, R.id.ask_speed_up, R.id.round, R.id.end_speed_label, R.id.end_slow,
+                    R.id.end_normal, R.id.end_fast,
+                ),
             ),
         )
-        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
         earn.setFaces(serif, plain, bold)
         findViewById<ChoicesView>(R.id.end_speed_choices).onPress(::pickSongSpeed)
     }
@@ -314,38 +321,37 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** The look of the Settings screen; called once its views inflate. */
     private fun dressSettings() {
         settingsScreen?.background = Lacquer()
-        val faces = mapOf(
-            serif to listOf(R.id.settings_title),
-            plain to listOf(
-                R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
-                R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
-            ),
-            bold to listOf(
-                R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
-                R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
-                R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label, R.id.licences_label,
+        window.decorView.setTypefaces(
+            mapOf(
+                serif to listOf(R.id.settings_title),
+                plain to listOf(
+                    R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
+                    R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
+                ),
+                bold to listOf(
+                    R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
+                    R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
+                    R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label,
+                    R.id.licences_label,
+                ),
             ),
         )
-        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
     }
 
     /** The look of the red line height screen; called once its views inflate. */
     private fun dressLine() {
-        val faces = mapOf(
-            serif to listOf(R.id.line_title),
-            bold to listOf(R.id.line_word),
-        )
-        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
+        window.decorView.setTypefaces(mapOf(serif to listOf(R.id.line_title), bold to listOf(R.id.line_word)))
     }
 
     /** The look of the Timing screen; called once its views inflate. */
     private fun dressTiming() {
-        val faces = mapOf(
-            serif to listOf(R.id.timing_title),
-            plain to listOf(R.id.timing_help),
-            bold to listOf(R.id.timing_screen_value),
+        window.decorView.setTypefaces(
+            mapOf(
+                serif to listOf(R.id.timing_title),
+                plain to listOf(R.id.timing_help),
+                bold to listOf(R.id.timing_screen_value),
+            ),
         )
-        for ((face, ids) in faces) for (id in ids) findViewById<TextView>(id).typeface = face
     }
 
     /** The look of a new row of a song list: TalkBack reads it as one button. */
@@ -476,8 +482,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun lockedEntries() = SongOrder.locked(progress.locked, settings.songSort, settings.groupByDifficulty)
 
-    /** An (i) button with the text it shows and hides, closed at first. */
-    private fun setUpAbout(button: Int, explanation: Int) {
+    /**
+     * An (i) button or a row with the text it shows and hides, closed at first. [toggled] gets whether a press
+     * opened it.
+     */
+    private fun setUpAbout(button: Int, explanation: Int, toggled: (open: Boolean) -> Unit = {}) {
         val about = findViewById<View>(button)
         val text = findViewById<View>(explanation)
         about.stateDescription = getString(R.string.hidden)
@@ -485,6 +494,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             val open = text.visibility != View.VISIBLE
             text.visibility = visibleIf(open)
             about.stateDescription = getString(if (open) R.string.shown else R.string.hidden)
+            toggled(open)
         }
     }
 
@@ -653,6 +663,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val timingRow = findViewById<View>(R.id.timing_row)
         // Disabled until the songs are loaded, as the Play button is: a tap would do nothing
         timingRow.isEnabled = art != null
+        timingRow.accessibilityDelegate = asButton
         timingRow.setOnClickListener { openTiming() }
 
         // Disabled with the Timing row: its screen shows the pictures
@@ -670,8 +681,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             settings.holdLongNotes = checked
         }
         setUpAbout(R.id.hold_about, R.id.hold_about_text)
-
-        findViewById<View>(R.id.timing_row).accessibilityDelegate = asButton
 
         val bluetooth = findViewById<Switch>(R.id.bluetooth_mode)
         bluetooth.setOnCheckedChangeListener { _, checked -> settings.bluetoothMode = checked }
@@ -691,17 +700,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
         // Music and licences: a row that opens its text, like the (i) buttons
         val licencesRow = findViewById<View>(R.id.licences_row)
-        val licencesText = findViewById<View>(R.id.licences_text)
         val chevron = findViewById<ImageView>(R.id.licences_chevron)
         licencesRow.contentDescription = getString(R.string.music_licences)
         licencesRow.accessibilityDelegate = asButton
-        licencesRow.stateDescription = getString(R.string.hidden)
-        licencesRow.setOnClickListener {
-            val open = licencesText.visibility != View.VISIBLE
-            licencesText.visibility = visibleIf(open)
-            chevron.rotation = if (open) 270f else 90f
-            licencesRow.stateDescription = getString(if (open) R.string.shown else R.string.hidden)
-        }
+        setUpAbout(R.id.licences_row, R.id.licences_text) { open -> chevron.rotation = if (open) 270f else 90f }
     }
 
     /** The Timing row shows the value in use now; called when Settings opens and the output changes. */
@@ -752,10 +754,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Shows one screen, with what belongs to it. */
     private fun show(next: Screen) {
-        // The Statistics, Settings, Timing and red line screens inflate on first use
+        // The Statistics and Settings screens inflate on first use
         if (next == Screen.Statistics) ensureStatistics()
         if (next == Screen.Settings) ensureSettings()
-        if (next == Screen.Timing) ensureTiming()
         // Leaving the Timing screen stops its notes
         if (screen == Screen.Timing && next != Screen.Timing) {
             Native.stopTiming()
@@ -922,7 +923,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onResume() {
         super.onResume()
-        // Opened here so the first note is not late; `play` says so when it could not be
+        // Opened here so the first note is not late; `takeSound` says so when it could not be
         Native.openSound()
         pushOutput()
         // The phone's "Remove animations" may have changed while the app was away: the switch and the pictures

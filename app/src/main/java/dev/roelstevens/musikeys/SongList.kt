@@ -92,7 +92,7 @@ class SongList(
         row.findViewById<TextView>(R.id.row_composer).text = song.composer
         row.findViewById<LevelView>(R.id.row_level).apply {
             level = song.level
-            visibility = if (grouped) View.GONE else View.VISIBLE
+            visibility = visibleIf(!grouped)
         }
         bind(row, song)
         return item

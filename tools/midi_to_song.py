@@ -14,11 +14,12 @@ The line `top 150` is the song's top speed in percent (default: 200): a song tha
 `rules_test.cpp` gets a lower one. The app sets each song's volume from its notes, so the file holds no gain.
 
 The tiles are the melody: the top voice of the right hand (a note under a longer, higher one that still sounds
-is not melody) and the left hand where the song's `tune` says the tune goes on there. A tile holds the whole
-chord of its moment. Two tiles stand at least 0.15 s apart. Where the melody is faster, the best choice over
-the whole song is taken: the most tiles, then the notes on a beat and the long ones. Grace notes (under 0.07 s)
-and the accompaniment play by themselves. Where the melody rests for over 3 s, chords of the left hand on the
-song's grid become tiles. The first moment of a song is always a tile.
+is not melody) and the left hand where the song's `tune` says the tune goes on there. A tile holds every note
+its hand starts at that moment; the other hand's notes play by themselves. Two tiles stand at least 0.15 s
+apart. Where the melody is faster, the best choice over the whole song is taken: the most tiles, then the notes
+on a beat and the long ones. Grace notes (under 0.07 s) and the accompaniment play by themselves. Where the
+melody rests for over 3 s, chords of the left hand on the song's grid become tiles. The first moment of a song
+is always a tile.
 In a MIDI file the right hand is the first track and all other tracks count as the left hand, unless
 `left_first` is set.
 
@@ -34,7 +35,7 @@ import json
 import struct
 import sys
 from bisect import bisect_right
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from tunes import read_tune
@@ -56,7 +57,6 @@ JUMP = 3       # semitones from which a tile moves two columns where it can
 LONG = 0.4     # seconds from which a note counts as long: where only one of two notes fits, it goes first
 TAIL = 1.5     # seconds after the last tile at which the app ends a song (kTail in core/game.h)
 RING_OUT = 0.5  # and seconds after the end of a long last tile that is held (kRingOut in core/game.h)
-LONG_TILE = 1.0 - 1e-6  # seconds from which every tile can be held (kLongTile in core/song.h)
 CROWD = 1.5    # seconds within which a 4th tile of one column flashes too often at 150% speed
 
 
@@ -419,8 +419,9 @@ def columns(tops, starts):
     - the fewest tiles that are the 4th of their column within CROWD seconds;
     - every other move as small as it can be: 1 column, 2 for a jump;
     - tiles near the middle.
-    The same note again keeps its column. A run of 4 or more of one note alternates between two columns, so
-    one finger need not tap 6 times a second at 150%. Two different notes in a row are never in one column."""
+    The same note again keeps its column. A run of 4 or more of one note alternates between two columns: at 150%
+    speed its tiles can come 10 times a second, too fast for one finger. Two different notes in a row are never
+    in one column."""
     runs = []  # (top pitch, how many tiles)
     for pitch in tops:
         if runs and runs[-1][0] == pitch:
@@ -554,7 +555,7 @@ def convert(song):
     # Notes of one tile must have the same start in the file too. What starts after the song has ended is left out.
     # A long last tile that is held keeps the song going past TAIL, as `endsAt` in core/game.h does
     held = max(tiles[starts[-1]], key=lambda note: note.pitch).length
-    end = starts[-1] + (max(TAIL, held + RING_OUT) if held >= LONG_TILE else TAIL)
+    end = starts[-1] + max(TAIL, held + RING_OUT)
     heard = [note for note in right + left if note.start <= end]
     # A key both hands strike at once sounds once, until the longer of the two ends: the tile's note stays
     keys = {}

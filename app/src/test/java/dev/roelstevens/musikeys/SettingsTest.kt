@@ -77,6 +77,18 @@ class SettingsTest {
     }
 
     @Test
+    fun songSort_isStoredByItsPlace() {
+        // The order of the choices themselves: a new one would change what players chose
+        val byNumber = listOf(SongSort.MostStars, SongSort.FewestStars, SongSort.AToZ, SongSort.ZToA)
+        val store = store()
+        byNumber.forEachIndexed { stored, sort ->
+            settings(store).songSort = sort
+            assertEquals(stored, store["song_sort"])
+            assertEquals(sort, settings(store).songSort)
+        }
+    }
+
+    @Test
     fun speed_storedByAnOlderVersion_isTheNearestChoice() {
         val old = mapOf(
             60 to SongSpeed.Slow, 70 to SongSpeed.Slow, 80 to SongSpeed.Slow, 90 to SongSpeed.Normal,

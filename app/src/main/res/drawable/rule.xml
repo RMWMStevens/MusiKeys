@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The brass line between two songs -->
+<!-- The brass line between two rows -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <size android:height="1dp" />
     <solid android:color="#7D6A36" />

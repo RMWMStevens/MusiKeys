@@ -1,6 +1,7 @@
 #include "renderer.h"
 #include "core/game.h"
 #include "core/light.h"
+#include "monotonic.h"
 
 #include <android/log.h>
 #include <malloc.h>
@@ -10,16 +11,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <ctime>
 
 namespace musikeys {
-
-int64_t monotonicNs() {
-    timespec time{};
-    clock_gettime(CLOCK_MONOTONIC, &time);
-    return static_cast<int64_t>(time.tv_sec) * 1'000'000'000 + time.tv_nsec;
-}
-
 namespace {
 
 constexpr int64_t kPeriodNs = 8'333'333;  // 120 frames a second

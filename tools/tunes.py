@@ -43,6 +43,7 @@ LETTERS = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 QUALITIES = {"": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "m7": (0, 3, 7, 10), "maj7": (0, 4, 7, 11),
              "dim": (0, 3, 6), "dim7": (0, 3, 6, 9), "aug": (0, 4, 8), "sus4": (0, 5, 7), "6": (0, 4, 7, 9)}
 STYLES = ("block", "oompah", "waltz", "lilt", "broken", "written", "none")
+HEADERS = {"title", "by", "print", "speed", "meter", "play", "pedal", "top", "reason"}
 NOTE = re.compile(r"([a-g])([#b]?)(\d)$")
 CHORD = re.compile(r"([A-G])([#b]?)([^/]*)(?:/([A-G][#b]?))?$")
 
@@ -165,7 +166,14 @@ def read_tune(path):
     """Returns the header of a tune file, and its right and left hand in quarter notes. `header["beats"]` holds
     the places of the tune that are on a beat."""
     head, _, body = Path(path).read_text(encoding="utf-8").partition("\n---\n")
-    header = dict(line.split(": ", 1) for line in head.splitlines() if ": " in line)
+    header = {}
+    for line in head.splitlines():
+        name, colon, value = line.partition(": ")
+        if not colon or name not in HEADERS:
+            raise ValueError(f"{path}: '{line}' is no header line")
+        header[name] = value
+    if header.get("pedal", "off") not in ("on", "off"):
+        raise ValueError(f"{path}: pedal is on or off, not '{header['pedal']}'")
     upper, lower = header["meter"].split("/")
     bar_length = int(upper) * 4 / int(lower)
     body, *voices = body.split("\n---\n")

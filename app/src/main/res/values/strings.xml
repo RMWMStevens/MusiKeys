@@ -154,13 +154,13 @@
     <string name="sound_in_use">The sound is in use, for example by a phone call.</string>
     <string name="no_drawing">The tiles cannot be drawn. Leave the app and come back.</string>
 
-    <!-- On the tiles, when the song stops -->
+    <!-- Under the top bar, when the song stops. "Wrong column" and "Let go too early" are also titles of the end
+         screen -->
     <string name="missed">Missed</string>
     <string name="too_early">Too early</string>
     <string name="too_late">Too late</string>
     <string name="wrong_column">Wrong column</string>
     <string name="stopped">Stopped</string>
-    <!-- Also the title of the end screen -->
     <string name="let_go">Let go too early</string>
 
     <!-- After a whole song, over the field -->

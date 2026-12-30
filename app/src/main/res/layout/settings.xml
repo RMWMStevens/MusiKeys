@@ -56,15 +56,8 @@
 
             <!-- Song speed -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="95dp"
-                android:background="@drawable/card"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                style="@style/SettingCard"
+                android:layout_marginTop="95dp">
 
                 <!-- The (i) stays right after the label, and large text wraps the label -->
                 <LinearLayout
@@ -76,13 +69,13 @@
 
                     <TextView
                         android:id="@+id/speed_label"
+                        style="@style/SettingLabel"
                         tools:ignore="InefficientWeight"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/song_speed"
-                        android:textColor="@color/ink"
-                        android:textSize="20sp" />
+                        android:importantForAccessibility="no"
+                        android:text="@string/song_speed" />
 
                     <ImageButton
                         android:id="@+id/speed_about"
@@ -96,14 +89,8 @@
 
                 <TextView
                     android:id="@+id/speed_about_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingBottom="8dp"
-                    android:text="@string/song_speed_text"
-                    android:fontFeatureSettings="lnum"
-                    android:textColor="@color/quiet"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
+                    style="@style/SettingText"
+                    android:text="@string/song_speed_text" />
 
                 <dev.roelstevens.musikeys.ChoicesView
                     android:id="@+id/speed_choices"
@@ -136,16 +123,8 @@
             <!-- Speed-up. The (i) stays right after the label, and large text wraps the label: the inner row
                  wraps its content, so the weight only ever makes the label narrower -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                style="@style/SettingCard"
+                android:minHeight="64dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -168,13 +147,13 @@
 
                             <TextView
                                 android:id="@+id/speed_up_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="@string/speed_up"
-                                android:textColor="@color/ink"
-                                android:textSize="20sp" />
+                                android:importantForAccessibility="no"
+                                android:text="@string/speed_up" />
 
                             <ImageButton
                                 android:id="@+id/speed_up_about"
@@ -200,26 +179,14 @@
 
                 <TextView
                     android:id="@+id/speed_up_about_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/speed_up_text"
-                    android:textColor="@color/quiet"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
+                    style="@style/SettingText"
+                    android:text="@string/speed_up_text" />
             </LinearLayout>
 
             <!-- Hold long notes -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                style="@style/SettingCard"
+                android:minHeight="64dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -242,13 +209,13 @@
 
                             <TextView
                                 android:id="@+id/hold_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="@string/hold_long_notes"
-                                android:textColor="@color/ink"
-                                android:textSize="20sp" />
+                                android:importantForAccessibility="no"
+                                android:text="@string/hold_long_notes" />
 
                             <ImageButton
                                 android:id="@+id/hold_about"
@@ -274,50 +241,38 @@
 
                 <TextView
                     android:id="@+id/hold_about_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/hold_long_notes_text"
-                    android:textColor="@color/quiet"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
+                    style="@style/SettingText"
+                    android:text="@string/hold_long_notes_text" />
             </LinearLayout>
 
             <!-- Timing: opens its own screen -->
             <LinearLayout
                 android:id="@+id/timing_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
+                style="@style/SettingCard"
+                android:background="@drawable/card_row"
                 android:clickable="true"
                 android:enabled="false"
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/timing_label"
+                    style="@style/SettingLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:importantForAccessibility="no"
-                    android:text="@string/timing"
-                    android:textColor="@color/ink"
-                    android:textSize="20sp" />
+                    android:text="@string/timing" />
 
                 <TextView
                     android:id="@+id/timing_value"
+                    style="@style/SettingLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFeatureSettings="lnum"
                     android:importantForAccessibility="no"
-                    android:textColor="@color/ink"
-                    android:textSize="20sp"
                     tools:text="0 ms" />
 
                 <ImageView
@@ -331,38 +286,30 @@
             <!-- Red line height: opens its own screen -->
             <LinearLayout
                 android:id="@+id/line_row"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
+                style="@style/SettingCard"
+                android:background="@drawable/card_row"
                 android:clickable="true"
                 android:enabled="false"
                 android:focusable="true"
                 android:gravity="center_vertical"
                 android:minHeight="64dp"
-                android:orientation="horizontal"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/line_label"
+                    style="@style/SettingLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:importantForAccessibility="no"
-                    android:text="@string/line_height"
-                    android:textColor="@color/ink"
-                    android:textSize="20sp" />
+                    android:text="@string/line_height" />
 
                 <TextView
                     android:id="@+id/line_value"
+                    style="@style/SettingLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:importantForAccessibility="no"
-                    android:textColor="@color/ink"
-                    android:textSize="20sp"
                     tools:text="Medium" />
 
                 <ImageView
@@ -375,16 +322,8 @@
 
             <!-- Bluetooth mode -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                style="@style/SettingCard"
+                android:minHeight="64dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -407,13 +346,13 @@
 
                             <TextView
                                 android:id="@+id/bluetooth_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="@string/bluetooth_mode"
-                                android:textColor="@color/ink"
-                                android:textSize="20sp" />
+                                android:importantForAccessibility="no"
+                                android:text="@string/bluetooth_mode" />
 
                             <ImageButton
                                 android:id="@+id/bluetooth_about"
@@ -439,27 +378,14 @@
 
                 <TextView
                     android:id="@+id/bluetooth_about_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingBottom="8dp"
-                    android:text="@string/bluetooth_mode_text"
-                    android:textColor="@color/quiet"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
+                    style="@style/SettingText"
+                    android:text="@string/bluetooth_mode_text" />
             </LinearLayout>
 
             <!-- Less motion -->
             <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
-                android:minHeight="64dp"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+                style="@style/SettingCard"
+                android:minHeight="64dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -482,13 +408,13 @@
 
                             <TextView
                                 android:id="@+id/less_motion_label"
+                                style="@style/SettingLabel"
                                 tools:ignore="InefficientWeight"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:text="@string/less_motion"
-                                android:textColor="@color/ink"
-                                android:textSize="20sp" />
+                                android:importantForAccessibility="no"
+                                android:text="@string/less_motion" />
 
                             <ImageButton
                                 android:id="@+id/less_motion_about"
@@ -514,32 +440,19 @@
 
                 <TextView
                     android:id="@+id/less_motion_about_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingBottom="8dp"
-                    android:text="@string/less_motion_text"
-                    android:textColor="@color/quiet"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
+                    style="@style/SettingText"
+                    android:text="@string/less_motion_text" />
             </LinearLayout>
 
             <!-- Music and licences -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/card"
-                android:orientation="vertical"
-                android:paddingStart="14dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="8dp">
+            <LinearLayout style="@style/SettingCard">
 
                 <!-- The chevron is a separate view because it turns when the text opens -->
                 <LinearLayout
                     android:id="@+id/licences_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/row"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -549,13 +462,12 @@
 
                     <TextView
                         android:id="@+id/licences_label"
+                        style="@style/SettingLabel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:importantForAccessibility="no"
-                        android:text="@string/music_licences"
-                        android:textColor="@color/ink"
-                        android:textSize="20sp" />
+                        android:text="@string/music_licences" />
 
                     <ImageView
                         android:id="@+id/licences_chevron"
@@ -569,14 +481,9 @@
 
                 <TextView
                     android:id="@+id/licences_text"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingBottom="8dp"
-                    android:text="@string/licences_text"
+                    style="@style/SettingText"
                     android:fontFeatureSettings="lnum"
-                    android:textColor="@color/quiet"
-                    android:textSize="17sp"
-                    android:visibility="gone" />
+                    android:text="@string/licences_text" />
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>

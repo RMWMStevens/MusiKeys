@@ -3,7 +3,6 @@
 #include <android/log.h>
 
 #include <atomic>
-#include <cstring>
 #include <thread>
 
 #include "core/loudness.h"
@@ -35,11 +34,15 @@ static void onTwoThreads(size_t count, const Work& work) {
 }
 
 static bool loadPiano(AAssetManager* assets, Piano& piano) {
-    AAssetDir* directory = AAssetManager_openDir(assets, "piano");
-    if (!directory) return false;
     std::vector<std::string> names;
-    while (const char* name = AAssetDir_getNextFileName(directory)) names.emplace_back(name);
-    AAssetDir_close(directory);
+    if (AAssetDir* directory = AAssetManager_openDir(assets, "piano")) {
+        while (const char* name = AAssetDir_getNextFileName(directory)) names.emplace_back(name);
+        AAssetDir_close(directory);
+    }
+    if (names.empty()) {
+        __android_log_print(ANDROID_LOG_ERROR, "MusiKeys", "assets/piano is missing or empty");
+        return false;
+    }
     std::vector<Piano> notes(names.size());  // each note gets its own, so the threads share nothing
     onTwoThreads(names.size(), [&](size_t i) {
         addFlac(notes[i], names[i].c_str(), readAsset(assets, "piano/" + names[i]));
@@ -52,7 +55,7 @@ static bool loadPiano(AAssetManager* assets, Piano& piano) {
         }
         piano.samples.push_back(std::move(notes[i].samples.front()));
     }
-    return !piano.samples.empty();
+    return true;
 }
 
 bool loadAssets(AAssetManager* assets, const std::vector<std::string>& names, Piano& piano, std::vector<Song>& songs) {

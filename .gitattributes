@@ -1,6 +1,7 @@
 * text=auto
 # These run on Linux in CI
 gradlew text eol=lf
+*.sh text eol=lf
 *.bat text eol=crlf
 *.jar binary
 *.ttf binary
