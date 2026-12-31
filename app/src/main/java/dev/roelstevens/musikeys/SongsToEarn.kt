@@ -80,7 +80,7 @@ class SongsToEarn(
             onChange = ::refresh,
             onOpenChange = { open ->
                 if (!open && ::picked.isInitialized) {
-                    list.scrollTo(picked)
+                    songListView.post { list.scrollTo(picked) }
                 }
             },
             onKeyboardChange = ::updateUnlock,
