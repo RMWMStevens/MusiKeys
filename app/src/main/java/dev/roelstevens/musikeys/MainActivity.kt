@@ -197,12 +197,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var autoplayWaits = false
     private var backRegistered = false
     private var menuTransition: MenuTransition? = null
-    private var transitionGeneration = 0
 
     private data class MenuTransition(
         val old: View,
         val next: View,
-        val generation: Int,
         val oldFocusability: Int,
     )
 
@@ -821,11 +819,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         songs.visibility = visibleIf(next == Screen.Songs || (fadeMenu && previous == Screen.Songs))
         statisticsView?.visibility = visibleIf(next == Screen.Statistics || (fadeMenu && previous == Screen.Statistics))
         settingsView?.visibility = visibleIf(next == Screen.Settings || (fadeMenu && previous == Screen.Settings))
-        timingScreenView?.visibility = visibleIf(next == Screen.Timing || (fadeMenu && previous == Screen.Timing))
-        lineView?.visibility = visibleIf(next == Screen.Line || (fadeMenu && previous == Screen.Line))
-        ask.visibility = visibleIf(next == Screen.Ask || (fadeMenu && previous == Screen.Ask))
+        timingScreenView?.visibility = visibleIf(next == Screen.Timing)
+        lineView?.visibility = visibleIf(next == Screen.Line)
+        ask.visibility = visibleIf(next == Screen.Ask)
         end.visibility = visibleIf(next == Screen.End || (fadeMenu && previous == Screen.End))
-        greatScreen?.visibility = visibleIf(next == Screen.Great || (fadeMenu && previous == Screen.Great))
+        greatScreen?.visibility = visibleIf(next == Screen.Great)
         move(next, changed, viewFor(previous), fadeMenu)
         stopButton.visibility = visibleIf(next == Screen.Ask || next == Screen.Playing)
         stopButton.contentDescription = getString(if (next == Screen.Playing) R.string.stop else R.string.back_to_songs)
@@ -892,17 +890,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** The old opaque menu stays whole under the new one; no frame exposes the game field between them. */
     private fun startMenuTransition(old: View, next: View) {
-        val generation = ++transitionGeneration
-        menuTransition = MenuTransition(old, next, generation, (old as ViewGroup).descendantFocusability)
+        menuTransition = MenuTransition(old, next, (old as ViewGroup).descendantFocusability)
         old.alpha = 1f
         old.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         (old as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         next.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         next.z = 1f  // also when XML puts the returning Songs below the screen it replaces
         next.alpha = 0f
-        next.animate().alpha(1f).setDuration(150).withEndAction {
-            if (menuTransition?.generation == generation) completeMenuTransition()
-        }.start()
+        next.animate().alpha(1f).setDuration(150).withEndAction(::completeMenuTransition).start()
     }
 
     private fun completeMenuTransition() {
