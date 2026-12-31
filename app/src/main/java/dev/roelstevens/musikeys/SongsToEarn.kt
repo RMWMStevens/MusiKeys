@@ -136,6 +136,9 @@ class SongsToEarn(
         songListView.requestLayout()
         updateListInsets()
         refresh()
+        if (!open && ::picked.isInitialized) {
+            list.scrollTo(picked)
+        }
     }
 
     private fun updateListInsets() {
