@@ -66,6 +66,11 @@ jobs:
         run: |
           # Assigned first: inside echo, a failing jq would not stop the step
           version=$(jq -er '.elements[0].versionName' release/output-metadata.json)
+          # The file comes from the build job, which runs plugin code: accept only a plain version number
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Not a plain version number: $version"
+            exit 1
+          fi
           echo "VERSION=$version" >> "$GITHUB_ENV"
           # Same version as buildToolsVersion in app/build.gradle.kts
           echo "APKSIGNER=$ANDROID_HOME/build-tools/37.0.0/apksigner" >> "$GITHUB_ENV"
