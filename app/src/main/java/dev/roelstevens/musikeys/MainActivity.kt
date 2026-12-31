@@ -798,9 +798,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** What stands above the list: the stars towards the next song, or what they can open. */
     private fun showCount(count: Count) {
-        val searching = ::songsSearch.isInitialized && songsSearch.isOpen
         val stars = songsHeader.findViewById<StarsView>(R.id.count_stars)
-        stars.visibility = visibleIf(count is Count.Stars && !searching)
+        stars.visibility = visibleIf(count is Count.Stars)
         if (count is Count.Stars) stars.count = count.towardsNext
         songsHeader.findViewById<TextView>(R.id.count_text).text = when (count) {
             is Count.Stars -> getString(R.string.stars_of_three, count.towardsNext)
@@ -808,7 +807,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             Count.AllOpen -> getString(R.string.all_open)
         }
         songsHeader.findViewById<View>(R.id.choose_a_song).visibility =
-            visibleIf(count is Count.ToOpen && !searching)
+            visibleIf(count is Count.ToOpen)
     }
 
     /** The locked songs with [picked] picked; [play] after a tap on that song itself. */
