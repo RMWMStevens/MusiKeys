@@ -70,9 +70,7 @@ class SongsToEarn(
     /** Styles a locked row. The same binding is used in the open row and in search results. */
     fun bindRow(row: View, song: Song, beforeToggle: () -> Unit) {
         row.setBackgroundResource(R.drawable.row_pick)
-        row.minimumHeight = (68 * activity.resources.displayMetrics.density).toInt()
         row.findViewById<View>(R.id.row_result).visibility = View.GONE
-        row.findViewById<View>(R.id.row_lock).visibility = View.GONE
         row.findViewById<View>(R.id.row_sign).visibility = View.VISIBLE
         row.findViewById<TextView>(R.id.row_title).setTextColor(activity.getColorStateList(R.color.pick_title))
         row.findViewById<TextView>(R.id.row_composer).setTextColor(activity.getColorStateList(R.color.pick_composer))

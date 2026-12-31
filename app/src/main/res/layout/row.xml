@@ -75,15 +75,6 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- A song that is still to earn -->
-    <ImageView
-        android:id="@+id/row_lock"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:importantForAccessibility="no"
-        android:src="@drawable/icon_lock"
-        android:visibility="gone" />
-
     <!-- On the picked locked song: what a tap does, play or stop. TalkBack says it in the row's state -->
     <ImageView
         android:id="@+id/row_sign"

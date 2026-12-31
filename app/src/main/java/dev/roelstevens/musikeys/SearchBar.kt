@@ -20,7 +20,7 @@ class SearchBar(
     private val listHeader: View,
     private val onChange: () -> Unit,
     private val onOpenChange: (Boolean) -> Unit,
-    private val onKeyboardChange: (() -> Unit)?,
+    private val onKeyboardChange: () -> Unit,
 ) {
     var isOpen = false
         private set
@@ -121,7 +121,7 @@ class SearchBar(
         imeBottom = if (visible) bottom else 0
         updateListInsets()
         if (!changed) return
-        onKeyboardChange?.invoke()
+        onKeyboardChange()
     }
 
     private fun setListOpen(open: Boolean) {
