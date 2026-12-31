@@ -440,7 +440,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 onChange = ::fillSongs,
                 onOpenChange = { open ->
                     if (!open) {
-                        earn.clear(animate = false)
+                        earn.clear()
                         fillSongs()
                         placeRow(animate = false)
                         songListView.setSelection(0)
@@ -944,7 +944,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             savedListPosition = 0
             savedListTop = 0
         }
-        earn.clear(animate = false)
+        earn.clear()
         fillSongs(count)
         show(Screen.Songs)
         if (this.rowOpen) pickListView.setSelection(0)
@@ -1044,7 +1044,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         earnScreen.animate().cancel()
         rowAnimating = false
         rowOpen = open
-        earn.clear(animate = animate)
+        earn.clear()
         fillSongs()
         if (open) pickListView.setSelection(0)
         placeRow(animate, restoreScroll = !open)

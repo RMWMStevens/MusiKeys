@@ -150,10 +150,10 @@ class SongsToEarn(
     }
 
     /** Forgets the pick and hides the panel. */
-    fun clear(animate: Boolean = true) {
+    fun clear() {
         stopListening()
         picked = null
-        refreshPanel(animate)
+        refreshPanel(animate = false)
         onChange()
     }
 
@@ -183,19 +183,6 @@ class SongsToEarn(
                     }
                 }
             } else {
-                bottom.translationY = 0f
-            }
-        } else if (wasVisible) {
-            if (animate && !lessMotion() && bottom.height > 0) {
-                bottom.animate().translationY(bottom.height.toFloat()).setDuration(150).withEndAction {
-                    if (picked == null || !panelAllowed()) {
-                        bottom.visibility = View.GONE
-                        bottom.translationY = 0f
-                        onPanelChange()
-                    }
-                }.start()
-            } else {
-                bottom.visibility = View.GONE
                 bottom.translationY = 0f
             }
         } else {
