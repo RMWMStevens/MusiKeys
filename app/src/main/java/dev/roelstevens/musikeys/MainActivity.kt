@@ -177,7 +177,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var songList: SongList
     private lateinit var songsHeader: View  // inside the list, so its views are looked up in it
     private lateinit var songsSearch: SearchBar
-    private var songsTitleLarge = false
 
     private var screen = Screen.Songs
     private var song = Song.all.first()
@@ -437,20 +436,17 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** At a large font size the title gets its own line, so all four actions keep their 48 dp targets. */
     private fun setSongsTitleLayout() {
-        val large = resources.configuration.fontScale >= 1.5f
-        if (large == songsTitleLarge) return
-        songsTitleLarge = large
+        if (resources.configuration.fontScale < 1.5f) return
         val bar = findViewById<LinearLayout>(R.id.songs_title_bar)
         val title = findViewById<TextView>(R.id.songs_title)
         val actions = findViewById<LinearLayout>(R.id.songs_actions)
-        bar.orientation = if (large) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        bar.orientation = LinearLayout.VERTICAL
         title.layoutParams = (title.layoutParams as LinearLayout.LayoutParams).apply {
-            width = if (large) ViewGroup.LayoutParams.MATCH_PARENT else 0
-            weight = if (large) 0f else 1f
+            width = ViewGroup.LayoutParams.MATCH_PARENT
+            weight = 0f
         }
-        (actions.layoutParams as LinearLayout.LayoutParams).width =
-            if (large) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
-        actions.gravity = if (large) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.CENTER_VERTICAL
+        (actions.layoutParams as LinearLayout.LayoutParams).width = ViewGroup.LayoutParams.MATCH_PARENT
+        actions.gravity = Gravity.END or Gravity.CENTER_VERTICAL
     }
 
     /** The order button and its menu: the order of both song lists, and whether they stand in groups. */
@@ -856,7 +852,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onResume() {
         super.onResume()
-        setSongsTitleLayout()
         // Opened here so the first note is not late; `takeSound` says so when it could not be
         Native.openSound()
         pushOutput()
