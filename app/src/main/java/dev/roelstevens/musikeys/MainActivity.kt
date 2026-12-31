@@ -484,7 +484,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         for ((row, song) in lockedListAdapter?.rows().orEmpty()) {
             if (!progress.isOpen(song)) earn.mark(row, song)
         }
-        ensurePickedVisible()
     }
 
     private fun panelChanged() {
