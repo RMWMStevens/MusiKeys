@@ -199,7 +199,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var menuTransition: MenuTransition? = null
     private var transitionGeneration = 0
 
-    private data class MenuTransition(val old: View, val next: View, val generation: Int)
+    private data class MenuTransition(
+        val old: View,
+        val next: View,
+        val generation: Int,
+        val oldFocusability: Int,
+    )
 
     private val showEndLater = Runnable { showEnd() }
     private var ending: Ending? = null
@@ -888,12 +893,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** The old opaque menu stays whole under the new one; no frame exposes the game field between them. */
     private fun startMenuTransition(old: View, next: View) {
         val generation = ++transitionGeneration
-        menuTransition = MenuTransition(old, next, generation)
+        menuTransition = MenuTransition(old, next, generation, (old as ViewGroup).descendantFocusability)
         old.alpha = 1f
         old.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         (old as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         next.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        (next as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
         next.z = 1f  // also when XML puts the returning Songs below the screen it replaces
         next.alpha = 0f
         next.animate().alpha(1f).setDuration(150).withEndAction {
@@ -909,7 +913,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         transition.old.alpha = 1f
         transition.old.z = 0f
         transition.old.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        (transition.old as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        (transition.old as ViewGroup).descendantFocusability = transition.oldFocusability
         transition.next.z = 0f
         transition.next.alpha = 1f
     }
