@@ -433,7 +433,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // ListView treats a header height of 0 as wrap_content; 1 px keeps the hidden header out of scroll corrections
         songsHeader.layoutParams.height = if (open) 1 else ViewGroup.LayoutParams.WRAP_CONTENT
         songsHeader.requestLayout()
-        findViewById<ListView>(R.id.song_list).requestLayout()
+        val list = findViewById<ListView>(R.id.song_list)
+        list.clipToPadding = open
+        list.requestLayout()
         updateSongsListInsets()
         fillSongs()
         if (open) {

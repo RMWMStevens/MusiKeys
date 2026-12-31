@@ -133,6 +133,7 @@ class SongsToEarn(
         // ListView treats a header height of 0 as wrap_content; 1 px keeps the hidden header out of scroll corrections
         header.layoutParams.height = if (open) 1 else ViewGroup.LayoutParams.WRAP_CONTENT
         header.requestLayout()
+        songListView.clipToPadding = open
         songListView.requestLayout()
         updateListInsets()
         refresh()
