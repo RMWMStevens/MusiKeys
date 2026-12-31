@@ -955,10 +955,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val matchingLocked = if (query.isEmpty()) locked else SongSearch.filter(locked, query)
         val entries = SongOrder.songs(
             matchingOpen,
-            matchingLocked,
+            if (searching) matchingLocked else emptyList(),
             settings.songSort,
             settings.groupByDifficulty,
-            searching = searching,
             stars = progress::starsOf,
         )
         if (searching) {

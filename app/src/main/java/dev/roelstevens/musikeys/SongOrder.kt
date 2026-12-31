@@ -53,10 +53,9 @@ object SongOrder {
         locked: List<Song>,
         sort: SongSort,
         grouped: Boolean,
-        searching: Boolean = true,
         stars: (Song) -> Int,
     ): List<Entry> {
         val unlocked = arrange(open, sort, grouped, stars)
-        return if (!searching || locked.isEmpty()) unlocked else unlocked + Entry.Locked + locked(locked, sort, grouped)
+        return if (locked.isEmpty()) unlocked else unlocked + Entry.Locked + locked(locked, sort, grouped)
     }
 }
