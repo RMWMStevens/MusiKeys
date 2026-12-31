@@ -1067,7 +1067,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         val headerHeight = rowHeaderHeight()
         if (songs.height == 0 || headerHeight == 0) {
-            earnScreen.post { placeRow(false, restoreScroll) }
+            if (screen == Screen.Songs) earnScreen.post { placeRow(false, restoreScroll) }
             return
         }
         val target = if (rowOpen) 0f else (songs.height - headerHeight).toFloat()
