@@ -439,6 +439,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     if (!open) {
                         earn.clear(animate = false)
                         fillSongs()
+                        placeRow(animate = false)
                         songListView.setSelection(0)
                     }
                     updateBackRegistration()
