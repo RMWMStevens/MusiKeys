@@ -75,7 +75,7 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- On the picked locked song: what a tap does, play or stop. TalkBack says it in the row's state -->
+    <!-- On every locked row: what a tap does, play or stop. TalkBack says it in the row's state -->
     <ImageView
         android:id="@+id/row_sign"
         android:layout_width="wrap_content"

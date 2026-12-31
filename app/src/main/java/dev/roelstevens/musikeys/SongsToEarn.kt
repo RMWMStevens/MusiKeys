@@ -85,6 +85,7 @@ class SongsToEarn(
     /** Shows whether [row] holds the picked song, and whether that one plays. */
     fun mark(row: View, song: Song) {
         val chosen = song == picked
+        // Activated, not selected: a list takes "selected" away
         row.isActivated = chosen
         // Not while it only waits for the songs to load: it plays nothing yet, and never when that fails
         row.findViewById<ImageView>(R.id.row_sign)

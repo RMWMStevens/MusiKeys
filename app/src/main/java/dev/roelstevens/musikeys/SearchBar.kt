@@ -12,7 +12,7 @@ import android.widget.EditText
 import android.widget.ListView
 import android.widget.TextView
 
-/** The fixed search field of one song screen. Its query stays in memory only. */
+/** The one fixed search field. Its query stays in memory only. */
 class SearchBar(
     private val activity: Activity,
     private val header: View,

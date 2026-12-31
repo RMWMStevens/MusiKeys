@@ -383,7 +383,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         row.setOnClickListener { openSong(entry) }
     }
 
-    /** A tap on a song in a list: to its screen, or to the locked songs while it is still to earn. */
+    /** A tap on an unlocked song opens it; a locked one comes only from Statistics. */
     private fun openSong(entry: Song) {
         if (progress.isOpen(entry)) choose(entry) else showSongsToEarn(entry)
     }
@@ -1105,7 +1105,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         updateBackRegistration()
     }
 
-    /** A locked song from Statistics keeps the noted exception: the row opens with it picked and playing. */
+    /** A locked song tapped in Statistics: the row opens with it picked and playing. */
     private fun showSongsToEarn(picked: Song) {
         showSongs(rowOpen = true)
         earn.pickAndListen(picked)
