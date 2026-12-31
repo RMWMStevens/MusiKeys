@@ -3,9 +3,11 @@ package dev.roelstevens.musikeys
 import android.app.Activity
 import android.graphics.Typeface
 import android.view.View
+import android.view.ViewStub
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.ListView
 import android.widget.TextView
 
 /**
@@ -21,22 +23,30 @@ class SongsToEarn(
     private val giveSoundBack: () -> Unit,
     private val onOpen: (Song) -> Unit,
     private val speedPercent: () -> Int,
-    private val entries: () -> List<Entry>,  // the locked songs in the order asked for
+    private val entries: (String) -> List<Entry>,  // the locked songs matching the query, in the order asked for
 ) {
     private lateinit var headingFace: Typeface
     private val screen: View = activity.findViewById(R.id.earn)
     private val title: TextView = activity.findViewById(R.id.earn_title)
     private val need: TextView = activity.findViewById(R.id.need)
     private val openButton: Button = activity.findViewById(R.id.open_song)
+    private val bottom: View = activity.findViewById(R.id.earn_bottom)
 
     /** What scrolls along above the songs. */
     val header: View = activity.findViewById(R.id.earn_header)
 
+    private val songListView: ListView = activity.findViewById(R.id.pick_list)
+    private var resultSongs = listOf<Song>()
+
     // Made when the screen is first shown: by then every view above the songs has been looked up
     private val list by lazy {
         // No "Locked" heading here, so no face for it
-        SongList(activity.findViewById(R.id.pick_list), header, ::dress, ::bind, {}) { it.typeface = headingFace }
+        SongList(songListView, header, ::dress, ::bind, {}) { it.typeface = headingFace }
     }
+
+    private lateinit var plainFace: Typeface
+    private lateinit var search: SearchBar
+    private val keyboardVisible get() = ::search.isInitialized && search.keyboardVisible
 
     private lateinit var picked: Song
     private var ready = false
@@ -58,10 +68,36 @@ class SongsToEarn(
         if (waiting) listen()
     }
 
+    /** Inflates the search field when this screen is first shown, not at the app's cold start. */
+    private fun ensureSearch() {
+        if (::search.isInitialized) return
+        val searchHeader = activity.findViewById<ViewStub>(R.id.earn_search_stub).inflate()
+        search = SearchBar(
+            activity = activity,
+            header = searchHeader,
+            list = songListView,
+            listHeader = header,
+            onChange = ::refresh,
+            onOpenChange = { open ->
+                if (!open && ::picked.isInitialized) {
+                    songListView.post { list.scrollTo(picked) }
+                }
+            },
+            onKeyboardChange = ::updateUnlock,
+        )
+        search.setFaces(plainFace)
+    }
+
     init {
         openButton.setOnClickListener {
+            if (!::picked.isInitialized) return@setOnClickListener
             stopListening()
+            if (::search.isInitialized) search.close()
             if (progress.open(picked)) onOpen(picked)
+        }
+        activity.findViewById<View>(R.id.earn_open_search).setOnClickListener {
+            ensureSearch()
+            search.open()
         }
     }
 
@@ -70,6 +106,44 @@ class SongsToEarn(
         need.typeface = plain
         openButton.typeface = bold
         headingFace = bold
+        plainFace = plain
+        if (::search.isInitialized) search.setFaces(plain)
+    }
+
+    fun hideSearchKeyboard() {
+        if (::search.isInitialized) search.hideKeyboard()
+    }
+
+    fun searchBack() = if (::search.isInitialized) search.back() else false
+
+    fun setKeyboardVisible(visible: Boolean, bottom: Int) {
+        if (!::search.isInitialized) {
+            updateUnlock()
+            return
+        }
+        search.setKeyboardVisible(visible, bottom)
+    }
+
+    private fun refresh() {
+        val shown = entries(search.query)
+        list.show(shown)
+        resultSongs = shown.mapNotNull { (it as? Entry.Row)?.song }
+        search.setResultCount(resultSongs.size)
+        if (::picked.isInitialized && picked !in resultSongs && playing) stopListening()
+        markRows()
+        updateUnlock()
+        search.keepFocus()
+    }
+
+    private fun updateUnlock() {
+        bottom.visibility = visibleIf(!keyboardVisible)
+        if (!::picked.isInitialized) {
+            openButton.visibility = View.GONE
+            return
+        }
+        openButton.visibility = visibleIf(
+            progress.openings > 0 && picked in resultSongs,
+        )
     }
 
     private fun dress(row: View) {
@@ -86,6 +160,7 @@ class SongsToEarn(
     private fun bind(row: View, song: Song) {
         row.contentDescription = activity.getString(R.string.pick_row, song.title, spokenBy(row, song))
         row.setOnClickListener {
+            search.hideKeyboard()
             if (song == picked && listening) {
                 stopListening()
             } else {
@@ -101,7 +176,7 @@ class SongsToEarn(
      * "selected" away.
      */
     private fun mark(row: View, song: Song) {
-        val chosen = song == picked
+        val chosen = ::picked.isInitialized && song == picked
         row.isActivated = chosen
         // Not while it only waits for the songs to load: it plays nothing yet, and never when that fails
         row.findViewById<ImageView>(R.id.row_sign)
@@ -117,15 +192,16 @@ class SongsToEarn(
         for ((row, song) in list.rows()) mark(row, song)
     }
 
-    /** Fills the screen with [song] picked. */
+    /** Fills the screen with [song] picked. A new show closes any earlier search. */
     fun show(song: Song) {
-        list.show(entries())
+        ensureSearch()
+        search.close()
+        refresh()
         val opening = progress.openings > 0
         title.setText(if (opening) R.string.open_one_song else R.string.songs_to_earn)
         screen.accessibilityPaneTitle = title.text
         need.visibility = visibleIf(!opening)
         need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
-        openButton.visibility = visibleIf(opening)
         pick(song)
         list.scrollTo(song)  // the picked song can stand far down
     }
@@ -134,6 +210,7 @@ class SongsToEarn(
         stopListening()
         picked = song
         markRows()
+        updateUnlock()
     }
 
     /** Plays the picked song, now or once the songs are loaded. */

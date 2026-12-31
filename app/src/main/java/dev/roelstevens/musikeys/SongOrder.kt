@@ -41,6 +41,9 @@ object SongOrder {
         }
     }
 
+    /** The number of song rows, without the headings between them. */
+    fun countSongs(entries: List<Entry>) = entries.count { it is Entry.Row }
+
     /** The songs still to earn. They have no stars, so under both orders by stars they stand A to Z. */
     fun locked(songs: List<Song>, sort: SongSort, grouped: Boolean) = arrange(songs, sort, grouped) { 0 }
 

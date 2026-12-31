@@ -34,6 +34,9 @@ data class Song(
         Normalizer.normalize(title.lowercase(), Normalizer.Form.NFD).filter { it.isLetterOrDigit() || it == ' ' }
     }
 
+    /** The words search looks at, built only when a search first needs them. */
+    internal val searchWords by lazy { SongSearch.words(title, composer) }
+
     companion object {
         /** Every song: the ones open from the start, then the ones to earn. The screens sort them with `SongOrder`. */
         val all = listOf(

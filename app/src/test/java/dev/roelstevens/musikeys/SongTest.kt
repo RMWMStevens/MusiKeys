@@ -48,4 +48,5 @@ class SongTest {
         val there = File("src/main/assets/songs").listFiles()!!.map { it.nameWithoutExtension }
         assertEquals(there.sorted(), Song.files.sorted())
     }
+
 }
