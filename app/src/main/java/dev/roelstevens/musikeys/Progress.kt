@@ -47,11 +47,7 @@ class Progress(
     }
 
     /** How many songs the bottom row can unlock: null when none are locked, 0 when the stars are not enough. */
-    fun rowOpenings(): Int? = when (val count = count()) {
-        is Count.ToOpen -> count.songs
-        is Count.Stars -> 0
-        Count.AllOpen -> null
-    }
+    fun rowOpenings() = count().rowOpenings
 
     /** What the end screen says about a play. [before] is how many openings there were before it. */
     fun after(before: Int): After = when {
@@ -68,6 +64,14 @@ sealed interface Count {
 
     data object AllOpen : Count
 }
+
+/** How many songs the bottom row can unlock for this count. */
+val Count.rowOpenings: Int?
+    get() = when (this) {
+        is Count.ToOpen -> songs
+        is Count.Stars -> 0
+        Count.AllOpen -> null
+    }
 
 sealed interface After {
     /** The play brought an opening. [towardsNext] is null when no song is left after these. */

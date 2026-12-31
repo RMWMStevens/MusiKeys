@@ -175,11 +175,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var earn: SongsToEarn
     private var timingScreen: TimingScreen? = null  // built when the Timing screen inflates
     private lateinit var songList: SongList
-    private lateinit var lockedList: SongList
+    private var lockedListAdapter: SongList? = null
     private lateinit var songListView: ListView
     private lateinit var pickListView: ListView
     private lateinit var songsHeader: View  // inside the list, so its views are looked up in it
     private lateinit var songsSearch: SearchBar
+    private var songsCount: Count = Count.Stars(0)
     private var rowOpen = false
     private var rowAnimating = false
     private var searchSongs = listOf<Song>()
@@ -417,7 +418,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         ) { it.typeface = bold }
         pickListView = findViewById(R.id.pick_list)
         pickListBottom = pickListView.paddingBottom
-        lockedList = SongList(pickListView, null, ::dressRow, ::bindRow, {}) { it.typeface = bold }
         earn.header.accessibilityDelegate = AsButton
         earn.header.setOnClickListener { setRowOpen(!rowOpen) }
         findViewById<View>(R.id.earn_open_search).setOnClickListener { openSongsSearch() }
@@ -481,7 +481,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         for ((row, song) in songList.rows()) {
             if (!progress.isOpen(song)) earn.mark(row, song)
         }
-        for ((row, song) in lockedList.rows()) {
+        for ((row, song) in lockedListAdapter?.rows().orEmpty()) {
             if (!progress.isOpen(song)) earn.mark(row, song)
         }
         ensurePickedVisible()
@@ -560,6 +560,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     private fun lockedEntries() = SongOrder.locked(progress.locked, settings.songSort, settings.groupByDifficulty)
 
+    /** The locked adapter is built on first use, so the cold start does not pay for it. */
+    private fun lockedList(): SongList {
+        lockedListAdapter?.let { return it }
+        return SongList(pickListView, null, ::dressRow, ::bindRow, {}) { it.typeface = bold }.also {
+            lockedListAdapter = it
+        }
+    }
+
     /** Current wrapping height, including a label or Search visibility change not laid out yet. */
     private fun rowHeaderHeight(): Int {
         if (songs.width == 0) return 0
@@ -601,7 +609,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (!earn.panelVisible) return
         val searching = ::songsSearch.isInitialized && songsSearch.isOpen
         val listView = if (searching) songListView else if (rowOpen) pickListView else return
-        val adapter = if (searching) songList else lockedList
+        val adapter = if (searching) songList else lockedList()
         val row = adapter.rows().firstOrNull { it.second == song }?.first ?: return
         listView.post {
             if (!earn.panelVisible || earn.picked != song) return@post
@@ -865,7 +873,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // A list takes its header in only once it is laid out
         if (next == Screen.Songs) {
             songsHeader.giveOnPress(moves)
-            earn.header.giveOnPress(moves)
         }
         view.animate().cancel()
         view.alpha = 1f
@@ -932,20 +939,22 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (rowOpen && ::songsSearch.isInitialized && songsSearch.isOpen) songsSearch.close()
         earnScreen.animate().cancel()
         rowAnimating = false
-        this.rowOpen = rowOpen && progress.rowOpenings() != null
+        val count = progress.count()
+        this.rowOpen = rowOpen && count.rowOpenings != null
         if (rowOpen) {
             savedListPosition = 0
             savedListTop = 0
         }
         earn.clear(animate = false)
-        fillSongs()
+        fillSongs(count)
         show(Screen.Songs)
         if (this.rowOpen) pickListView.setSelection(0)
         placeRow(animate = false)
         updateBackRegistration()
     }
 
-    private fun fillSongs() {
+    private fun fillSongs(count: Count = progress.count()) {
+        songsCount = count
         // Filter before SongOrder, so the order, groups and headings are those of the results
         val searching = ::songsSearch.isInitialized && songsSearch.isOpen
         val query = if (::songsSearch.isInitialized) songsSearch.query else ""
@@ -969,9 +978,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             songsSearch.keepFocus()
         } else {
             searchSongs = emptyList()
-            if (rowOpen) lockedList.show(lockedEntries()) else songList.show(entries)
+            if (rowOpen) lockedList().show(lockedEntries()) else songList.show(entries)
         }
-        showCount(progress.count())
+        showCount(count)
         updateRowLabel()
         updatePageVisibility()
         earn.refreshPanel(animate = false)
@@ -993,7 +1002,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun updateRowLabel() {
-        val openings = progress.rowOpenings() ?: return
+        val openings = songsCount.rowOpenings ?: return
         earn.title.text = if (openings == 0) {
             getString(R.string.songs_to_earn)
         } else {
@@ -1007,7 +1016,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Only the active list is visible and reachable in the steady state; both draw during the slide. */
     private fun updatePageVisibility() {
         val searching = ::songsSearch.isInitialized && songsSearch.isOpen
-        val available = progress.rowOpenings() != null
+        val available = songsCount.rowOpenings != null
         earnScreen.visibility = visibleIf(!searching && available)
         songListView.visibility = visibleIf(searching || !rowOpen || rowAnimating)
         pickListView.visibility = visibleIf(!searching && available && (rowOpen || rowAnimating))
@@ -1028,7 +1037,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             placeRow(animate)
             return
         }
-        if (open && progress.rowOpenings() == null) return
+        if (open && songsCount.rowOpenings == null) return
         if (open) {
             savedListPosition = songListView.firstVisiblePosition
             savedListTop = songListView.getChildAt(0)?.top ?: 0
@@ -1046,7 +1055,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Slides the whole locked page, so its header and the songs under it move together. */
     private fun placeRow(animate: Boolean, restoreScroll: Boolean = false) {
         val searching = ::songsSearch.isInitialized && songsSearch.isOpen
-        if (searching || progress.rowOpenings() == null) {
+        if (searching || songsCount.rowOpenings == null) {
             earnScreen.animate().cancel()
             rowAnimating = false
             updatePageVisibility()
@@ -1115,7 +1124,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         showSongs(rowOpen = true)
         if (play) {
             earn.pickAndListen(picked)
-            lockedList.scrollTo(picked)
+            lockedList().scrollTo(picked)
         }
     }
 
