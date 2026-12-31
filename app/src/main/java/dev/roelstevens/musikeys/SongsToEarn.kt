@@ -77,13 +77,13 @@ class SongsToEarn(
             header = searchHeader,
             list = songListView,
             listHeader = header,
-            onQuery = { refresh() },
+            onChange = ::refresh,
             onOpenChange = { open ->
                 if (!open && ::picked.isInitialized) {
                     list.scrollTo(picked)
                 }
             },
-            onKeyboardChange = { updateUnlock() },
+            onKeyboardChange = ::updateUnlock,
         )
         search.setFaces(plainFace)
     }

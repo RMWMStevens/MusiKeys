@@ -3,7 +3,6 @@ package dev.roelstevens.musikeys
 import android.app.Activity
 import android.graphics.Typeface
 import android.text.Editable
-import android.text.InputType
 import android.text.TextWatcher
 import android.view.View
 import android.view.ViewGroup
@@ -19,9 +18,9 @@ class SearchBar(
     private val header: View,
     private val list: ListView,
     private val listHeader: View,
-    private val onQuery: (String) -> Unit,
+    private val onChange: () -> Unit,
     private val onOpenChange: (Boolean) -> Unit,
-    private val onKeyboardChange: (Boolean) -> Unit = {},
+    private val onKeyboardChange: (() -> Unit)?,
 ) {
     var isOpen = false
         private set
@@ -39,18 +38,12 @@ class SearchBar(
     private val ime = activity.getSystemService(InputMethodManager::class.java)
     private var imeBottom = 0
     private var writing = false
-    private var resultCount = 0
 
     private val showIme = Runnable {
         if (isOpen) ime.showSoftInput(input, 0)
     }
 
     init {
-        input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        input.imeOptions = EditorInfo.IME_ACTION_SEARCH or
-            EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
-        input.isSaveEnabled = false
-        input.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
         input.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) = Unit
@@ -58,8 +51,7 @@ class SearchBar(
                 if (writing) return
                 query = text?.toString().orEmpty()
                 clear.visibility = visibleIf(query.isNotEmpty())
-                onQuery(query)
-                showCount()
+                onChange()
                 scrollToSearchTop()
             }
         })
@@ -80,19 +72,13 @@ class SearchBar(
         count.typeface = plain
     }
 
-    /** Opens the field and asks for the keyboard. An existing query is retained. */
+    /** Opens the field and asks for the keyboard. */
     fun open() {
-        if (isOpen) {
-            showKeyboard()
-            return
-        }
         isOpen = true
         header.visibility = View.VISIBLE
         setListOpen(true)
-        writeText(query)
-        clear.visibility = visibleIf(query.isNotEmpty())
         showCount()
-        onQuery(query)
+        onChange()
         onOpenChange(true)
         scrollToSearchTop()
         showKeyboard()
@@ -110,7 +96,7 @@ class SearchBar(
         header.visibility = View.GONE
         setListOpen(false)
         if (wasOpen) {
-            onQuery(query)
+            onChange()
             onOpenChange(false)
         }
     }
@@ -135,7 +121,7 @@ class SearchBar(
         imeBottom = if (visible) bottom else 0
         updateListInsets()
         if (!changed) return
-        onKeyboardChange(visible)
+        onKeyboardChange?.invoke()
     }
 
     private fun setListOpen(open: Boolean) {
@@ -170,7 +156,6 @@ class SearchBar(
     }
 
     fun setResultCount(number: Int) {
-        resultCount = number
         count.text = if (number == 0) {
             activity.getString(R.string.no_songs_found)
         } else {
@@ -195,9 +180,6 @@ class SearchBar(
 
     private fun showCount() {
         count.visibility = visibleIf(isOpen && query.isNotEmpty())
-        if (count.visibility == View.VISIBLE && resultCount == 0) {
-            count.text = activity.getString(R.string.no_songs_found)
-        }
         val dimension = if (count.visibility == View.VISIBLE) {
             R.dimen.search_header_height
         } else {

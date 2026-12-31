@@ -411,13 +411,14 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 header = findViewById<ViewStub>(R.id.songs_search_stub).inflate(),
                 list = list,
                 listHeader = songsHeader,
-                onQuery = { fillSongs() },
+                onChange = ::fillSongs,
                 onOpenChange = { open ->
                     if (!open) {
                         list.setSelection(0)
                     }
                     updateBackRegistration()
                 },
+                onKeyboardChange = null,
             )
             songsSearch.setFaces(plain)
         }
