@@ -36,7 +36,7 @@ class SearchBar(
     private var resultCount = 0
 
     private val showIme = Runnable {
-        if (isOpen && keyboardVisible) ime.showSoftInput(input, 0)
+        if (isOpen) ime.showSoftInput(input, 0)
     }
 
     init {
@@ -122,9 +122,9 @@ class SearchBar(
 
     /** Keeps typing in the field when new rows take the focus during a layout. */
     fun keepFocus() {
-        if (!isOpen || !keyboardVisible) return
+        if (!isOpen || input.isFocused) return
         input.post {
-            if (isOpen && keyboardVisible && !input.isFocused) input.requestFocus()
+            if (isOpen && !input.isFocused) input.requestFocus()
         }
     }
 
@@ -141,7 +141,6 @@ class SearchBar(
     private fun showKeyboard() {
         if (!isOpen) return
         input.requestFocus()
-        setKeyboardVisible(true)
         input.removeCallbacks(showIme)
         input.post(showIme)
     }
