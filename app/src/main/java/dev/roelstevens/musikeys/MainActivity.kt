@@ -416,7 +416,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 input = searchHeader.findViewById(R.id.search_input),
                 clear = searchHeader.findViewById(R.id.search_clear),
                 count = searchHeader.findViewById(R.id.search_count),
-                onQuery = { fillSongs() },
+                onQuery = {
+                    fillSongs()
+                    scrollSongsToSearchTop()
+                },
                 onOpenChange = { setSongsSearchOpen(it) },
                 onKeyboardChange = { updateSongsListInsets() },
             )
@@ -433,7 +436,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<ListView>(R.id.song_list).requestLayout()
         updateSongsListInsets()
         fillSongs()
-        if (!open) findViewById<ListView>(R.id.song_list).setSelection(0)
+        if (open) {
+            scrollSongsToSearchTop()
+        } else {
+            findViewById<ListView>(R.id.song_list).setSelection(0)
+        }
         updateBackRegistration()
     }
 
@@ -826,7 +833,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             songsSearch.setResultCount(SongOrder.countSongs(entries))
             updateSongsListInsets()
             songsSearch.keepFocus()
-            if (songsSearch.isOpen) scrollSongsToSearchTop()
         }
         showCount(progress.count())
     }
