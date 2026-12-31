@@ -169,7 +169,7 @@ class SongsToEarn(
             need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
             if (!wasVisible) {
                 bottom.visibility = View.VISIBLE
-                bottom.translationY = bottom.height.toFloat()
+                bottom.translationY = screen.height.toFloat()
                 bottom.post {
                     if (picked == null || !panelAllowed()) return@post
                     val height = bottom.height
