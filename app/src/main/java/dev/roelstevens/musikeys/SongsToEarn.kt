@@ -3,7 +3,6 @@ package dev.roelstevens.musikeys
 import android.app.Activity
 import android.graphics.Typeface
 import android.view.View
-import android.view.ViewGroup
 import android.view.ViewStub
 import android.view.WindowManager
 import android.widget.Button
@@ -37,8 +36,6 @@ class SongsToEarn(
     val header: View = activity.findViewById(R.id.earn_header)
 
     private val songListView: ListView = activity.findViewById(R.id.pick_list)
-    private val listBottom = songListView.paddingBottom
-    private var imeBottom = 0
     private var resultSongs = listOf<Song>()
 
     // Made when the screen is first shown: by then every view above the songs has been looked up
@@ -49,7 +46,6 @@ class SongsToEarn(
 
     private lateinit var plainFace: Typeface
     private lateinit var search: SearchBar
-    private val searching get() = ::search.isInitialized && search.isOpen
     private val keyboardVisible get() = ::search.isInitialized && search.keyboardVisible
 
     private lateinit var picked: Song
@@ -79,16 +75,15 @@ class SongsToEarn(
         search = SearchBar(
             activity = activity,
             header = searchHeader,
-            back = searchHeader.findViewById(R.id.search_back),
-            input = searchHeader.findViewById(R.id.search_input),
-            clear = searchHeader.findViewById(R.id.search_clear),
-            count = searchHeader.findViewById(R.id.search_count),
+            list = songListView,
+            listHeader = header,
             onQuery = { refresh() },
-            onOpenChange = { setSearchOpen(it) },
-            onKeyboardChange = {
-                updateListInsets()
-                updateUnlock()
+            onOpenChange = { open ->
+                if (!open && ::picked.isInitialized) {
+                    list.scrollTo(picked)
+                }
             },
+            onKeyboardChange = { updateUnlock() },
         )
         search.setFaces(plainFace)
     }
@@ -122,30 +117,8 @@ class SongsToEarn(
     fun searchBack() = if (::search.isInitialized) search.back() else false
 
     fun setKeyboardVisible(visible: Boolean, bottom: Int) {
-        imeBottom = if (visible) bottom else 0
-        if (::search.isInitialized) search.setKeyboardVisible(visible)
-        updateListInsets()
+        if (::search.isInitialized) search.setKeyboardVisible(visible, bottom)
         updateUnlock()
-    }
-
-    private fun setSearchOpen(open: Boolean) {
-        header.visibility = visibleIf(!open)
-        // ListView treats a header height of 0 as wrap_content; 1 px keeps the hidden header out of scroll corrections
-        header.layoutParams.height = if (open) 1 else ViewGroup.LayoutParams.WRAP_CONTENT
-        header.requestLayout()
-        songListView.clipToPadding = open
-        songListView.requestLayout()
-        updateListInsets()
-        refresh()
-        if (!open && ::picked.isInitialized) {
-            list.scrollTo(picked)
-        }
-    }
-
-    private fun updateListInsets() {
-        val top = if (searching) search.contentHeight else 0
-        val bottom = listBottom + if (keyboardVisible) imeBottom else 0
-        songListView.setPadding(songListView.paddingLeft, top, songListView.paddingRight, bottom)
     }
 
     private fun refresh() {
@@ -153,19 +126,10 @@ class SongsToEarn(
         list.show(shown)
         resultSongs = shown.mapNotNull { (it as? Entry.Row)?.song }
         search.setResultCount(resultSongs.size)
-        updateListInsets()
         if (::picked.isInitialized && picked !in resultSongs && playing) stopListening()
         markRows()
         updateUnlock()
         search.keepFocus()
-        if (search.isOpen) scrollToSearchTop()
-    }
-
-    /** Puts the first result below the fixed field; the list adds its top padding to a y of zero itself. */
-    private fun scrollToSearchTop() {
-        songListView.post {
-            if (searching) songListView.setSelectionFromTop(songListView.headerViewsCount, 0)
-        }
     }
 
     private fun updateUnlock() {

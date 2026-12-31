@@ -6,19 +6,19 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.ListView
 import android.widget.TextView
 
 /** The fixed search field of one song screen. Its query stays in memory only. */
 class SearchBar(
     private val activity: Activity,
     private val header: View,
-    back: View,
-    private val input: EditText,
-    private val clear: View,
-    private val count: TextView,
+    private val list: ListView,
+    private val listHeader: View,
     private val onQuery: (String) -> Unit,
     private val onOpenChange: (Boolean) -> Unit,
     private val onKeyboardChange: (Boolean) -> Unit = {},
@@ -29,9 +29,15 @@ class SearchBar(
         private set
     var keyboardVisible = false
         private set
-    val contentHeight get() = header.layoutParams.height
 
+    private val back = header.findViewById<View>(R.id.search_back)
+    private val input = header.findViewById<EditText>(R.id.search_input)
+    private val clear = header.findViewById<View>(R.id.search_clear)
+    private val count = header.findViewById<TextView>(R.id.search_count)
+    private val contentHeight get() = header.layoutParams.height
+    private val listBottom = list.paddingBottom
     private val ime = activity.getSystemService(InputMethodManager::class.java)
+    private var imeBottom = 0
     private var writing = false
     private var resultCount = 0
 
@@ -54,6 +60,7 @@ class SearchBar(
                 clear.visibility = visibleIf(query.isNotEmpty())
                 onQuery(query)
                 showCount()
+                scrollToSearchTop()
             }
         })
         input.setOnEditorActionListener { _, action, _ ->
@@ -75,14 +82,19 @@ class SearchBar(
 
     /** Opens the field and asks for the keyboard. An existing query is retained. */
     fun open() {
-        if (!isOpen) {
-            isOpen = true
-            header.visibility = View.VISIBLE
-            onOpenChange(true)
+        if (isOpen) {
+            showKeyboard()
+            return
         }
+        isOpen = true
+        header.visibility = View.VISIBLE
+        setListOpen(true)
         writeText(query)
         clear.visibility = visibleIf(query.isNotEmpty())
         showCount()
+        onQuery(query)
+        onOpenChange(true)
+        scrollToSearchTop()
         showKeyboard()
     }
 
@@ -96,7 +108,11 @@ class SearchBar(
         count.visibility = View.GONE
         hideKeyboard()
         header.visibility = View.GONE
-        if (wasOpen) onOpenChange(false)
+        setListOpen(false)
+        if (wasOpen) {
+            onQuery(query)
+            onOpenChange(false)
+        }
     }
 
     /** The phone's back: first the keyboard, then the field. */
@@ -110,13 +126,39 @@ class SearchBar(
         input.removeCallbacks(showIme)
         input.clearFocus()
         ime.hideSoftInputFromWindow(input.windowToken, 0)
-        setKeyboardVisible(false)
+        setKeyboardVisible(false, 0)
     }
 
-    fun setKeyboardVisible(visible: Boolean) {
-        if (keyboardVisible == visible) return
+    fun setKeyboardVisible(visible: Boolean, bottom: Int) {
+        val changed = keyboardVisible != visible
         keyboardVisible = visible
+        imeBottom = if (visible) bottom else 0
+        updateListInsets()
+        if (!changed) return
         onKeyboardChange(visible)
+    }
+
+    private fun setListOpen(open: Boolean) {
+        listHeader.visibility = visibleIf(!open)
+        // ListView treats a header height of 0 as wrap_content; 1 px keeps the hidden header out of scroll corrections
+        listHeader.layoutParams.height = if (open) 1 else ViewGroup.LayoutParams.WRAP_CONTENT
+        listHeader.requestLayout()
+        list.clipToPadding = open
+        list.requestLayout()
+        updateListInsets()
+    }
+
+    private fun updateListInsets() {
+        val top = if (isOpen) contentHeight else 0
+        val bottom = listBottom + if (keyboardVisible) imeBottom else 0
+        list.setPadding(list.paddingLeft, top, list.paddingRight, bottom)
+    }
+
+    /** Puts the first result below the fixed field; the list adds its top padding to a y of zero itself. */
+    private fun scrollToSearchTop() {
+        list.post {
+            if (isOpen) list.setSelectionFromTop(list.headerViewsCount, 0)
+        }
     }
 
     /** Keeps typing in the field when new rows take the focus during a layout. */
@@ -166,5 +208,6 @@ class SearchBar(
             header.layoutParams.height = height
             header.requestLayout()
         }
+        updateListInsets()
     }
 }

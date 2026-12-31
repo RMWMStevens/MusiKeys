@@ -177,8 +177,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var songList: SongList
     private lateinit var songsHeader: View  // inside the list, so its views are looked up in it
     private lateinit var songsSearch: SearchBar
-    private var songsListBottom = 0
-    private var imeBottom = 0
     private var songsTitleLarge = false
 
     private var screen = Screen.Songs
@@ -386,7 +384,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Called after [dress]: what stands above the songs moves into the list here. */
     private fun setUpSongs() {
         songsHeader = findViewById(R.id.songs_header)
-        songsListBottom = findViewById<ListView>(R.id.song_list).paddingBottom
         findViewById<View>(R.id.open_statistics).setOnClickListener { show(Screen.Statistics) }
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
         setUpOrder()
@@ -408,67 +405,31 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Inflates the search field on first use, so the cold start does not pay for it. */
     private fun openSongsSearch() {
         if (!::songsSearch.isInitialized) {
-            val searchHeader = findViewById<ViewStub>(R.id.songs_search_stub).inflate()
+            val list = findViewById<ListView>(R.id.song_list)
             songsSearch = SearchBar(
                 activity = this,
-                header = searchHeader,
-                back = searchHeader.findViewById(R.id.search_back),
-                input = searchHeader.findViewById(R.id.search_input),
-                clear = searchHeader.findViewById(R.id.search_clear),
-                count = searchHeader.findViewById(R.id.search_count),
-                onQuery = {
-                    fillSongs()
-                    scrollSongsToSearchTop()
+                header = findViewById<ViewStub>(R.id.songs_search_stub).inflate(),
+                list = list,
+                listHeader = songsHeader,
+                onQuery = { fillSongs() },
+                onOpenChange = { open ->
+                    if (!open) {
+                        list.setSelection(0)
+                    }
+                    updateBackRegistration()
                 },
-                onOpenChange = { setSongsSearchOpen(it) },
-                onKeyboardChange = { updateSongsListInsets() },
             )
             songsSearch.setFaces(plain)
         }
         songsSearch.open()
     }
 
-    private fun setSongsSearchOpen(open: Boolean) {
-        songsHeader.visibility = visibleIf(!open)
-        // ListView treats a header height of 0 as wrap_content; 1 px keeps the hidden header out of scroll corrections
-        songsHeader.layoutParams.height = if (open) 1 else ViewGroup.LayoutParams.WRAP_CONTENT
-        songsHeader.requestLayout()
-        val list = findViewById<ListView>(R.id.song_list)
-        list.clipToPadding = open
-        list.requestLayout()
-        updateSongsListInsets()
-        fillSongs()
-        if (open) {
-            scrollSongsToSearchTop()
-        } else {
-            findViewById<ListView>(R.id.song_list).setSelection(0)
-        }
-        updateBackRegistration()
-    }
-
-    private fun updateSongsListInsets() {
-        if (!::songsSearch.isInitialized) return
-        val list = findViewById<ListView>(R.id.song_list)
-        val top = if (songsSearch.isOpen) songsSearch.contentHeight else 0
-        val bottom = songsListBottom + if (songsSearch.keyboardVisible) imeBottom else 0
-        list.setPadding(list.paddingLeft, top, list.paddingRight, bottom)
-    }
-
-    /** Puts the first result below the fixed field; the list adds its top padding to a y of zero itself. */
-    private fun scrollSongsToSearchTop() {
-        val list = findViewById<ListView>(R.id.song_list)
-        list.post {
-            if (songsSearch.isOpen) list.setSelectionFromTop(list.headerViewsCount, 0)
-        }
-    }
-
     private fun setUpImeInsets() {
         window.decorView.setOnApplyWindowInsetsListener { _, insets ->
             val visible = insets.isVisible(WindowInsets.Type.ime())
-            imeBottom = if (visible) insets.getInsets(WindowInsets.Type.ime()).bottom else 0
-            if (::songsSearch.isInitialized) songsSearch.setKeyboardVisible(visible)
-            earn.setKeyboardVisible(visible, imeBottom)
-            updateSongsListInsets()
+            val bottom = if (visible) insets.getInsets(WindowInsets.Type.ime()).bottom else 0
+            if (::songsSearch.isInitialized) songsSearch.setKeyboardVisible(visible, bottom)
+            earn.setKeyboardVisible(visible, bottom)
             insets
         }
     }
@@ -833,7 +794,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         songList.show(entries)
         if (::songsSearch.isInitialized) {
             songsSearch.setResultCount(SongOrder.countSongs(entries))
-            updateSongsListInsets()
             songsSearch.keepFocus()
         }
         showCount(progress.count())
