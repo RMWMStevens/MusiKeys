@@ -37,8 +37,6 @@ data class Song(
     /** The words search looks at, built only when a search first needs them. */
     internal val searchWords by lazy { SongSearch.words(title, composer) }
 
-    fun matches(query: String) = SongSearch.matches(this, query)
-
     companion object {
         /** Every song: the ones open from the start, then the ones to earn. The screens sort them with `SongOrder`. */
         val all = listOf(

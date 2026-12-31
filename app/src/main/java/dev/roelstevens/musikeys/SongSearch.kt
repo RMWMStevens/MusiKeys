@@ -12,11 +12,6 @@ object SongSearch {
         return songs.filter { song -> matches(song, terms) }
     }
 
-    fun matches(song: Song, query: String): Boolean {
-        val terms = terms(query)
-        return terms.isEmpty() || matches(song, terms)
-    }
-
     private fun matches(song: Song, terms: List<String>) = terms.all { term ->
         song.searchWords.any { word -> word.startsWith(term) }
     }

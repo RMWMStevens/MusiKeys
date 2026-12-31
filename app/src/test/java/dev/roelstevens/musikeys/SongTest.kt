@@ -82,9 +82,9 @@ class SongTest {
     @Test
     fun matches_syntheticPunctuation_caseAndAccentsDoNotCount() {
         val song = Song("synthetic", "Kaap’ren-Can", "Dvořák")
-        assertTrue(song.matches("KAAP REN CAN"))
-        assertTrue(song.matches("kaaprencan"))
-        assertTrue(song.matches("dvorak"))
-        assertFalse(song.matches("cap ren"))
+        assertEquals(listOf(song), SongSearch.filter(listOf(song), "KAAP REN CAN"))
+        assertEquals(listOf(song), SongSearch.filter(listOf(song), "kaaprencan"))
+        assertEquals(listOf(song), SongSearch.filter(listOf(song), "dvorak"))
+        assertTrue(SongSearch.filter(listOf(song), "cap ren").isEmpty())
     }
 }
