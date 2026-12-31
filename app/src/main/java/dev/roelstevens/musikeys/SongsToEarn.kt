@@ -117,8 +117,11 @@ class SongsToEarn(
     fun searchBack() = if (::search.isInitialized) search.back() else false
 
     fun setKeyboardVisible(visible: Boolean, bottom: Int) {
-        if (::search.isInitialized) search.setKeyboardVisible(visible, bottom)
-        updateUnlock()
+        if (!::search.isInitialized) {
+            updateUnlock()
+            return
+        }
+        search.setKeyboardVisible(visible, bottom)
     }
 
     private fun refresh() {
@@ -139,7 +142,7 @@ class SongsToEarn(
             return
         }
         openButton.visibility = visibleIf(
-            progress.openings > 0 && !keyboardVisible && picked in resultSongs,
+            progress.openings > 0 && picked in resultSongs,
         )
     }
 
@@ -201,7 +204,6 @@ class SongsToEarn(
         need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
         pick(song)
         list.scrollTo(song)  // the picked song can stand far down
-        updateUnlock()
     }
 
     private fun pick(song: Song) {
@@ -224,14 +226,10 @@ class SongsToEarn(
             }
         }
         markRows()
-        updateUnlock()
     }
 
     fun stopListening() {
-        if (!playing) {
-            updateUnlock()
-            return
-        }
+        if (!playing) return
         waiting = false
         if (listening) {
             listening = false
@@ -241,6 +239,5 @@ class SongsToEarn(
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
         markRows()
-        updateUnlock()
     }
 }
