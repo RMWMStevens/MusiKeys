@@ -10,15 +10,15 @@ import android.widget.TextView
 
 /**
  * The songs of one screen in [list], which makes only the rows in view: hundreds of songs then cost no more than
- * a screen full of them. [header] is what stands above the songs: it stands in the layout and moves into the
- * list here. So look its views up first, and after this in [header] itself.
+ * a screen full of them. A non-null [header] stands in the layout and moves into the list here, so look its views
+ * up first. A fixed header stays outside and passes null.
  * Headings are set in [headingFace] ("Locked") and [levelFace] (Easy, Medium, Hard).
  * [dress] sets up a new row, and [bind] fills it for a song, also a row that held another song before. A row
  * shows the rectangles of its level, unless the list is in groups: then the headings do.
  */
 class SongList(
     private val list: ListView,
-    header: View,
+    header: View?,
     private val dress: (View) -> Unit,
     private val bind: (View, Song) -> Unit,
     private val headingFace: (TextView) -> Unit,
@@ -29,13 +29,15 @@ class SongList(
     private var grouped = false
 
     init {
-        (header.parent as ViewGroup).removeView(header)
-        // The layout's own kind: a list that has not shown the header yet, scrolled far down, crashes on it
-        header.layoutParams = AbsListView.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        )
-        list.addHeaderView(header, null, false)
+        if (header != null) {
+            (header.parent as ViewGroup).removeView(header)
+            // The layout's own kind: a list that has not shown the header yet, scrolled far down, crashes on it
+            header.layoutParams = AbsListView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            )
+            list.addHeaderView(header, null, false)
+        }
         list.itemsCanFocus = true  // a keyboard or switch user reaches each row
         list.adapter = this
     }

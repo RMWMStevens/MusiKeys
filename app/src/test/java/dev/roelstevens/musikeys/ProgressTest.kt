@@ -81,6 +81,14 @@ class ProgressTest {
     }
 
     @Test
+    fun rowOpenings_noneAvailableOneTwoAndAllUnlocked() {
+        assertEquals(0, Save(worth(2)).progress.rowOpenings())
+        assertEquals(1, Save(worth(4)).progress.rowOpenings())
+        assertEquals(2, Save(worth(8)).progress.rowOpenings())
+        assertEquals(null, Save(worth(allStars), opened(toEarn.size)).progress.rowOpenings())
+    }
+
+    @Test
     fun after_aPlayThatEarnsAnOpening_saysSoAndTheStarsForTheNext() {
         assertEquals(After.NewOpening(1, towardsNext = 1), Save(worth(4)).progress.after(before = 0))
         assertEquals(After.NewOpening(2, towardsNext = 0), Save(worth(6)).progress.after(before = 1))

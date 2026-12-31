@@ -28,13 +28,13 @@ class SearchBar(
         private set
     var keyboardVisible = false
         private set
+    val keyboardInset get() = if (keyboardVisible) imeBottom else 0
 
     private val back = header.findViewById<View>(R.id.search_back)
     private val input = header.findViewById<EditText>(R.id.search_input)
     private val clear = header.findViewById<View>(R.id.search_clear)
     private val count = header.findViewById<TextView>(R.id.search_count)
     private val contentHeight get() = header.layoutParams.height
-    private val listBottom = list.paddingBottom
     private val ime = activity.getSystemService(InputMethodManager::class.java)
     private var imeBottom = 0
     private var writing = false
@@ -136,8 +136,8 @@ class SearchBar(
 
     private fun updateListInsets() {
         val top = if (isOpen) contentHeight else 0
-        val bottom = listBottom + if (keyboardVisible) imeBottom else 0
-        list.setPadding(list.paddingLeft, top, list.paddingRight, bottom)
+        // MainActivity owns the bottom inset: the row, panel and keyboard never add up twice
+        list.setPadding(list.paddingLeft, top, list.paddingRight, list.paddingBottom)
     }
 
     /** Puts the first result below the fixed field; the list adds its top padding to a y of zero itself. */

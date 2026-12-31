@@ -46,6 +46,13 @@ class Progress(
         else -> Count.Stars(towardsNext)
     }
 
+    /** How many songs the bottom row can unlock: null when none are locked, 0 when the stars are not enough. */
+    fun rowOpenings(): Int? = when (val count = count()) {
+        is Count.ToOpen -> count.songs
+        is Count.Stars -> 0
+        Count.AllOpen -> null
+    }
+
     /** What the end screen says about a play. [before] is how many openings there were before it. */
     fun after(before: Int): After = when {
         openings > before -> After.NewOpening(openings, towardsNext.takeIf { openings < locked.size })

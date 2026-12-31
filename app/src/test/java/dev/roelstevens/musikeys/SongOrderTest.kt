@@ -78,6 +78,12 @@ class SongOrderTest {
     }
 
     @Test
+    fun songs_notSearching_hasOnlyUnlockedSongs() {
+        val entries = SongOrder.songs(open, listOf(song("locked")), SongSort.AToZ, false, searching = false) { 0 }
+        assertEquals(listOf("A", "b", "c", "d"), titles(entries))
+    }
+
+    @Test
     fun countSongs_noResults_isZero() {
         assertEquals(0, SongOrder.countSongs(SongOrder.songs(emptyList(), emptyList(), SongSort.AToZ, true) { 0 }))
     }
