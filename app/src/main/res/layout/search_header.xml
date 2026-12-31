@@ -4,6 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="@dimen/search_header_empty_height"
+    android:clickable="true"
+    android:importantForAccessibility="no"
     android:visibility="gone"
     tools:ignore="MergeRootFrame">
 
