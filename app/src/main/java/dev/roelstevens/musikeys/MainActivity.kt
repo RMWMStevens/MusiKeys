@@ -992,7 +992,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (count == Count.AllOpen) {
             songsHeader.findViewById<TextView>(R.id.count_text).text = getString(R.string.all_open)
         }
-        if (count is Count.ToOpen) songsHeader.findViewById<View>(R.id.stars_text).visibility = View.GONE
+        if (count is Count.ToOpen) {
+            songsHeader.findViewById<View>(R.id.stars_text).visibility = View.GONE
+            songsHeader.findViewById<View>(R.id.stars_about).stateDescription = getString(R.string.hidden)
+        }
     }
 
     private fun updateRowLabel() {
