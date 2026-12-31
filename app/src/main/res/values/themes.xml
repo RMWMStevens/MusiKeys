@@ -2,6 +2,8 @@
 <resources>
     <!-- How far the lowest button of a screen stands above the bottom edge -->
     <dimen name="bottom_gap">56dp</dimen>
+    <dimen name="search_header_empty_height">170dp</dimen>
+    <dimen name="search_header_height">214dp</dimen>
 
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>

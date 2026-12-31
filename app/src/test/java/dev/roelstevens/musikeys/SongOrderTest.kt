@@ -62,4 +62,23 @@ class SongOrderTest {
     fun songs_noneLocked_hasNoLockedHeading() {
         assertEquals(listOf("b", "c"), titles(SongOrder.songs(open.take(2), emptyList(), SongSort.AToZ, false) { 0 }))
     }
+
+    @Test
+    fun songs_filtered_keepsOrderAndDropsEmptyHeadings() {
+        val unlocked = listOf(song("Bach", easy), song("Other", hard))
+        val locked = listOf(song("Bach locked", hard), song("Other locked", easy))
+        val entries = SongOrder.songs(
+            SongSearch.filter(unlocked, "bach"),
+            SongSearch.filter(locked, "bach"),
+            SongSort.AToZ,
+            true,
+        ) { 0 }
+        assertEquals(listOf("[Easy]", "Bach", "[Locked]", "[Hard]", "Bach locked"), titles(entries))
+        assertEquals(2, SongOrder.countSongs(entries))
+    }
+
+    @Test
+    fun countSongs_noResults_isZero() {
+        assertEquals(0, SongOrder.countSongs(SongOrder.songs(emptyList(), emptyList(), SongSort.AToZ, true) { 0 }))
+    }
 }

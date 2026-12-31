@@ -339,6 +339,7 @@
                 android:paddingBottom="8dp">
 
                 <LinearLayout
+                    android:id="@+id/songs_title_bar"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
@@ -351,33 +352,53 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:accessibilityHeading="true"
+                        android:autoSizeMaxTextSize="32sp"
+                        android:autoSizeMinTextSize="18sp"
+                        android:autoSizeTextType="uniform"
+                        android:maxLines="1"
                         android:text="@string/songs"
                         android:textColor="@color/ink"
                         android:textSize="32sp" />
 
-                    <ImageButton
-                        android:id="@+id/open_order"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/press_circle"
-                        android:contentDescription="@string/order_songs"
-                        android:src="@drawable/icon_sort" />
+                    <LinearLayout
+                        android:id="@+id/songs_actions"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                    <ImageButton
-                        android:id="@+id/open_statistics"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/press"
-                        android:contentDescription="@string/statistics"
-                        android:src="@drawable/icon_statistics" />
+                        <ImageButton
+                            android:id="@+id/open_search"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/press_circle"
+                            android:contentDescription="@string/search"
+                            android:src="@drawable/icon_search" />
 
-                    <ImageButton
-                        android:id="@+id/open_settings"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/press"
-                        android:contentDescription="@string/settings"
-                        android:src="@drawable/icon_settings" />
+                        <ImageButton
+                            android:id="@+id/open_order"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/press_circle"
+                            android:contentDescription="@string/order_songs"
+                            android:src="@drawable/icon_sort" />
+
+                        <ImageButton
+                            android:id="@+id/open_statistics"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/press"
+                            android:contentDescription="@string/statistics"
+                            android:src="@drawable/icon_statistics" />
+
+                        <ImageButton
+                            android:id="@+id/open_settings"
+                            android:layout_width="48dp"
+                            android:layout_height="48dp"
+                            android:background="@drawable/press"
+                            android:contentDescription="@string/settings"
+                            android:src="@drawable/icon_settings" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- The stars towards the next song, or what they can open. The (i) stays right after the text,
@@ -436,6 +457,13 @@
                     android:visibility="gone" />
             </LinearLayout>
         </FrameLayout>
+
+        <ViewStub
+            android:id="@+id/songs_search_stub"
+            android:layout="@layout/search_header"
+            android:inflatedId="@+id/songs_search_header"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/search_header_empty_height" />
     </FrameLayout>
 
     <LinearLayout
@@ -498,10 +526,29 @@
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:accessibilityHeading="true"
+                        android:autoSizeMaxTextSize="32sp"
+                        android:autoSizeMinTextSize="18sp"
+                        android:autoSizeTextType="uniform"
+                        android:maxLines="1"
                         android:textColor="@color/ink"
                         android:textSize="32sp" />
+
+                    <ImageButton
+                        android:id="@+id/earn_open_search"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/press_circle"
+                        android:contentDescription="@string/search"
+                        android:src="@drawable/icon_search" />
                 </LinearLayout>
             </FrameLayout>
+
+            <ViewStub
+                android:id="@+id/earn_search_stub"
+                android:layout="@layout/search_header"
+                android:inflatedId="@+id/earn_search_header"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/search_header_empty_height" />
         </FrameLayout>
 
         <View
@@ -510,6 +557,7 @@
             android:background="#2EFFFFFF" />
 
         <LinearLayout
+            android:id="@+id/earn_bottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/ground"

@@ -6,7 +6,7 @@ I made it for myself and my friends. It's an original game: the look, the note p
 
 Nine songs are unlocked from the start, and the app keeps your best result of each. Every 3 stars unlock 1 more song of your choice out of 215, with sea shanties among them; you can listen to each of them first. No internet permission, no ads, no payments.
 
-Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
+Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The magnifier left of the order button finds songs by the start of words in the title or composer, ignoring capitals, accents and punctuation. Locked songs has the same search. Nothing you type is saved. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
 
 The button with three bars in the song list opens your statistics: your best rounds, time played, most played and hardest songs, and your stars. For that the app keeps one line for each round in which you hit a tile: the date and time, the song and its speed, the round, the tiles hit and how many the song has, why it stopped and how long you played. It stays on your phone and in the backup.
 

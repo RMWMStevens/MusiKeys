@@ -29,6 +29,7 @@ import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ListView
+import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.RadioButton
 import android.widget.RadioGroup
@@ -175,6 +176,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var timingScreen: TimingScreen? = null  // built when the Timing screen inflates
     private lateinit var songList: SongList
     private lateinit var songsHeader: View  // inside the list, so its views are looked up in it
+    private lateinit var songsSearch: SearchBar
+    private var songsListBottom = 0
+    private var imeBottom = 0
+    private var songsTitleLarge = false
 
     private var screen = Screen.Songs
     private var song = Song.all.first()
@@ -226,6 +231,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // The whole screen from the first frame: a surface that changes size later means drawing every picture twice
         window.setDecorFitsSystemWindows(false)
         window.attributes = window.attributes.apply { fitInsetsTypes = 0 }
+        // The keyboard must not resize the drawing surface; the song lists take its inset themselves
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING)
         setContentView(R.layout.main)
         field = findViewById(R.id.field)
         songs = findViewById(R.id.songs)
@@ -242,6 +249,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         )
         dress()
         setUpSongs()
+        setUpImeInsets()
         audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
 
         Native.attach(this, applicationContext)
@@ -378,11 +386,12 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Called after [dress]: what stands above the songs moves into the list here. */
     private fun setUpSongs() {
         songsHeader = findViewById(R.id.songs_header)
+        songsListBottom = findViewById<ListView>(R.id.song_list).paddingBottom
         findViewById<View>(R.id.open_statistics).setOnClickListener { show(Screen.Statistics) }
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
         setUpOrder()
         val choose = View.OnClickListener {
-            val first = lockedEntries().firstNotNullOf { (it as? Entry.Row)?.song }
+            val first = lockedEntries("").firstNotNullOf { (it as? Entry.Row)?.song }
             showSongsToEarn(first, play = false)
         }
         findViewById<View>(R.id.choose_a_song).setOnClickListener(choose)
@@ -392,6 +401,85 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         songList = SongList(
             findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow, { it.typeface = serif },
         ) { it.typeface = bold }
+        findViewById<View>(R.id.open_search).setOnClickListener { openSongsSearch() }
+        setSongsTitleLayout()
+    }
+
+    /** Inflates the search field on first use, so the cold start does not pay for it. */
+    private fun openSongsSearch() {
+        if (!::songsSearch.isInitialized) {
+            val searchHeader = findViewById<ViewStub>(R.id.songs_search_stub).inflate()
+            songsSearch = SearchBar(
+                activity = this,
+                header = searchHeader,
+                back = searchHeader.findViewById(R.id.search_back),
+                input = searchHeader.findViewById(R.id.search_input),
+                clear = searchHeader.findViewById(R.id.search_clear),
+                count = searchHeader.findViewById(R.id.search_count),
+                onQuery = { fillSongs() },
+                onOpenChange = { setSongsSearchOpen(it) },
+                onKeyboardChange = { updateSongsListInsets() },
+            )
+            songsSearch.setFaces(plain)
+        }
+        songsSearch.open()
+    }
+
+    private fun setSongsSearchOpen(open: Boolean) {
+        songsHeader.visibility = visibleIf(!open)
+        // ListView treats a header height of 0 as wrap_content; 1 px keeps the hidden header out of scroll corrections
+        songsHeader.layoutParams.height = if (open) 1 else ViewGroup.LayoutParams.WRAP_CONTENT
+        songsHeader.requestLayout()
+        findViewById<ListView>(R.id.song_list).requestLayout()
+        updateSongsListInsets()
+        fillSongs()
+        if (!open) findViewById<ListView>(R.id.song_list).setSelection(0)
+        updateBackRegistration()
+    }
+
+    private fun updateSongsListInsets() {
+        if (!::songsSearch.isInitialized) return
+        val list = findViewById<ListView>(R.id.song_list)
+        val top = if (songsSearch.isOpen) songsSearch.contentHeight else 0
+        val bottom = songsListBottom + if (songsSearch.keyboardVisible) imeBottom else 0
+        list.setPadding(list.paddingLeft, top, list.paddingRight, bottom)
+    }
+
+    /** Puts the first result below the fixed field; the list adds its top padding to a y of zero itself. */
+    private fun scrollSongsToSearchTop() {
+        val list = findViewById<ListView>(R.id.song_list)
+        list.post {
+            if (songsSearch.isOpen) list.setSelectionFromTop(list.headerViewsCount, 0)
+        }
+    }
+
+    private fun setUpImeInsets() {
+        window.decorView.setOnApplyWindowInsetsListener { _, insets ->
+            val visible = insets.isVisible(WindowInsets.Type.ime())
+            imeBottom = if (visible) insets.getInsets(WindowInsets.Type.ime()).bottom else 0
+            if (::songsSearch.isInitialized) songsSearch.setKeyboardVisible(visible)
+            earn.setKeyboardVisible(visible, imeBottom)
+            updateSongsListInsets()
+            insets
+        }
+    }
+
+    /** At a large font size the title gets its own line, so all four actions keep their 48 dp targets. */
+    private fun setSongsTitleLayout() {
+        val large = resources.configuration.fontScale >= 1.5f
+        if (large == songsTitleLarge) return
+        songsTitleLarge = large
+        val bar = findViewById<LinearLayout>(R.id.songs_title_bar)
+        val title = findViewById<TextView>(R.id.songs_title)
+        val actions = findViewById<LinearLayout>(R.id.songs_actions)
+        bar.orientation = if (large) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        title.layoutParams = (title.layoutParams as LinearLayout.LayoutParams).apply {
+            width = if (large) ViewGroup.LayoutParams.MATCH_PARENT else 0
+            weight = if (large) 0f else 1f
+        }
+        (actions.layoutParams as LinearLayout.LayoutParams).width =
+            if (large) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+        actions.gravity = if (large) Gravity.END or Gravity.CENTER_VERTICAL else Gravity.CENTER_VERTICAL
     }
 
     /** The order button and its menu: the order of both song lists, and whether they stand in groups. */
@@ -445,7 +533,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    private fun lockedEntries() = SongOrder.locked(progress.locked, settings.songSort, settings.groupByDifficulty)
+    private fun lockedEntries(query: String): List<Entry> {
+        val songs = if (query.isEmpty()) progress.locked else SongSearch.filter(progress.locked, query)
+        return SongOrder.locked(songs, settings.songSort, settings.groupByDifficulty)
+    }
 
     /** The Settings screen inflates the first time it opens, so the cold start does not pay for its views. */
     private fun ensureSettings() {
@@ -626,6 +717,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         if (screen == Screen.Line && next != Screen.Line) Native.stopTiming()
         val changed = screen != next
         screen = next
+        // A search keeps its query on Songs, but not an open keyboard on another screen
+        if (next != Screen.Songs && ::songsSearch.isInitialized) songsSearch.hideKeyboard()
+        if (next != Screen.Earn) earn.hideSearchKeyboard()
         // Listening stops when the player goes elsewhere
         if (next != Screen.Earn) earn.stopListening()
         if (next == Screen.Settings) {
@@ -654,15 +748,20 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         } else {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        // Back goes towards the songs; on the songs themselves it leaves the app
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && backRegistered != (next != Screen.Songs)) {
-            backRegistered = next != Screen.Songs
-            val callback = backCallback as OnBackInvokedCallback
-            if (backRegistered) {
-                onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
-            } else {
-                onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
-            }
+        updateBackRegistration()
+    }
+
+    /** Back goes towards the songs, but an active search on Songs gets the first two presses. */
+    private fun updateBackRegistration() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val needed = screen != Screen.Songs || (::songsSearch.isInitialized && songsSearch.isOpen)
+        if (backRegistered == needed) return
+        backRegistered = needed
+        val callback = backCallback as OnBackInvokedCallback
+        if (backRegistered) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+        } else {
+            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
         }
     }
 
@@ -694,6 +793,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun back() {
+        if (screen == Screen.Songs && ::songsSearch.isInitialized && songsSearch.back()) return
+        if (screen == Screen.Earn && earn.searchBack()) return
         when (screen) {
             Screen.Playing -> stopSong()
             Screen.Stopping, Screen.Great -> showEnd()
@@ -708,25 +809,41 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fillSongs() {
-        // The locked songs stand under "Locked"
+        // Filter before SongOrder, so the order, groups and headings are those of the results
+        val query = if (::songsSearch.isInitialized) songsSearch.query else ""
         val (open, locked) = Song.all.partition { progress.isOpen(it) }
-        songList.show(
-            SongOrder.songs(open, locked, settings.songSort, settings.groupByDifficulty, progress::starsOf),
+        val matchingOpen = if (query.isEmpty()) open else SongSearch.filter(open, query)
+        val matchingLocked = if (query.isEmpty()) locked else SongSearch.filter(locked, query)
+        val entries = SongOrder.songs(
+            matchingOpen,
+            matchingLocked,
+            settings.songSort,
+            settings.groupByDifficulty,
+            progress::starsOf,
         )
+        songList.show(entries)
+        if (::songsSearch.isInitialized) {
+            songsSearch.setResultCount(SongOrder.countSongs(entries))
+            updateSongsListInsets()
+            songsSearch.keepFocus()
+            if (songsSearch.isOpen) scrollSongsToSearchTop()
+        }
         showCount(progress.count())
     }
 
     /** What stands above the list: the stars towards the next song, or what they can open. */
     private fun showCount(count: Count) {
+        val searching = ::songsSearch.isInitialized && songsSearch.isOpen
         val stars = songsHeader.findViewById<StarsView>(R.id.count_stars)
-        stars.visibility = visibleIf(count is Count.Stars)
+        stars.visibility = visibleIf(count is Count.Stars && !searching)
         if (count is Count.Stars) stars.count = count.towardsNext
         songsHeader.findViewById<TextView>(R.id.count_text).text = when (count) {
             is Count.Stars -> getString(R.string.stars_of_three, count.towardsNext)
             is Count.ToOpen -> resources.getQuantityString(R.plurals.songs_to_open, count.songs, count.songs)
             Count.AllOpen -> getString(R.string.all_open)
         }
-        songsHeader.findViewById<View>(R.id.choose_a_song).visibility = visibleIf(count is Count.ToOpen)
+        songsHeader.findViewById<View>(R.id.choose_a_song).visibility =
+            visibleIf(count is Count.ToOpen && !searching)
     }
 
     /** The locked songs with [picked] picked; [play] after a tap on that song itself. */
@@ -770,6 +887,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onResume() {
         super.onResume()
+        setSongsTitleLayout()
         // Opened here so the first note is not late; `takeSound` says so when it could not be
         Native.openSound()
         pushOutput()
@@ -972,7 +1090,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
-        if (screen == Screen.Songs) super.onBackPressed() else back()
+        if (screen == Screen.Songs && (!::songsSearch.isInitialized || !songsSearch.isOpen)) {
+            super.onBackPressed()
+        } else {
+            back()
+        }
     }
 
     /** Called on the draw thread when a song ends on its own: a missed tile, or the last note has rung. */
