@@ -580,6 +580,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** The row, panel and keyboard each add their own height once, on the list that is actually shown. */
     private fun updateListInsets() {
         val panel = if (earn.panelVisible) earn.bottom.height else 0
+        val listBottom = if (searching && earn.panelVisible) 0 else songListBottom
         val headerHeight = rowHeaderHeight()
         val row = if (!searching && (!rowOpen || rowAnimating) && earnScreen.visibility == View.VISIBLE) {
             headerHeight
@@ -589,7 +590,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val ime = if (::songsSearch.isInitialized) songsSearch.keyboardInset else 0
         songListView.setPadding(
             songListView.paddingLeft, songListView.paddingTop, songListView.paddingRight,
-            songListBottom + row + panel + ime,
+            listBottom + row + panel + ime,
         )
         pickListView.setPadding(
             pickListView.paddingLeft, 0, pickListView.paddingRight, pickListBottom + panel,
