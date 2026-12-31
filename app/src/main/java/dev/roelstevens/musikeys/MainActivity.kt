@@ -1059,11 +1059,16 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
         val target = if (rowOpen) 0f else (songs.height - headerHeight).toFloat()
         val chevron = findViewById<View>(R.id.earn_chevron)
+        val rule = findViewById<View>(R.id.earn_rule)
+        // The rule marks the row's top edge while closed and the header's bottom edge when open.
+        val ruleTarget = if (rowOpen) (headerHeight - rule.measuredHeight).toFloat() else 0f
         earnScreen.animate().cancel()
         chevron.animate().cancel()
+        rule.animate().cancel()
         if (!animate || lessMotionNow()) {
             earnScreen.translationY = target
             chevron.rotation = if (rowOpen) 90f else -90f
+            rule.translationY = ruleTarget
             rowAnimating = false
             updatePageVisibility()
             afterRowMove(restoreScroll)
@@ -1077,6 +1082,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             afterRowMove(restoreScroll)
         }.start()
         chevron.animate().rotation(if (rowOpen) 90f else -90f).setDuration(150).start()
+        rule.animate().translationY(ruleTarget).setDuration(150).start()
     }
 
     private fun afterRowMove(restoreScroll: Boolean) {

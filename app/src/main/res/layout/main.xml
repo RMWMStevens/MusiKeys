@@ -526,9 +526,10 @@
                 </LinearLayout>
 
                 <View
+                    android:id="@+id/earn_rule"
                     android:layout_width="match_parent"
                     android:layout_height="2dp"
-                    android:layout_gravity="bottom"
+                    android:layout_gravity="top"
                     android:background="@color/gold"
                     android:importantForAccessibility="no" />
             </FrameLayout>
