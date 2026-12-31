@@ -1,0 +1,47 @@
+package dev.roelstevens.musikeys
+
+import android.view.LayoutInflater
+import android.view.View
+import android.widget.FrameLayout
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class MainActivityTest {
+    @Test
+    fun showCount_openExplanationThenUnlock_resetsHiddenState() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).get()
+        val root = FrameLayout(activity)
+        LayoutInflater.from(activity).inflate(R.layout.main, root)
+        val header = root.findViewById<View>(R.id.songs_header)
+        MainActivity::class.java.getDeclaredField("songsHeader").apply {
+            isAccessible = true
+            set(activity, header)
+        }
+        header.setUpAbout(R.id.stars_about, R.id.stars_text)
+        val showCount = MainActivity::class.java.getDeclaredMethod("showCount", Count::class.java).apply {
+            isAccessible = true
+        }
+        val about = header.findViewById<View>(R.id.stars_about)
+        val explanation = header.findViewById<View>(R.id.stars_text)
+
+        showCount.invoke(activity, Count.Stars(0))
+        about.performClick()
+        assertEquals(View.VISIBLE, explanation.visibility)
+        assertEquals(activity.getString(R.string.shown), about.stateDescription)
+
+        showCount.invoke(activity, Count.ToOpen(1))
+        showCount.invoke(activity, Count.Stars(0))
+
+        assertEquals(View.GONE, explanation.visibility)
+        assertEquals(activity.getString(R.string.hidden), about.stateDescription)
+        about.performClick()
+        assertEquals(View.VISIBLE, explanation.visibility)
+        assertEquals(activity.getString(R.string.shown), about.stateDescription)
+    }
+}

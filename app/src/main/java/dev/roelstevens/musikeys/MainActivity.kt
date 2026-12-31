@@ -58,7 +58,7 @@ fun endsSound(focusChange: Int): Boolean =
  * lifts, and keeps the best results, the opened songs and the rounds played.
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
-    private enum class Screen { Songs, Earn, Statistics, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
+    private enum class Screen { Songs, Statistics, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
 
     private val worker = Executors.newSingleThreadExecutor()
     // The plays' own thread: the other one reads the songs at the start, and the statistics must not wait for that
@@ -175,8 +175,20 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var earn: SongsToEarn
     private var timingScreen: TimingScreen? = null  // built when the Timing screen inflates
     private lateinit var songList: SongList
+    private var lockedListAdapter: SongList? = null
+    private lateinit var songListView: ListView
+    private lateinit var pickListView: ListView
     private lateinit var songsHeader: View  // inside the list, so its views are looked up in it
     private lateinit var songsSearch: SearchBar
+    private val searching get() = ::songsSearch.isInitialized && songsSearch.isOpen
+    private var songsCount: Count = Count.Stars(0)
+    private var rowOpen = false
+    private var rowAnimating = false
+    private var searchSongs = listOf<Song>()
+    private var savedListPosition = 0
+    private var savedListTop = 0
+    private var songListBottom = 0
+    private var pickListBottom = 0
 
     private var screen = Screen.Songs
     private var song = Song.all.first()
@@ -185,6 +197,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private var drawnFor: Triple<Int, Int, Boolean>? = null
     private var autoplayWaits = false
     private var backRegistered = false
+    private var menuTransition: MenuTransition? = null
+
+    private data class MenuTransition(
+        val old: View,
+        val next: View,
+        val oldFocusability: Int,
+    )
 
     private val showEndLater = Runnable { showEnd() }
     private var ending: Ending? = null
@@ -241,8 +260,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         end = findViewById(R.id.end)
         earnScreen = findViewById(R.id.earn)
         earn = SongsToEarn(
-            this, progress, ::dressRow, ::takeSound, ::giveSoundBack, ::choose, { settings.speed.percent },
-            ::lockedEntries,
+            this, progress, ::takeSound, ::giveSoundBack, ::choose, { settings.speed.percent },
+            ::panelAllowed, ::lockedStateChanged, ::panelChanged, ::lessMotionNow,
         )
         dress()
         setUpSongs()
@@ -293,7 +312,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 serif to listOf(R.id.songs_title, R.id.tune, R.id.percent, R.id.end_title),
                 plain to listOf(R.id.ask_text, R.id.best, R.id.end_line, R.id.stars_text, R.id.speed_only),
                 bold to listOf(
-                    R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.choose_a_song, R.id.open_choose,
+                    R.id.play, R.id.again, R.id.to_songs, R.id.count_text, R.id.open_choose,
                     R.id.ask_speed, R.id.ask_speed_up, R.id.round, R.id.end_speed_label, R.id.end_slow,
                     R.id.end_normal, R.id.end_fast,
                 ),
@@ -333,34 +352,40 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         row.accessibilityDelegate = AsButton
     }
 
-    /** A row of the songs screen: the stars of an open song, or the lock of one still to earn. */
+    /** A row of either song list. Locked rows share their play/stop binding with search results. */
     private fun bindRow(row: View, entry: Song) {
-        val open = progress.isOpen(entry)
+        if (!progress.isOpen(entry)) {
+            earn.bindRow(row, entry) {
+                if (::songsSearch.isInitialized) songsSearch.hideKeyboard()
+            }
+            return
+        }
+        row.setBackgroundResource(R.drawable.row)
+        row.isActivated = false
+        row.stateDescription = null
+        row.findViewById<View>(R.id.row_result).visibility = View.VISIBLE
+        row.findViewById<View>(R.id.row_sign).visibility = View.GONE
+        row.findViewById<TextView>(R.id.row_title).setTextColor(getColor(R.color.ink))
+        row.findViewById<TextView>(R.id.row_composer).setTextColor(getColor(R.color.quiet))
         val stars = progress.starsOf(entry)
         row.findViewById<StarsView>(R.id.row_stars).apply {
-            visibility = visibleIf(open)
+            visibility = View.VISIBLE
             count = stars
         }
-        row.findViewById<View>(R.id.row_lock).visibility = visibleIf(!open)
         // From round 2 on: a song played whole once has its 3 stars to say that
-        val best = bestRoundOf(entry.id).takeIf { open && it.round > 1 }
+        val best = bestRoundOf(entry.id).takeIf { it.round > 1 }
         row.findViewById<TextView>(R.id.row_round).apply {
             visibility = visibleIf(best != null)
             text = best?.let(::roundText)
         }
-        row.contentDescription =
-            if (open) {
-                val spoken = getString(R.string.song_row, entry.title, spokenBy(row, entry), stars)
-                if (best == null) spoken else "$spoken, ${spokenRound(best)}"
-            } else {
-                getString(R.string.locked_row, entry.title, spokenBy(row, entry))
-            }
+        val spoken = getString(R.string.song_row, entry.title, spokenBy(row, entry), stars)
+        row.contentDescription = if (best == null) spoken else "$spoken, ${spokenRound(best)}"
         row.setOnClickListener { openSong(entry) }
     }
 
-    /** A tap on a song in a list: to its screen, or to the locked songs while it is still to earn. */
+    /** A tap on an unlocked song opens it; a locked one comes only from Statistics. */
     private fun openSong(entry: Song) {
-        if (progress.isOpen(entry)) choose(entry) else showSongsToEarn(entry, play = true)
+        if (progress.isOpen(entry)) choose(entry) else showSongsToEarn(entry)
     }
 
     private fun bestRoundOf(id: String) = BestRound(
@@ -386,38 +411,42 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         findViewById<View>(R.id.open_statistics).setOnClickListener { show(Screen.Statistics) }
         findViewById<View>(R.id.open_settings).setOnClickListener { show(Screen.Settings) }
         setUpOrder()
-        val choose = View.OnClickListener {
-            val first = lockedEntries("").firstNotNullOf { (it as? Entry.Row)?.song }
-            showSongsToEarn(first, play = false)
-        }
-        findViewById<View>(R.id.choose_a_song).setOnClickListener(choose)
-        findViewById<View>(R.id.open_choose).setOnClickListener(choose)
-        findViewById<View>(R.id.earn_back).setOnClickListener { showSongs() }
+        findViewById<View>(R.id.open_choose).setOnClickListener { showSongs(rowOpen = true) }
         window.decorView.setUpAbout(R.id.stars_about, R.id.stars_text)
+        songListView = findViewById(R.id.song_list)
+        songListBottom = songListView.paddingBottom
         songList = SongList(
-            findViewById(R.id.song_list), songsHeader, ::dressRow, ::bindRow, { it.typeface = serif },
+            songListView, songsHeader, ::dressRow, ::bindRow, { it.typeface = serif },
         ) { it.typeface = bold }
+        pickListView = findViewById(R.id.pick_list)
+        pickListBottom = pickListView.paddingBottom
+        earn.header.accessibilityDelegate = AsButton
+        earn.header.setOnClickListener { setRowOpen(!rowOpen) }
+        findViewById<View>(R.id.earn_open_search).setOnClickListener { openSongsSearch() }
         findViewById<View>(R.id.open_search).setOnClickListener { openSongsSearch() }
         setSongsTitleLayout()
     }
 
-    /** Inflates the search field on first use, so the cold start does not pay for it. */
+    /** Inflates the one search field on first use, so the cold start does not pay for it. */
     private fun openSongsSearch() {
+        if (rowOpen) setRowOpen(false, animate = false)
         if (!::songsSearch.isInitialized) {
-            val list = findViewById<ListView>(R.id.song_list)
             songsSearch = SearchBar(
                 activity = this,
                 header = findViewById<ViewStub>(R.id.songs_search_stub).inflate(),
-                list = list,
+                list = songListView,
                 listHeader = songsHeader,
                 onChange = ::fillSongs,
                 onOpenChange = { open ->
                     if (!open) {
-                        list.setSelection(0)
+                        earn.clear()
+                        placeRow(animate = false)
+                        songListView.setSelection(0)
                     }
                     updateBackRegistration()
+                    updateListInsets()
                 },
-                onKeyboardChange = null,
+                onKeyboardChange = ::searchKeyboardChanged,
             )
             songsSearch.setFaces(plain)
         }
@@ -428,10 +457,38 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         window.decorView.setOnApplyWindowInsetsListener { _, insets ->
             val visible = insets.isVisible(WindowInsets.Type.ime())
             val bottom = if (visible) insets.getInsets(WindowInsets.Type.ime()).bottom else 0
-            if (::songsSearch.isInitialized) songsSearch.setKeyboardVisible(visible, bottom)
-            earn.setKeyboardVisible(visible, bottom)
+            if (::songsSearch.isInitialized) {
+                songsSearch.setKeyboardVisible(visible, bottom)
+            }
+            updateListInsets()
             insets
         }
+    }
+
+    private fun searchKeyboardChanged() {
+        if (::songsSearch.isInitialized && songsSearch.keyboardVisible) earn.stopListening()
+        earn.refreshPanel(animate = false)
+        updateListInsets()
+    }
+
+    private fun panelAllowed(): Boolean {
+        if (::songsSearch.isInitialized && songsSearch.keyboardVisible) return false
+        if (searching) return earn.picked?.let { it in searchSongs } == true
+        return rowOpen
+    }
+
+    private fun lockedStateChanged() {
+        for ((row, song) in songList.rows()) {
+            if (!progress.isOpen(song)) earn.mark(row, song)
+        }
+        for ((row, song) in lockedListAdapter?.rows().orEmpty()) {
+            if (!progress.isOpen(song)) earn.mark(row, song)
+        }
+    }
+
+    private fun panelChanged() {
+        updateListInsets()
+        ensurePickedVisible()
     }
 
     /** At a large font size the title gets its own line, so all four actions keep their 48 dp targets. */
@@ -500,9 +557,67 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    private fun lockedEntries(query: String): List<Entry> {
-        val songs = if (query.isEmpty()) progress.locked else SongSearch.filter(progress.locked, query)
-        return SongOrder.locked(songs, settings.songSort, settings.groupByDifficulty)
+    private fun lockedEntries() = SongOrder.locked(progress.locked, settings.songSort, settings.groupByDifficulty)
+
+    /** The locked adapter is built on first use, so the cold start does not pay for it. */
+    private fun lockedList(): SongList {
+        lockedListAdapter?.let { return it }
+        return SongList(pickListView, null, ::dressRow, ::bindRow, {}) { it.typeface = bold }.also {
+            lockedListAdapter = it
+        }
+    }
+
+    /** Current wrapping height, including a label or Search visibility change not laid out yet. */
+    private fun rowHeaderHeight(): Int {
+        if (songs.width == 0) return 0
+        earn.header.measure(
+            View.MeasureSpec.makeMeasureSpec(songs.width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        return earn.header.measuredHeight
+    }
+
+    /** The row, panel and keyboard each add their own height once, on the list that is actually shown. */
+    private fun updateListInsets() {
+        val panel = if (earn.panelVisible) earn.bottom.height else 0
+        val listBottom = if (searching && earn.panelVisible) 0 else songListBottom
+        val headerHeight = rowHeaderHeight()
+        val row = if (!searching && (!rowOpen || rowAnimating) && earnScreen.visibility == View.VISIBLE) {
+            headerHeight
+        } else {
+            0
+        }
+        val ime = if (::songsSearch.isInitialized) songsSearch.keyboardInset else 0
+        songListView.setPadding(
+            songListView.paddingLeft, songListView.paddingTop, songListView.paddingRight,
+            listBottom + row + panel + ime,
+        )
+        pickListView.setPadding(
+            pickListView.paddingLeft, 0, pickListView.paddingRight, pickListBottom + panel,
+        )
+        val params = pickListView.layoutParams as ViewGroup.MarginLayoutParams
+        if (params.topMargin != headerHeight) {
+            params.topMargin = headerHeight
+            pickListView.layoutParams = params
+        }
+    }
+
+    /** Scrolls only when the new panel covers the picked row, and only by the covered height. */
+    private fun ensurePickedVisible() {
+        val song = earn.picked ?: return
+        if (!earn.panelVisible) return
+        val listView = if (searching) songListView else if (rowOpen) pickListView else return
+        val adapter = if (searching) songList else lockedList()
+        val row = adapter.rows().firstOrNull { it.second == song }?.first ?: return
+        listView.post {
+            if (!earn.panelVisible || earn.picked != song) return@post
+            val rowAt = IntArray(2)
+            val panelAt = IntArray(2)
+            row.getLocationOnScreen(rowAt)
+            earn.bottom.getLocationOnScreen(panelAt)
+            val covered = rowAt[1] + row.height - panelAt[1]
+            if (covered > 0) listView.scrollListBy(covered)
+        }
     }
 
     /** The Settings screen inflates the first time it opens, so the cold start does not pay for its views. */
@@ -673,9 +788,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
 
     /** Shows one screen, with what belongs to it. */
     private fun show(next: Screen) {
+        completeMenuTransition()
         // The Statistics and Settings screens inflate on first use
         if (next == Screen.Statistics) ensureStatistics()
         if (next == Screen.Settings) ensureSettings()
+        val previous = screen
         // Leaving the Timing screen stops its notes
         if (screen == Screen.Timing && next != Screen.Timing) {
             Native.stopTiming()
@@ -686,24 +803,23 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         screen = next
         // A search keeps its query on Songs, but not an open keyboard on another screen
         if (next != Screen.Songs && ::songsSearch.isInitialized) songsSearch.hideKeyboard()
-        if (next != Screen.Earn) earn.hideSearchKeyboard()
         // Listening stops when the player goes elsewhere
-        if (next != Screen.Earn) earn.stopListening()
+        if (next != Screen.Songs) earn.stopListening()
         if (next == Screen.Settings) {
             pushOutput()
             settingsScreen?.refresh()
         }
         if (next == Screen.Statistics) refreshStatistics()
-        songs.visibility = visibleIf(next == Screen.Songs)
-        earnScreen.visibility = visibleIf(next == Screen.Earn)
-        statisticsView?.visibility = visibleIf(next == Screen.Statistics)
-        settingsView?.visibility = visibleIf(next == Screen.Settings)
+        val fadeMenu = changed && !lessMotionNow() && isMenuScreen(previous) && isMenuScreen(next)
+        songs.visibility = visibleIf(next == Screen.Songs || (fadeMenu && previous == Screen.Songs))
+        statisticsView?.visibility = visibleIf(next == Screen.Statistics || (fadeMenu && previous == Screen.Statistics))
+        settingsView?.visibility = visibleIf(next == Screen.Settings || (fadeMenu && previous == Screen.Settings))
         timingScreenView?.visibility = visibleIf(next == Screen.Timing)
         lineView?.visibility = visibleIf(next == Screen.Line)
         ask.visibility = visibleIf(next == Screen.Ask)
-        end.visibility = visibleIf(next == Screen.End)
+        end.visibility = visibleIf(next == Screen.End || (fadeMenu && previous == Screen.End))
         greatScreen?.visibility = visibleIf(next == Screen.Great)
-        move(next, changed)
+        move(next, changed, viewFor(previous), fadeMenu)
         stopButton.visibility = visibleIf(next == Screen.Ask || next == Screen.Playing)
         stopButton.contentDescription = getString(if (next == Screen.Playing) R.string.stop else R.string.back_to_songs)
         // TalkBack must not find the game behind a menu; on Timing and the red line screen the field is decoration
@@ -721,7 +837,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     /** Back goes towards the songs, but an active search on Songs gets the first two presses. */
     private fun updateBackRegistration() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val needed = screen != Screen.Songs || (::songsSearch.isInitialized && songsSearch.isOpen)
+        val needed = screen != Screen.Songs || rowOpen || searching
         if (backRegistered == needed) return
         backRegistered = needed
         val callback = backCallback as OnBackInvokedCallback
@@ -732,36 +848,78 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
+    private fun viewFor(screen: Screen): View? = when (screen) {
+        Screen.Songs -> songs
+        Screen.Statistics -> statisticsView
+        Screen.Settings -> settingsView
+        Screen.Timing -> timingScreenView
+        Screen.Line -> lineView
+        Screen.Ask -> ask
+        Screen.Great -> greatScreen
+        Screen.End -> end
+        Screen.Playing, Screen.Stopping -> null
+    }
+
+    private fun isMenuScreen(screen: Screen) =
+        screen == Screen.Songs || screen == Screen.Statistics || screen == Screen.Settings || screen == Screen.End
+
     /** The animations of a screen that comes up: it fades in, and its buttons give a little when pressed. */
-    private fun move(next: Screen, changed: Boolean) {
-        val view = when (next) {
-            Screen.Songs -> songs
-            Screen.Earn -> earnScreen
-            Screen.Statistics -> statisticsView
-            Screen.Settings -> settingsView
-            Screen.Timing -> timingScreenView
-            Screen.Line -> lineView
-            Screen.Ask -> ask
-            Screen.Great -> greatScreen
-            Screen.End -> end
-            Screen.Playing, Screen.Stopping -> null
-        } ?: return
+    private fun move(next: Screen, changed: Boolean, oldView: View?, fadeMenu: Boolean) {
+        val view = viewFor(next) ?: return
         val moves = !lessMotionNow()
         view.giveOnPress(moves)
         // A list takes its header in only once it is laid out
-        if (next == Screen.Songs) songsHeader.giveOnPress(moves)
-        if (next == Screen.Earn) earn.header.giveOnPress(moves)
+        if (next == Screen.Songs) {
+            songsHeader.giveOnPress(moves)
+        }
         view.animate().cancel()
         view.alpha = 1f
-        if (moves && changed) {
+        if (!moves || !changed) return
+        if (fadeMenu && oldView != null) {
+            startMenuTransition(oldView, view)
+        } else {
             view.alpha = 0f
             view.animate().alpha(1f).setStartDelay(0).setDuration(150)
         }
     }
 
+    /** The old opaque menu stays whole under the new one; no frame exposes the game field between them. */
+    private fun startMenuTransition(old: View, next: View) {
+        menuTransition = MenuTransition(old, next, (old as ViewGroup).descendantFocusability)
+        old.alpha = 1f
+        old.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        (old as ViewGroup).descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        next.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        next.z = 1f  // also when XML puts the returning Songs below the screen it replaces
+        next.alpha = 0f
+        next.animate().alpha(1f).setDuration(150).withEndAction(::completeMenuTransition).start()
+    }
+
+    private fun completeMenuTransition() {
+        val transition = menuTransition ?: return
+        menuTransition = null
+        transition.next.animate().cancel()
+        transition.old.visibility = View.GONE
+        transition.old.alpha = 1f
+        transition.old.z = 0f
+        transition.old.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        (transition.old as ViewGroup).descendantFocusability = transition.oldFocusability
+        transition.next.z = 0f
+        transition.next.alpha = 1f
+    }
+
+    /** A short handoff takes no touches, so a tap cannot press the old screen through the fading new one. */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (menuTransition != null || rowAnimating) return true
+        return super.dispatchTouchEvent(event)
+    }
+
     private fun back() {
-        if (screen == Screen.Songs && ::songsSearch.isInitialized && songsSearch.back()) return
-        if (screen == Screen.Earn && earn.searchBack()) return
+        if (screen == Screen.Songs && searching && songsSearch.back()) return
+        if (screen == Screen.Songs && rowOpen) {
+            setRowOpen(false)
+            return
+        }
         when (screen) {
             Screen.Playing -> stopSong()
             Screen.Stopping, Screen.Great -> showEnd()
@@ -770,12 +928,27 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    private fun showSongs() {
-        fillSongs()
+    /** Shows Songs with the row closed, or open for the end screen's Choose button. A returning search stays. */
+    private fun showSongs(rowOpen: Boolean = false) {
+        if (rowOpen && searching) songsSearch.close()
+        earnScreen.animate().cancel()
+        rowAnimating = false
+        val count = progress.count()
+        this.rowOpen = rowOpen && count.rowOpenings != null
+        if (rowOpen) {
+            savedListPosition = 0
+            savedListTop = 0
+        }
+        earn.clear()
+        fillSongs(count)
         show(Screen.Songs)
+        if (this.rowOpen) pickListView.setSelection(0)
+        placeRow(animate = false)
+        updateBackRegistration()
     }
 
-    private fun fillSongs() {
+    private fun fillSongs(count: Count = progress.count()) {
+        songsCount = count
         // Filter before SongOrder, so the order, groups and headings are those of the results
         val query = if (::songsSearch.isInitialized) songsSearch.query else ""
         val (open, locked) = Song.all.partition { progress.isOpen(it) }
@@ -783,38 +956,164 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val matchingLocked = if (query.isEmpty()) locked else SongSearch.filter(locked, query)
         val entries = SongOrder.songs(
             matchingOpen,
-            matchingLocked,
+            if (searching) matchingLocked else emptyList(),
             settings.songSort,
             settings.groupByDifficulty,
-            progress::starsOf,
+            stars = progress::starsOf,
         )
-        songList.show(entries)
-        if (::songsSearch.isInitialized) {
+        if (searching) {
+            songList.show(entries)
+            searchSongs = entries.mapNotNull { (it as? Entry.Row)?.song }
+            val picked = earn.picked
+            if (picked != null && picked !in searchSongs) earn.stopListening()
             songsSearch.setResultCount(SongOrder.countSongs(entries))
             songsSearch.keepFocus()
+        } else {
+            searchSongs = emptyList()
+            if (rowOpen) lockedList().show(lockedEntries()) else songList.show(entries)
         }
-        showCount(progress.count())
+        showCount(count)
+        updateRowLabel()
+        updatePageVisibility()
+        earn.refreshPanel(animate = false)
+        updateListInsets()
     }
 
-    /** What stands above the list: the stars towards the next song, or what they can open. */
+    /** What stands above the list: the stars towards the next song, or all songs unlocked. */
     private fun showCount(count: Count) {
+        songsHeader.findViewById<View>(R.id.count_row).visibility = visibleIf(count !is Count.ToOpen)
         val stars = songsHeader.findViewById<StarsView>(R.id.count_stars)
         stars.visibility = visibleIf(count is Count.Stars)
-        if (count is Count.Stars) stars.count = count.towardsNext
-        songsHeader.findViewById<TextView>(R.id.count_text).text = when (count) {
-            is Count.Stars -> getString(R.string.stars_of_three, count.towardsNext)
-            is Count.ToOpen -> resources.getQuantityString(R.plurals.songs_to_open, count.songs, count.songs)
-            Count.AllOpen -> getString(R.string.all_open)
+        if (count is Count.Stars) {
+            stars.count = count.towardsNext
+            songsHeader.findViewById<TextView>(R.id.count_text).text =
+                getString(R.string.stars_of_three, count.towardsNext)
         }
-        songsHeader.findViewById<View>(R.id.choose_a_song).visibility =
-            visibleIf(count is Count.ToOpen)
+        if (count == Count.AllOpen) {
+            songsHeader.findViewById<TextView>(R.id.count_text).text = getString(R.string.all_open)
+        }
+        if (count is Count.ToOpen) {
+            songsHeader.findViewById<View>(R.id.stars_text).visibility = View.GONE
+            songsHeader.findViewById<View>(R.id.stars_about).stateDescription = getString(R.string.hidden)
+        }
     }
 
-    /** The locked songs with [picked] picked; [play] after a tap on that song itself. */
-    private fun showSongsToEarn(picked: Song, play: Boolean) {
-        earn.show(picked)
-        show(Screen.Earn)
-        if (play) earn.listen()  // after `show`, which clears "keep the screen on"
+    private fun updateRowLabel() {
+        val openings = songsCount.rowOpenings ?: return
+        earn.title.text = if (openings == 0) {
+            getString(R.string.songs_to_earn)
+        } else {
+            resources.getQuantityString(R.plurals.unlock_available, openings, openings)
+        }
+        earn.header.contentDescription = earn.title.text
+        earn.header.stateDescription = getString(if (rowOpen) R.string.expanded else R.string.collapsed)
+        findViewById<View>(R.id.earn_open_search).visibility = visibleIf(rowOpen)
+    }
+
+    /** Only the active list is visible and reachable in the steady state; both draw during the slide. */
+    private fun updatePageVisibility() {
+        val available = songsCount.rowOpenings != null
+        earnScreen.visibility = visibleIf(!searching && available)
+        songListView.visibility = visibleIf(searching || !rowOpen || rowAnimating)
+        pickListView.visibility = visibleIf(!searching && available && (rowOpen || rowAnimating))
+        val songsHidden = !searching && (rowOpen || rowAnimating)
+        val lockedHidden = searching || !rowOpen || rowAnimating
+        songListView.importantForAccessibility =
+            if (songsHidden) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        pickListView.importantForAccessibility =
+            if (lockedHidden) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        songListView.descendantFocusability =
+            if (songsHidden) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        pickListView.descendantFocusability =
+            if (lockedHidden) ViewGroup.FOCUS_BLOCK_DESCENDANTS else ViewGroup.FOCUS_BEFORE_DESCENDANTS
+    }
+
+    private fun setRowOpen(open: Boolean, animate: Boolean = true) {
+        if (open) {
+            savedListPosition = songListView.firstVisiblePosition
+            savedListTop = songListView.getChildAt(0)?.top ?: 0
+        }
+        earnScreen.animate().cancel()
+        rowAnimating = false
+        rowOpen = open
+        earn.clear()
+        fillSongs()
+        if (open) pickListView.setSelection(0)
+        placeRow(animate, restoreScroll = !open)
+        updateBackRegistration()
+    }
+
+    /** Slides the whole locked page, so its header and the songs under it move together. */
+    private fun placeRow(animate: Boolean, restoreScroll: Boolean = false) {
+        if (searching || songsCount.rowOpenings == null) {
+            earnScreen.animate().cancel()
+            rowAnimating = false
+            updatePageVisibility()
+            return
+        }
+        val headerHeight = rowHeaderHeight()
+        if (songs.height == 0 || headerHeight == 0) {
+            if (screen == Screen.Songs) earnScreen.post { placeRow(false, restoreScroll) }
+            return
+        }
+        val target = if (rowOpen) 0f else (songs.height - headerHeight).toFloat()
+        val chevron = findViewById<View>(R.id.earn_chevron)
+        val rule = findViewById<View>(R.id.earn_rule)
+        // The rule marks the row's top edge while closed and the header's bottom edge when open.
+        val ruleTarget = if (rowOpen) (headerHeight - rule.measuredHeight).toFloat() else 0f
+        earnScreen.animate().cancel()
+        chevron.animate().cancel()
+        rule.animate().cancel()
+        if (!animate || lessMotionNow()) {
+            earnScreen.translationY = target
+            chevron.rotation = if (rowOpen) 90f else -90f
+            rule.translationY = ruleTarget
+            rowAnimating = false
+            updatePageVisibility()
+            afterRowMove(restoreScroll)
+            return
+        }
+        rowAnimating = true
+        updatePageVisibility()
+        earnScreen.animate().translationY(target).setDuration(150).withEndAction {
+            rowAnimating = false
+            updatePageVisibility()
+            afterRowMove(restoreScroll)
+        }.start()
+        chevron.animate().rotation(if (rowOpen) 90f else -90f).setDuration(150).start()
+        rule.animate().translationY(ruleTarget).setDuration(150).start()
+    }
+
+    private fun afterRowMove(restoreScroll: Boolean) {
+        if (rowOpen && earn.picked == null) {
+            pickListView.post {
+                if (rowOpen && earn.picked == null) pickListView.setSelectionFromTop(0, 0)
+            }
+        }
+        if (restoreScroll && !rowOpen && !searching) {
+            songListView.postOnAnimation {
+                songListView.post {
+                    if (!rowOpen && !searching) {
+                        val child = songListView.getChildAt(savedListPosition - songListView.firstVisiblePosition)
+                        // A laid-out list can ignore a new selection; an attached row keeps its exact offset here.
+                        if (child != null) {
+                            songListView.scrollListBy(child.top - savedListTop)
+                        } else {
+                            songListView.setSelectionFromTop(savedListPosition, savedListTop)
+                        }
+                    }
+                }
+            }
+        }
+        updateListInsets()
+        updateBackRegistration()
+    }
+
+    /** A locked song tapped in Statistics: the row opens with it picked and playing. */
+    private fun showSongsToEarn(picked: Song) {
+        showSongs(rowOpen = true)
+        earn.pickAndListen(picked)
+        lockedList().scrollTo(picked)
     }
 
     /** Opens the screen before [next]. */
@@ -1053,7 +1352,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() {
         @Suppress("DEPRECATION")
-        if (screen == Screen.Songs && (!::songsSearch.isInitialized || !songsSearch.isOpen)) {
+        if (screen == Screen.Songs && !rowOpen && !searching) {
             super.onBackPressed()
         } else {
             back()

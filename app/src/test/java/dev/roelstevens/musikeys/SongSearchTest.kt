@@ -22,6 +22,13 @@ class SongSearchTest {
     }
 
     @Test
+    fun filter_realSongs_bachHasOneUnlockedAndSevenLocked() {
+        val (open, locked) = Song.all.partition { !it.toEarn }
+        assertEquals(1, SongSearch.filter(open, "bach").size)
+        assertEquals(7, SongSearch.filter(locked, "bach").size)
+    }
+
+    @Test
     fun filter_realSongs_hyphensAndApostrophesInPartsAndJoined() {
         assertTrue(found("can can").contains("can_can"))
         assertTrue(found("cancan").contains("can_can"))

@@ -62,6 +62,14 @@ sealed interface Count {
     data object AllOpen : Count
 }
 
+/** How many songs the bottom row can unlock for this count. */
+val Count.rowOpenings: Int?
+    get() = when (this) {
+        is Count.ToOpen -> songs
+        is Count.Stars -> 0
+        Count.AllOpen -> null
+    }
+
 sealed interface After {
     /** The play brought an opening. [towardsNext] is null when no song is left after these. */
     data class NewOpening(val openings: Int, val towardsNext: Int?) : After

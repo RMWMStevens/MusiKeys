@@ -27,8 +27,6 @@
     <string name="stars_text" formatted="false">1 star from 25% of a song, 2 from 65%, 3 for all of it. Every 3 stars unlock 1 new song. You choose which.</string>
     <string name="choose_a_song">Choose a song</string>
     <string name="to_earn">Locked</string>
-    <!-- A locked song, read aloud by TalkBack: title, composer -->
-    <string name="locked_row">%1$s, %2$s, locked</string>
     <!-- Under a song's stars from round 2 on: the best round, and the speed it was played at -->
     <string name="row_round">%1$dx</string>
     <string name="row_round_at">%1$dx (%2$s)</string>
@@ -38,7 +36,10 @@
 
     <!-- The locked songs -->
     <string name="songs_to_earn">Locked songs</string>
-    <string name="open_one_song">Unlock 1 song</string>
+    <plurals name="unlock_available">
+        <item quantity="one">Unlock (%d available)</item>
+        <item quantity="other">Unlock (%d available)</item>
+    </plurals>
     <plurals name="more_stars">
         <item quantity="one">%d more star unlocks a song</item>
         <item quantity="other">%d more stars unlock a song</item>
@@ -62,6 +63,8 @@
     <string name="level_hard">Hard</string>
     <string name="shown">Shown</string>
     <string name="hidden">Hidden</string>
+    <string name="expanded">expanded</string>
+    <string name="collapsed">collapsed</string>
 
     <!-- The settings -->
     <string name="song_speed">Song speed</string>

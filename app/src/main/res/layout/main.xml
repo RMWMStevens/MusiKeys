@@ -401,9 +401,9 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- The stars towards the next song, or what they can open. The (i) stays right after the text,
-                     and large text wraps the text: the row wraps its content, so the weight only makes it narrower -->
+                <!-- The stars towards the next song, or all songs unlocked. Large text wraps this row. -->
                 <LinearLayout
+                    android:id="@+id/count_row"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="78dp"
@@ -448,13 +448,6 @@
                     android:textSize="17sp"
                     android:visibility="gone" />
 
-                <Button
-                    android:id="@+id/choose_a_song"
-                    style="@style/Pill"
-                    android:layout_marginTop="8dp"
-                    android:layout_marginBottom="6dp"
-                    android:text="@string/choose_a_song"
-                    android:visibility="gone" />
             </LinearLayout>
         </FrameLayout>
 
@@ -464,19 +457,13 @@
             android:inflatedId="@+id/songs_search_header"
             android:layout_width="match_parent"
             android:layout_height="@dimen/search_header_empty_height" />
-    </FrameLayout>
 
-    <LinearLayout
-        android:id="@+id/earn"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:visibility="gone">
-
+        <!-- The locked page slides over the unlocked list. Only its header stays in view while it is closed. -->
         <FrameLayout
+            android:id="@+id/earn"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_height="match_parent"
+            android:visibility="gone">
 
             <ListView
                 android:id="@+id/pick_list"
@@ -490,16 +477,14 @@
                 android:listSelector="@android:color/transparent"
                 android:paddingBottom="16dp" />
 
-            <!-- What stands above the songs: SongsToEarn moves it into the list -->
             <FrameLayout
                 android:id="@+id/earn_header"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <dev.roelstevens.musikeys.LidView
-                    android:layout_width="match_parent"
-                    android:layout_height="170dp"
-                    android:importantForAccessibility="no" />
+                android:layout_height="wrap_content"
+                android:background="@color/lid"
+                android:clickable="true"
+                android:focusable="true"
+                android:minHeight="72dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -507,31 +492,29 @@
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingTop="40dp"
-                    android:paddingEnd="16dp"
-                    android:paddingBottom="95dp">
-
-                    <ImageButton
-                        android:id="@+id/earn_back"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="@drawable/press"
-                        android:contentDescription="@string/back_to_songs"
-                        android:src="@drawable/icon_back" />
+                    android:paddingTop="24dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="24dp">
 
                     <TextView
                         android:id="@+id/earn_title"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:accessibilityHeading="true"
-                        android:autoSizeMaxTextSize="32sp"
-                        android:autoSizeMinTextSize="18sp"
-                        android:autoSizeTextType="uniform"
-                        android:maxLines="1"
+                        android:fontFeatureSettings="lnum"
+                        android:gravity="center_vertical"
+                        android:importantForAccessibility="no"
+                        android:minHeight="48dp"
                         android:textColor="@color/ink"
-                        android:textSize="32sp" />
+                        android:textSize="26sp" />
+
+                    <ImageView
+                        android:id="@+id/earn_chevron"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:importantForAccessibility="no"
+                        android:padding="12dp"
+                        android:src="@drawable/icon_chevron" />
 
                     <ImageButton
                         android:id="@+id/earn_open_search"
@@ -541,47 +524,57 @@
                         android:contentDescription="@string/search"
                         android:src="@drawable/icon_search" />
                 </LinearLayout>
-            </FrameLayout>
 
-            <ViewStub
-                android:id="@+id/earn_search_stub"
-                android:layout="@layout/search_header"
-                android:inflatedId="@+id/earn_search_header"
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/search_header_empty_height" />
+                <View
+                    android:id="@+id/earn_rule"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:layout_gravity="top"
+                    android:background="@color/gold"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </FrameLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:background="#2EFFFFFF" />
-
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/earn_bottom"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
             android:background="@color/ground"
-            android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="@dimen/bottom_gap">
+            android:clickable="true"
+            android:visibility="gone">
 
-            <TextView
-                android:id="@+id/need"
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:background="#2EFFFFFF"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFeatureSettings="lnum"
-                android:gravity="center"
-                android:textColor="@color/ink"
-                android:textSize="20sp" />
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="14dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="@dimen/bottom_gap">
 
-            <Button
-                android:id="@+id/open_song"
-                style="@style/Pill"
-                android:text="@string/open_song" />
-        </LinearLayout>
-    </LinearLayout>
+                <TextView
+                    android:id="@+id/need"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="lnum"
+                    android:gravity="center"
+                    android:textColor="@color/ink"
+                    android:textSize="20sp" />
+
+                <Button
+                    android:id="@+id/open_song"
+                    style="@style/Pill"
+                    android:text="@string/open_song" />
+            </LinearLayout>
+        </FrameLayout>
+    </FrameLayout>
 
     <!-- The great-job, statistics, settings, timing and red line height screens inflate when first shown (ViewStub),
          so the cold start does not pay for their views -->

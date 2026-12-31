@@ -3,57 +3,42 @@ package dev.roelstevens.musikeys
 import android.app.Activity
 import android.graphics.Typeface
 import android.view.View
-import android.view.ViewStub
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
-import android.widget.ListView
 import android.widget.TextView
 
 /**
- * The screen with the locked songs: a tap picks one and plays all of it. Unlock opens the picked one, when the
- * stars allow.
+ * The picked locked song, its play/stop rows and the Unlock panel. MainActivity decides when the panel may show.
  * [takeSound] makes the sound ready and says so when it cannot be had; [onOpen] shows the song just unlocked.
  */
 class SongsToEarn(
     private val activity: Activity,
     private val progress: Progress,
-    private val dressRow: (View) -> Unit,
     private val takeSound: () -> Boolean,
     private val giveSoundBack: () -> Unit,
     private val onOpen: (Song) -> Unit,
     private val speedPercent: () -> Int,
-    private val entries: (String) -> List<Entry>,  // the locked songs matching the query, in the order asked for
+    private val panelAllowed: () -> Boolean,
+    private val onChange: () -> Unit,
+    private val onPanelChange: () -> Unit,
+    private val lessMotion: () -> Boolean,
 ) {
-    private lateinit var headingFace: Typeface
-    private val screen: View = activity.findViewById(R.id.earn)
-    private val title: TextView = activity.findViewById(R.id.earn_title)
+    private val screen: View = activity.findViewById(R.id.songs)
+    val title: TextView = activity.findViewById(R.id.earn_title)
+    val header: View = activity.findViewById(R.id.earn_header)
+    val bottom: View = activity.findViewById(R.id.earn_bottom)
     private val need: TextView = activity.findViewById(R.id.need)
     private val openButton: Button = activity.findViewById(R.id.open_song)
-    private val bottom: View = activity.findViewById(R.id.earn_bottom)
 
-    /** What scrolls along above the songs. */
-    val header: View = activity.findViewById(R.id.earn_header)
-
-    private val songListView: ListView = activity.findViewById(R.id.pick_list)
-    private var resultSongs = listOf<Song>()
-
-    // Made when the screen is first shown: by then every view above the songs has been looked up
-    private val list by lazy {
-        // No "Locked" heading here, so no face for it
-        SongList(songListView, header, ::dress, ::bind, {}) { it.typeface = headingFace }
-    }
-
-    private lateinit var plainFace: Typeface
-    private lateinit var search: SearchBar
-    private val keyboardVisible get() = ::search.isInitialized && search.keyboardVisible
-
-    private lateinit var picked: Song
+    var picked: Song? = null
+        private set
     private var ready = false
     private var waiting = false  // to play, until the songs are loaded
     private var listening = false
 
-    private val playing get() = listening || waiting
+    val playing get() = listening || waiting
+    val panelVisible get() = bottom.visibility == View.VISIBLE
 
     // The song ends by itself, or the sound device goes away: C++ knows, so it is asked
     private val watch = object : Runnable {
@@ -62,42 +47,11 @@ class SongsToEarn(
         }
     }
 
-    /** Call once the songs and the piano are loaded: a song tapped before that plays now. */
-    fun allowListening() {
-        ready = true
-        if (waiting) listen()
-    }
-
-    /** Inflates the search field when this screen is first shown, not at the app's cold start. */
-    private fun ensureSearch() {
-        if (::search.isInitialized) return
-        val searchHeader = activity.findViewById<ViewStub>(R.id.earn_search_stub).inflate()
-        search = SearchBar(
-            activity = activity,
-            header = searchHeader,
-            list = songListView,
-            listHeader = header,
-            onChange = ::refresh,
-            onOpenChange = { open ->
-                if (!open && ::picked.isInitialized) {
-                    songListView.post { list.scrollTo(picked) }
-                }
-            },
-            onKeyboardChange = ::updateUnlock,
-        )
-        search.setFaces(plainFace)
-    }
-
     init {
         openButton.setOnClickListener {
-            if (!::picked.isInitialized) return@setOnClickListener
+            val song = picked ?: return@setOnClickListener
             stopListening()
-            if (::search.isInitialized) search.close()
-            if (progress.open(picked)) onOpen(picked)
-        }
-        activity.findViewById<View>(R.id.earn_open_search).setOnClickListener {
-            ensureSearch()
-            search.open()
+            if (progress.open(song)) onOpen(song)
         }
     }
 
@@ -105,78 +59,33 @@ class SongsToEarn(
         title.typeface = serif
         need.typeface = plain
         openButton.typeface = bold
-        headingFace = bold
-        plainFace = plain
-        if (::search.isInitialized) search.setFaces(plain)
     }
 
-    fun hideSearchKeyboard() {
-        if (::search.isInitialized) search.hideKeyboard()
+    /** Call once the songs and the piano are loaded: a song tapped before that plays now. */
+    fun allowListening() {
+        ready = true
+        if (waiting) listen()
     }
 
-    fun searchBack() = if (::search.isInitialized) search.back() else false
-
-    fun setKeyboardVisible(visible: Boolean, bottom: Int) {
-        if (!::search.isInitialized) {
-            updateUnlock()
-            return
-        }
-        search.setKeyboardVisible(visible, bottom)
-    }
-
-    private fun refresh() {
-        val shown = entries(search.query)
-        list.show(shown)
-        resultSongs = shown.mapNotNull { (it as? Entry.Row)?.song }
-        search.setResultCount(resultSongs.size)
-        if (::picked.isInitialized && picked !in resultSongs && playing) stopListening()
-        markRows()
-        updateUnlock()
-        search.keepFocus()
-    }
-
-    private fun updateUnlock() {
-        bottom.visibility = visibleIf(!keyboardVisible)
-        if (!::picked.isInitialized) {
-            openButton.visibility = View.GONE
-            return
-        }
-        openButton.visibility = visibleIf(
-            progress.openings > 0 && picked in resultSongs,
-        )
-    }
-
-    private fun dress(row: View) {
-        dressRow(row)
+    /** Styles a locked row. The same binding is used in the open row and in search results. */
+    fun bindRow(row: View, song: Song, beforeToggle: () -> Unit) {
         row.setBackgroundResource(R.drawable.row_pick)
-        // A little lower than in the song list, so more of them show above the button
-        row.minimumHeight = (62 * activity.resources.displayMetrics.density).toInt()
         row.findViewById<View>(R.id.row_result).visibility = View.GONE
         row.findViewById<View>(R.id.row_sign).visibility = View.VISIBLE
         row.findViewById<TextView>(R.id.row_title).setTextColor(activity.getColorStateList(R.color.pick_title))
         row.findViewById<TextView>(R.id.row_composer).setTextColor(activity.getColorStateList(R.color.pick_composer))
-    }
-
-    private fun bind(row: View, song: Song) {
         row.contentDescription = activity.getString(R.string.pick_row, song.title, spokenBy(row, song))
         row.setOnClickListener {
-            search.hideKeyboard()
-            if (song == picked && listening) {
-                stopListening()
-            } else {
-                pick(song)
-                listen()
-            }
+            beforeToggle()
+            toggle(song)
         }
         mark(row, song)
     }
 
-    /**
-     * Shows whether [row] holds the picked song, and whether that one plays. Activated, not selected: a list takes
-     * "selected" away.
-     */
-    private fun mark(row: View, song: Song) {
-        val chosen = ::picked.isInitialized && song == picked
+    /** Shows whether [row] holds the picked song, and whether that one plays. */
+    fun mark(row: View, song: Song) {
+        val chosen = song == picked
+        // Activated, not selected: a list takes "selected" away
         row.isActivated = chosen
         // Not while it only waits for the songs to load: it plays nothing yet, and never when that fails
         row.findViewById<ImageView>(R.id.row_sign)
@@ -188,36 +97,34 @@ class SongsToEarn(
         }
     }
 
-    private fun markRows() {
-        for ((row, song) in list.rows()) mark(row, song)
+    /** A second tap on the playing song stops it but keeps it picked. */
+    fun toggle(song: Song) {
+        if (song == picked && playing) {
+            stopListening()
+        } else {
+            pick(song)
+            listen()
+        }
     }
 
-    /** Fills the screen with [song] picked. A new show closes any earlier search. */
-    fun show(song: Song) {
-        ensureSearch()
-        search.close()
-        refresh()
-        val opening = progress.openings > 0
-        title.setText(if (opening) R.string.open_one_song else R.string.songs_to_earn)
-        screen.accessibilityPaneTitle = title.text
-        need.visibility = visibleIf(!opening)
-        need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
+    fun pickAndListen(song: Song) {
         pick(song)
-        list.scrollTo(song)  // the picked song can stand far down
+        listen()
     }
 
     private fun pick(song: Song) {
         stopListening()
         picked = song
-        markRows()
-        updateUnlock()
+        refreshPanel()
+        onChange()
     }
 
     /** Plays the picked song, now or once the songs are loaded. */
     fun listen() {
+        val song = picked ?: return
         waiting = !ready
         if (ready && takeSound()) {
-            if (Native.listen(Song.files.indexOf(picked.id), speedPercent())) {
+            if (Native.listen(Song.files.indexOf(song.id), speedPercent())) {
                 listening = true
                 activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 screen.postDelayed(watch, 200)
@@ -225,7 +132,7 @@ class SongsToEarn(
                 giveSoundBack()
             }
         }
-        markRows()
+        onChange()
     }
 
     fun stopListening() {
@@ -238,6 +145,49 @@ class SongsToEarn(
             giveSoundBack()
             activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        markRows()
+        onChange()
+    }
+
+    /** Forgets the pick and hides the panel. */
+    fun clear() {
+        stopListening()
+        picked = null
+        refreshPanel(animate = false)
+        onChange()
+    }
+
+    /** Shows Unlock or the stars still needed, only while MainActivity allows the panel. */
+    fun refreshPanel(animate: Boolean = true) {
+        val show = picked != null && panelAllowed()
+        val wasVisible = panelVisible
+        bottom.animate().cancel()
+        if (show) {
+            val opening = progress.openings > 0
+            openButton.visibility = visibleIf(opening)
+            need.visibility = visibleIf(!opening)
+            need.text = activity.resources.getQuantityString(R.plurals.more_stars, progress.needed, progress.needed)
+            if (!wasVisible) {
+                bottom.visibility = View.VISIBLE
+                bottom.translationY = screen.height.toFloat()
+                bottom.post {
+                    if (picked == null || !panelAllowed()) return@post
+                    val height = bottom.height
+                    if (animate && !lessMotion() && height > 0) {
+                        bottom.translationY = height.toFloat()
+                        bottom.animate().translationY(0f).setDuration(150)
+                            .withEndAction { onPanelChange() }.start()
+                    } else {
+                        bottom.translationY = 0f
+                        onPanelChange()
+                    }
+                }
+            } else {
+                bottom.translationY = 0f
+            }
+        } else {
+            bottom.visibility = View.GONE
+            bottom.translationY = 0f
+        }
+        onPanelChange()
     }
 }

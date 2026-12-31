@@ -47,7 +47,7 @@ object SongOrder {
     /** The songs still to earn. They have no stars, so under both orders by stars they stand A to Z. */
     fun locked(songs: List<Song>, sort: SongSort, grouped: Boolean) = arrange(songs, sort, grouped) { 0 }
 
-    /** The Songs screen: the unlocked songs, and under "Locked" the others. */
+    /** The Songs screen: unlocked songs only, or search results with the locked ones under "Locked". */
     fun songs(
         open: List<Song>,
         locked: List<Song>,
