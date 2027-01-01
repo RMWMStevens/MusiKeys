@@ -3,12 +3,15 @@ package dev.roelstevens.musikeys
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -40,6 +43,7 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.io.File
 import java.io.IOException
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -59,7 +63,9 @@ fun endsSound(focusChange: Int): Boolean =
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
     private enum class Screen { Songs, Statistics, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
+    private enum class FileAction { Save, Restore }
 
+    private var fileAction: FileAction? = null
     private val worker = Executors.newSingleThreadExecutor()
     // The plays' own thread: the other one reads the songs at the start, and the statistics must not wait for that
     private val playsWorker = Executors.newSingleThreadExecutor()
@@ -76,13 +82,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             save = ::saveOpened,
         )
     }
+    private val storedSettings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
     private val settings by lazy {
-        val stored = getSharedPreferences("settings", MODE_PRIVATE)
         Settings(
-            stored::getBoolean,
-            { key, value -> stored.edit().putBoolean(key, value).apply() },
-            stored::getInt,
-            { key, value -> stored.edit().putInt(key, value).apply() },
+            storedSettings::getBoolean,
+            { key, value -> storedSettings.edit().putBoolean(key, value).apply() },
+            storedSettings::getInt,
+            { key, value -> storedSettings.edit().putInt(key, value).apply() },
         )
     }
 
@@ -244,6 +250,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        fileAction = savedInstanceState?.getString(STATE_FILE_ACTION)?.let { saved ->
+            FileAction.entries.find { it.name == saved }
+        }
         // The whole screen from the first frame: a surface that changes size later means drawing every picture twice
         window.setDecorFitsSystemWindows(false)
         window.attributes = window.attributes.apply { fitInsetsTypes = 0 }
@@ -279,7 +288,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // For the checks on a phone: the debug build sets results it is given, so the list shows them
         autoplayWaits = DebugHooks.apply(this, intent, settings) { pretendBluetooth = it }
         Native.keepBursts(settings.bufferBursts)  // before the sound opens, in `onResume`
-        showSongs()
+        if (fileAction == null) showSongs() else show(Screen.Settings)
         // And it plays by itself, the song it is told or the first
         if (autoplayWaits) {
             val wanted = intent.getStringExtra("song") ?: song.id
@@ -295,6 +304,171 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             // Said at once too: a tap on a locked song plays nothing, and that screen has no text for it
             if (!loaded) runOnUiThread { askText.setText(R.string.broken); say(R.string.broken) }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_FILE_ACTION, fileAction?.name)
+        super.onSaveInstanceState(outState)
+    }
+
+    /** Opens Android's own file screen. No permission is needed for the uri the player returns. */
+    @Suppress("DEPRECATION")
+    private fun openProgressFile(action: FileAction) {
+        val saving = action == FileAction.Save
+        val intent = Intent(if (saving) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("text/plain")
+        if (saving) intent.putExtra(Intent.EXTRA_TITLE, progressFileName(LocalDate.now()))
+        fileAction = action
+        try {
+            startActivityForResult(intent, if (saving) SAVE_FILE_REQUEST else OPEN_FILE_REQUEST)
+        } catch (e: ActivityNotFoundException) {
+            fileScreenFailed(action, e)
+        } catch (e: SecurityException) {
+            fileScreenFailed(action, e)
+        }
+    }
+
+    private fun fileScreenFailed(action: FileAction, error: Exception) {
+        fileAction = null
+        Log.e("MusiKeys", "The file screen could not be opened: ${error.javaClass.simpleName}")
+        say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
+    }
+
+    /** A canceled file screen is silent. Android delivers an outstanding result to the recreated activity. */
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val action = when (requestCode) {
+            SAVE_FILE_REQUEST -> FileAction.Save
+            OPEN_FILE_REQUEST -> FileAction.Restore
+            else -> return
+        }
+        fileAction = null
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        if (action == FileAction.Save) saveProgressTo(uri) else restoreProgressFrom(uri)
+    }
+
+    /** Saves after the rounds still queued on this worker, so a round that just ended is in the file. */
+    private fun saveProgressTo(uri: Uri) {
+        playsWorker.execute {
+            try {
+                val state = readProgressState()
+                val file = progressFileOf(state, fileSettings(settings, storedSettings.all.keys))
+                val stream = contentResolver.openOutputStream(uri, "wt")
+                    ?: throw IOException("The file screen returned no output stream")
+                stream.bufferedWriter(Charsets.UTF_8).use { it.write(ProgressFile.serialize(file)) }
+                runOnUiThread { say(R.string.progress_saved) }
+            } catch (e: IOException) {
+                fileWorkFailed(FileAction.Save, e)
+            } catch (e: SecurityException) {
+                fileWorkFailed(FileAction.Save, e)
+            }
+        }
+    }
+
+    /** Checks the whole file before the first write, then keeps the better of the phone and the file. */
+    private fun restoreProgressFrom(uri: Uri) {
+        playsWorker.execute {
+            try {
+                val stream = contentResolver.openInputStream(uri)
+                    ?: throw IOException("The file screen returned no input stream")
+                val text = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val file = ProgressFile.parse(text)
+                if (file == null) {
+                    runOnUiThread { say(R.string.progress_invalid) }
+                    return@execute
+                }
+                val current = readProgressState()
+                val knownSongs = Song.all.mapTo(mutableSetOf()) { it.id }
+                val merged = mergeProgress(current, file, knownSongs)
+                writeProgressChanges(current, merged)
+                restoreFileSettings(settings, file.settings, knownSongs)
+                val added = merged.plays.drop(current.plays.size)
+                if (added.isNotEmpty()) plays.add(*added.toTypedArray())
+                runOnUiThread {
+                    refreshAfterRestore()
+                    val unlocked = Song.all.count(progress::isOpen)
+                    val message = resources.getQuantityString(
+                        R.plurals.progress_restored, unlocked, progress.stars, unlocked,
+                    )
+                    say(message)
+                }
+            } catch (e: IOException) {
+                fileWorkFailed(FileAction.Restore, e)
+            } catch (e: SecurityException) {
+                fileWorkFailed(FileAction.Restore, e)
+            }
+        }
+    }
+
+    private fun fileWorkFailed(action: FileAction, error: Exception) {
+        Log.e("MusiKeys", "The progress file work failed: ${error.javaClass.simpleName}")
+        runOnUiThread {
+            say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
+        }
+    }
+
+    /** Reads every store on the plays worker; the preference maps also keep ids of songs this version knows no more. */
+    private fun readProgressState(): ProgressState {
+        val best = mutableMapOf<String, Int>()
+        val numbers = mutableMapOf<String, Int>()
+        val speeds = mutableMapOf<String, Int>()
+        for ((key, value) in results.all) {
+            when {
+                key.startsWith("round_speed_") -> speeds[key.removePrefix("round_speed_")] = value as Int
+                key.startsWith("round_") -> numbers[key.removePrefix("round_")] = value as Int
+                else -> best[key] = value as Int
+            }
+        }
+        val rounds = (numbers.keys + speeds.keys).associateWith { id ->
+            BestRound(numbers[id] ?: 1, speeds[id]?.takeIf { it > 0 })
+        }
+        return ProgressState(
+            best = best,
+            rounds = rounds,
+            opened = opened.all.filterValues { it == true }.keys,
+            plays = plays.read(),
+        )
+    }
+
+    /** Writes only values that changed. A false commit is an error, not a successful restore. */
+    private fun writeProgressChanges(before: ProgressState, after: ProgressState) {
+        val keptResults = results.edit()
+        var resultsChanged = false
+        for ((id, percent) in after.best) {
+            if (before.best[id] == percent) continue
+            keptResults.putInt(id, percent)
+            resultsChanged = true
+        }
+        for ((id, round) in after.rounds) {
+            if (before.rounds[id] == round) continue
+            keptResults.putInt("round_$id", round.round)
+            if (round.speed == null) keptResults.remove("round_speed_$id")
+            else keptResults.putInt("round_speed_$id", round.speed)
+            resultsChanged = true
+        }
+        if (resultsChanged && !keptResults.commit()) throw IOException("The results could not be kept")
+
+        val newOpened = after.opened - before.opened
+        if (newOpened.isEmpty()) return
+        val keptOpened = opened.edit()
+        for (id in newOpened) keptOpened.putBoolean(id, true)
+        if (!keptOpened.commit()) throw IOException("The opened songs could not be kept")
+    }
+
+    /** Settings getters read the store at once; these calls refresh the views and native drawing that cache values. */
+    private fun refreshAfterRestore() {
+        settingsScreen?.refresh()
+        lineScreen?.refresh()
+        showLine()
+        placeAgain()
+        artMayHaveChanged()
+        val moves = !lessMotionNow()
+        window.decorView.giveOnPress(moves)
+        songsHeader.giveOnPress(moves)
+        fillSongs()
     }
 
     // Written before the next line runs, so an opened song stays open when the app is killed at once
@@ -630,6 +804,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         settingsScreen = SettingsScreen(
             root, settings, ::timingNow, ::lessMotionNow, serif, plain, bold, ::openTiming, ::openLine,
             ::artMayHaveChanged,
+            { openProgressFile(FileAction.Save) },
+            { openProgressFile(FileAction.Restore) },
         ).apply { allowPictures(art != null) }  // as the Play button: off until the songs are loaded
         findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
     }
@@ -1338,7 +1514,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         audioManager.abandonAudioFocusRequest(focus)
     }
 
-    private fun say(text: Int): Boolean {
+    private fun say(text: Int): Boolean = say(getString(text))
+
+    private fun say(text: CharSequence): Boolean {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         return false
     }
@@ -1504,6 +1682,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private companion object {
+        const val STATE_FILE_ACTION = "file_action"
+        const val SAVE_FILE_REQUEST = 4101
+        const val OPEN_FILE_REQUEST = 4102
+
         /** How long the great-job screen ignores presses: the last taps of the song must not press it. */
         const val GREAT_WAIT_MS = 500L
 

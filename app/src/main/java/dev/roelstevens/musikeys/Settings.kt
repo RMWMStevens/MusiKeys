@@ -119,16 +119,16 @@ class Settings(
     fun setLessMotion(value: Boolean) = write(LESS_MOTION, value)
 
     companion object {
-        private const val SONG_SORT = "song_sort"
-        private const val GROUP_BY_DIFFICULTY = "group_by_difficulty"
-        private const val SPEED_UP = "speed_up"
-        private const val HOLD_LONG_NOTES = "hold_long_notes"
-        private const val SPEED = "speed"
-        private const val LINE_HEIGHT = "line_height"
-        private const val TIMING = "timing"
-        private const val TIMING_BLUETOOTH = "timing_bluetooth"
-        private const val BLUETOOTH_MODE = "bluetooth_mode"
-        private const val LESS_MOTION = "less_motion"
+        internal const val SONG_SORT = "song_sort"
+        internal const val GROUP_BY_DIFFICULTY = "group_by_difficulty"
+        internal const val SPEED_UP = "speed_up"
+        internal const val HOLD_LONG_NOTES = "hold_long_notes"
+        internal const val SPEED = "speed"
+        internal const val LINE_HEIGHT = "line_height"
+        internal const val TIMING = "timing"
+        internal const val TIMING_BLUETOOTH = "timing_bluetooth"
+        internal const val BLUETOOTH_MODE = "bluetooth_mode"
+        internal const val LESS_MOTION = "less_motion"
         private const val BUFFER_BURSTS = "buffer_bursts"
     }
 }

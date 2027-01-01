@@ -12,6 +12,8 @@ The button with three bars in the song list opens your statistics: your best rou
 
 Best results, unlocked songs and those lines go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
+Settings → **Your progress** also saves to a text file and puts one back through Android's own file screens, without a new permission. The file holds your best results, unlocked songs, every round and the settings you chose; it is plain text and not protected. Putting it back keeps the better result of the phone and the file, unions the unlocked songs, adds rounds the phone does not have, and replaces only the settings in the file. They apply at once. A file that is not MusiKeys', is damaged or has a newer format changes nothing; closing the file screen without a choice says nothing. The sound buffer size stays local to each phone.
+
 ## Install and update
 
 Download `musikeys-{version}.apk` from the [releases page](https://github.com/RMWMStevens/MusiKeys/releases) and open it: Android asks to allow installs from the app you downloaded it with, then installs MusiKeys. To update, download the newer APK and open it too: it installs over the old version and keeps your best results, unlocked songs, statistics and settings. Over USB: `adb install -r musikeys-{version}.apk`.
