@@ -102,7 +102,7 @@ dependencies {
     implementation("com.google.oboe:oboe:1.11.2")
     implementation("androidx.games:games-frame-pacing:2.3.0-beta01")
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 // The game rules, song clock, mixer and song files also run as a normal program on this computer
