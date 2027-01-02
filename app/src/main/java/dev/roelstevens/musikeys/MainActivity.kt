@@ -84,7 +84,7 @@ private class ProgressFileSizeCounter : OutputStream() {
 
 private fun progressFileTooLarge() = IOException("The progress file exceeds $MAX_PROGRESS_FILE_BYTES bytes")
 
-/** Writes the UTF-8 file after a bounded size check. */
+/** Checks UTF-8 size before opening, so restore never refuses an accepted save for exceeding the byte limit. */
 internal fun writeProgressFile(file: ProgressFile, open: () -> OutputStream?) {
     ProgressFile.writeTo(file, ProgressFileSizeCounter())
     providerStream("output", open).use { output -> ProgressFile.writeTo(file, output) }
