@@ -64,6 +64,8 @@ class SettingsScreenTest {
 
         assertEquals(root.context.getString(R.string.save_progress_description), save.contentDescription)
         assertEquals(root.context.getString(R.string.put_back_description), putBack.contentDescription)
+        assertTrue(save.contentDescription.toString().startsWith(save.text.toString()))
+        assertTrue(putBack.contentDescription.toString().startsWith(putBack.text.toString()))
         assertTrue(save.minHeight >= 48 * density)
         assertTrue(putBack.minHeight >= 48 * density)
     }

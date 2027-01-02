@@ -123,8 +123,8 @@
     <string name="your_progress_text">Your stars, best rounds, unlocked songs, statistics and settings. Putting a file back keeps your best results and takes over its settings.</string>
     <string name="save_to_file">Save to a file</string>
     <string name="put_back">Put back</string>
-    <string name="save_progress_description">Save your progress to a file</string>
-    <string name="put_back_description">Put your progress back from a file</string>
+    <string name="save_progress_description">Save to a file: your progress and settings</string>
+    <string name="put_back_description">Put back your progress from a file</string>
     <string name="progress_saved">Saved to the file.</string>
     <string name="progress_save_failed">Your progress could not be saved. Try again.</string>
     <string name="progress_restore_failed">Your progress could not be put back. Try again.</string>
