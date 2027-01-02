@@ -329,7 +329,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fileScreenFailed(action: FileAction, error: Exception) {
-        Log.e("MusiKeys", "The file screen could not be opened: ${error.javaClass.simpleName}")
+        Log.e("MusiKeys", "The file screen could not be opened: $action", error)
         say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
     }
 
@@ -400,7 +400,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fileWorkFailed(action: FileAction, error: Exception) {
-        Log.e("MusiKeys", "The progress file work failed: ${error.javaClass.simpleName}")
+        Log.e("MusiKeys", "The progress file could not be used: $action", error)
         runOnUiThread {
             say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
         }
