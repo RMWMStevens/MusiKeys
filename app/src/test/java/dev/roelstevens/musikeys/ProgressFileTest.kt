@@ -31,9 +31,9 @@ class ProgressFileTest {
     @Test
     fun serialize_writesEveryKindOfRecord_inAStableOrder() {
         val file = ProgressFile(
-            best = listOf(FileBest("b", 65), FileBest("a", 100)),
-            rounds = listOf(FileRound("b", 2, null), FileRound("a", 3, 125)),
-            opened = listOf("b", "a"),
+            best = mapOf("b" to 65, "a" to 100),
+            rounds = mapOf("b" to BestRound(2, null), "a" to BestRound(3, 125)),
+            opened = setOf("b", "a"),
             settings = listOf(
                 BooleanFileSetting(Settings.SPEED_UP, true),
                 IntFileSetting(Settings.SPEED, 125),
@@ -61,9 +61,9 @@ class ProgressFileTest {
     @Test
     fun parse_roundTrip_keepsTheWholeFile() {
         val file = ProgressFile(
-            best = listOf(FileBest("a", 100)),
-            rounds = listOf(FileRound("a", 3, 125)),
-            opened = listOf("a"),
+            best = mapOf("a" to 100),
+            rounds = mapOf("a" to BestRound(3, 125)),
+            opened = setOf("a"),
             settings = listOf(BooleanFileSetting(Settings.LESS_MOTION, true)),
             plays = listOf(filePlay()),
         )
@@ -81,21 +81,20 @@ class ProgressFileTest {
         val first = filePlay()
         val second = filePlay(at = "2027-01-02T20:01:00+01:00")
         val unknown = filePlay(song = "future", at = "2027-01-02T20:02:00+01:00")
-        val current = ProgressState(
+        val current = ProgressFile(
             best = mapOf("a" to 80, "b" to 40),
             rounds = mapOf("a" to BestRound(2, 100), "b" to BestRound(3, null)),
             opened = setOf("a"),
             plays = listOf(first),
         )
         val file = ProgressFile(
-            best = listOf(FileBest("a", 70), FileBest("b", 90), FileBest("future", 100)),
-            rounds = listOf(
-                FileRound("a", 2, 80),
-                FileRound("a", 3, null),
-                FileRound("b", 3, 125),
-                FileRound("future", 8, 125),
+            best = mapOf("a" to 70, "b" to 90, "future" to 100),
+            rounds = mapOf(
+                "a" to BestRound(3, null),
+                "b" to BestRound(3, 125),
+                "future" to BestRound(8, 125),
             ),
-            opened = listOf("a", "b", "future"),
+            opened = setOf("a", "b", "future"),
             plays = listOf(first, second, second, unknown),
         )
 
@@ -110,8 +109,8 @@ class ProgressFileTest {
 
     @Test
     fun merge_sameRound_keepsTheFasterSpeed() {
-        val current = ProgressState(rounds = mapOf("a" to BestRound(2, 100)))
-        val file = ProgressFile(rounds = listOf(FileRound("a", 2, 125), FileRound("a", 1, 200)))
+        val current = ProgressFile(rounds = mapOf("a" to BestRound(2, 100)))
+        val file = ProgressFile(rounds = mapOf("a" to BestRound(2, 125)))
 
         assertEquals(BestRound(2, 125), mergeProgress(current, file, known).rounds["a"])
     }
@@ -120,9 +119,9 @@ class ProgressFileTest {
     fun parse_rejectsForeignDamagedCutOffAndNewerFiles() {
         val valid = ProgressFile.serialize(
             ProgressFile(
-                best = listOf(FileBest("a", 100)),
-                rounds = listOf(FileRound("a", 2, 100)),
-                opened = listOf("a"),
+                best = mapOf("a" to 100),
+                rounds = mapOf("a" to BestRound(2, 100)),
+                opened = setOf("a"),
                 settings = listOf(IntFileSetting(Settings.TIMING, 0)),
                 plays = listOf(filePlay()),
             ),
@@ -133,6 +132,8 @@ class ProgressFileTest {
             "cut off" to valid.removeSuffix("end\n"),
             "after end" to valid + "best\ta\t100\n",
             "blank line" to valid.replace("opened\ta\n", "opened\ta\n\n"),
+            "duplicate best" to valid.replace("end\n", "best\ta\t100\nend\n"),
+            "duplicate round" to valid.replace("end\n", "round\ta\t2\t100\nend\n"),
             "percent" to valid.replace("best\ta\t100", "best\ta\t101"),
             "round" to valid.replace("round\ta\t2\t100", "round\ta\t0\t100"),
             "round speed" to valid.replace("round\ta\t2\t100", "round\ta\t2\t201"),
@@ -232,7 +233,7 @@ class ProgressFileTest {
     @Test
     fun roundTrip_freshInstall_restoresProgressStatisticsAndSettings() {
         val ids = setOf("ode_to_joy", "minuet_in_g", "lullaby")
-        val sourceState = ProgressState(
+        val sourceState = ProgressFile(
             best = mapOf("ode_to_joy" to 100, "minuet_in_g" to 65),
             rounds = mapOf("ode_to_joy" to BestRound(4, 125)),
             opened = setOf("lullaby"),
@@ -252,10 +253,12 @@ class ProgressFileTest {
         sourceSettings.groupByDifficulty = true
         sourceSettings.bufferBursts = 7
         val parsed = ProgressFile.parse(
-            ProgressFile.serialize(progressFileOf(sourceState, fileSettings(sourceSettings, sourceStore.keys))),
+            ProgressFile.serialize(
+                sourceState.copy(settings = fileSettings(sourceSettings, sourceStore.keys)),
+            ),
         )!!
 
-        val restoredState = mergeProgress(ProgressState(), parsed, ids)
+        val restoredState = mergeProgress(ProgressFile(), parsed, ids)
         val targetStore = mutableMapOf<String, Any>("buffer_bursts" to 4)
         val targetSettings = fileSettingsStore(targetStore)
         restoreFileSettings(targetSettings, parsed.settings, ids)

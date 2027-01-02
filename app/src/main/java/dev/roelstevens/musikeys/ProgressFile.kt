@@ -5,12 +5,6 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-/** One best percentage in a progress file. */
-data class FileBest(val song: String, val percent: Int)
-
-/** One best round in a progress file; a null speed was not kept by an older version. */
-data class FileRound(val song: String, val round: Int, val speed: Int?)
-
 /** A setting in a progress file, with its type checked before anything is restored. */
 sealed interface FileSetting {
     val key: String
@@ -27,11 +21,11 @@ data class IntFileSetting(override val key: String, val value: Int) : FileSettin
 
 /** The contents of the plain-text progress file. */
 data class ProgressFile(
-    val best: List<FileBest> = emptyList(),
-    val rounds: List<FileRound> = emptyList(),
-    val opened: List<String> = emptyList(),
-    val settings: List<FileSetting> = emptyList(),
+    val best: Map<String, Int> = emptyMap(),
+    val rounds: Map<String, BestRound> = emptyMap(),
+    val opened: Set<String> = emptySet(),
     val plays: List<Play> = emptyList(),
+    val settings: List<FileSetting> = emptyList(),
 ) {
     companion object {
         const val HEADER = "MusiKeys progress 1"
@@ -39,11 +33,11 @@ data class ProgressFile(
         /** The file as text. Records stand sorted, except plays, which keep their order. */
         fun serialize(file: ProgressFile): String {
             val lines = mutableListOf(HEADER)
-            for (best in file.best.sortedBy { it.song }) {
-                lines += listOf("best", best.song, best.percent.toString()).joinToString("\t")
+            for ((song, percent) in file.best.entries.sortedBy { it.key }) {
+                lines += listOf("best", song, percent.toString()).joinToString("\t")
             }
-            for (round in file.rounds.sortedBy { it.song }) {
-                lines += listOf("round", round.song, round.round.toString(), round.speed?.toString() ?: "-")
+            for ((song, round) in file.rounds.entries.sortedBy { it.key }) {
+                lines += listOf("round", song, round.round.toString(), round.speed?.toString() ?: "-")
                     .joinToString("\t")
             }
             for (id in file.opened.sorted()) lines += listOf("opened", id).joinToString("\t")
@@ -61,26 +55,26 @@ data class ProgressFile(
             if (lines.size < 2 || lines.first() != HEADER || lines.last() != "end") return null
             if (lines.any { it.isEmpty() }) return null
 
-            val best = mutableListOf<FileBest>()
-            val rounds = mutableListOf<FileRound>()
-            val opened = mutableListOf<String>()
+            val best = mutableMapOf<String, Int>()
+            val rounds = mutableMapOf<String, BestRound>()
+            val opened = mutableSetOf<String>()
             val settings = mutableListOf<FileSetting>()
             val plays = mutableListOf<Play>()
             for (line in lines.subList(1, lines.lastIndex)) {
                 val parts = line.split('\t')
                 when (parts[0]) {
                     "best" -> {
-                        if (parts.size != 3 || parts[1].isEmpty()) return null
+                        if (parts.size != 3 || parts[1].isEmpty() || parts[1] in best) return null
                         val percent = parts[2].toIntOrNull()?.takeIf { it in 0..100 } ?: return null
-                        best += FileBest(parts[1], percent)
+                        best[parts[1]] = percent
                     }
                     "round" -> {
-                        if (parts.size != 4 || parts[1].isEmpty()) return null
+                        if (parts.size != 4 || parts[1].isEmpty() || parts[1] in rounds) return null
                         val round = parts[2].toIntOrNull()?.takeIf { it >= 1 } ?: return null
                         val speed = if (parts[3] == "-") null else {
                             parts[3].toIntOrNull()?.takeIf { it in 1..200 } ?: return null
                         }
-                        rounds += FileRound(parts[1], round, speed)
+                        rounds[parts[1]] = BestRound(round, speed)
                     }
                     "opened" -> {
                         if (parts.size != 2 || parts[1].isEmpty()) return null
@@ -99,7 +93,13 @@ data class ProgressFile(
                     else -> return null
                 }
             }
-            return ProgressFile(best, rounds, opened, settings, plays)
+            return ProgressFile(
+                best = best,
+                rounds = rounds,
+                opened = opened,
+                plays = plays,
+                settings = settings,
+            )
         }
 
         private fun validTime(value: String) = try {
@@ -129,39 +129,22 @@ data class ProgressFile(
     }
 }
 
-/** The progress kept on the phone, before or after a file is put back. */
-data class ProgressState(
-    val best: Map<String, Int> = emptyMap(),
-    val rounds: Map<String, BestRound> = emptyMap(),
-    val opened: Set<String> = emptySet(),
-    val plays: List<Play> = emptyList(),
-)
-
-/** A phone snapshot as a file, with the chosen settings supplied separately. */
-fun progressFileOf(state: ProgressState, settings: List<FileSetting>) = ProgressFile(
-    best = state.best.map { (id, percent) -> FileBest(id, percent) },
-    rounds = state.rounds.map { (id, round) -> FileRound(id, round.round, round.speed) },
-    opened = state.opened.toList(),
-    settings = settings,
-    plays = state.plays,
-)
-
 /**
  * Keeps the better of phone and file. Songs this version does not know keep their plays, but no best result,
  * unlock or per-song setting is applied to them. Exact plays already on the phone are not added again.
  */
-fun mergeProgress(current: ProgressState, file: ProgressFile, knownSongs: Set<String>): ProgressState {
+fun mergeProgress(current: ProgressFile, file: ProgressFile, knownSongs: Set<String>): ProgressFile {
     val best = current.best.toMutableMap()
-    for (record in file.best) {
-        if (record.song !in knownSongs) continue
-        best[record.song] = maxOf(best[record.song] ?: 0, record.percent)
+    for ((song, percent) in file.best) {
+        if (song !in knownSongs) continue
+        best[song] = maxOf(best[song] ?: 0, percent)
     }
 
     val rounds = current.rounds.toMutableMap()
-    for (record in file.rounds) {
-        if (record.song !in knownSongs) continue
-        val stored = rounds[record.song] ?: BestRound(1, null)
-        rounds[record.song] = if (record.speed != null) {
+    for ((song, record) in file.rounds) {
+        if (song !in knownSongs) continue
+        val stored = rounds[song] ?: BestRound(1, null)
+        rounds[song] = if (record.speed != null) {
             bestRound(stored, record.round, record.speed)
         } else if (record.round > stored.round) {
             BestRound(record.round, null)
@@ -178,11 +161,12 @@ fun mergeProgress(current: ProgressState, file: ProgressFile, knownSongs: Set<St
         remaining[play] = left - 1
         false
     }
-    return ProgressState(
+    return ProgressFile(
         best = best,
         rounds = rounds,
         opened = current.opened + file.opened.filter { it in knownSongs },
         plays = current.plays + missing,
+        settings = current.settings,
     )
 }
 

@@ -354,8 +354,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun saveProgressTo(uri: Uri) {
         playsWorker.execute {
             try {
-                val state = readProgressState()
-                val file = progressFileOf(state, fileSettings(settings, storedSettings.all.keys))
+                val file = readProgressFile().copy(
+                    settings = fileSettings(settings, storedSettings.all.keys),
+                )
                 val stream = contentResolver.openOutputStream(uri, "wt")
                     ?: throw IOException("The file screen returned no output stream")
                 stream.bufferedWriter(Charsets.UTF_8).use { it.write(ProgressFile.serialize(file)) }
@@ -380,7 +381,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                     runOnUiThread { say(R.string.progress_invalid) }
                     return@execute
                 }
-                val current = readProgressState()
+                val current = readProgressFile()
                 val knownSongs = Song.all.mapTo(mutableSetOf()) { it.id }
                 val merged = mergeProgress(current, file, knownSongs)
                 writeProgressChanges(current, merged)
@@ -411,7 +412,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     /** Reads every store on the plays worker; the preference maps also keep ids of songs this version knows no more. */
-    private fun readProgressState(): ProgressState {
+    private fun readProgressFile(): ProgressFile {
         val best = mutableMapOf<String, Int>()
         val numbers = mutableMapOf<String, Int>()
         val speeds = mutableMapOf<String, Int>()
@@ -425,7 +426,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         val rounds = (numbers.keys + speeds.keys).associateWith { id ->
             BestRound(numbers[id] ?: 1, speeds[id]?.takeIf { it > 0 })
         }
-        return ProgressState(
+        return ProgressFile(
             best = best,
             rounds = rounds,
             opened = opened.all.filterValues { it == true }.keys,
@@ -434,7 +435,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     /** Writes only values that changed. A false commit is an error, not a successful restore. */
-    private fun writeProgressChanges(before: ProgressState, after: ProgressState) {
+    private fun writeProgressChanges(before: ProgressFile, after: ProgressFile) {
         val keptResults = results.edit()
         var resultsChanged = false
         for ((id, percent) in after.best) {
