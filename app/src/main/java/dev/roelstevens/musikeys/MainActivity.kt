@@ -67,13 +67,27 @@ internal fun <T> providerStream(kind: String, open: () -> T?): T {
     }
 }
 
-/** Writes the UTF-8 file; the size check comes first, so restore never refuses a file reported as saved. */
-internal fun writeProgressFile(file: ProgressFile, open: () -> OutputStream?) {
-    val bytes = ProgressFile.serialize(file).toByteArray(Charsets.UTF_8)
-    if (bytes.size > MAX_PROGRESS_FILE_BYTES) {
-        throw IOException("The progress file exceeds $MAX_PROGRESS_FILE_BYTES bytes")
+/** Counts UTF-8 bytes without retaining them, and stops before the limit is passed. */
+private class ProgressFileSizeCounter : OutputStream() {
+    private var count = 0
+
+    override fun write(b: Int) {
+        if (count == MAX_PROGRESS_FILE_BYTES) throw progressFileTooLarge()
+        count += 1
     }
-    providerStream("output", open).use { it.write(bytes) }
+
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        if (len > MAX_PROGRESS_FILE_BYTES - count) throw progressFileTooLarge()
+        count += len
+    }
+}
+
+private fun progressFileTooLarge() = IOException("The progress file exceeds $MAX_PROGRESS_FILE_BYTES bytes")
+
+/** Writes the UTF-8 file after a bounded size check. */
+internal fun writeProgressFile(file: ProgressFile, open: () -> OutputStream?) {
+    ProgressFile.writeTo(file, ProgressFileSizeCounter())
+    providerStream("output", open).use { output -> ProgressFile.writeTo(file, output) }
 }
 
 internal fun progressRestoredMessage(resources: Resources, stars: Int, unlocked: Int): String =
@@ -365,9 +379,11 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun saveProgressTo(uri: Uri) {
         playsWorker.execute {
             try {
-                val file = readProgressFile(results.all, opened.all, plays.read()).copy(
-                    settings = fileSettings(settings, storedSettings.all.keys),
-                )
+                val file = readProgressFile(
+                    results.all,
+                    opened.all,
+                    plays.read(MAX_PROGRESS_FILE_BYTES.toLong()),
+                ).copy(settings = fileSettings(settings, storedSettings.all.keys))
                 writeProgressFile(file) { contentResolver.openOutputStream(uri, "wt") }
                 runOnUiThread { say(R.string.progress_saved) }
             } catch (e: IOException) {

@@ -2,6 +2,10 @@ package dev.roelstevens.musikeys
 
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.io.OutputStream
+import java.io.OutputStreamWriter
+import java.io.StringWriter
+import java.io.Writer
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -38,21 +42,45 @@ data class ProgressFile(
 
         /** The file as text. Records stand sorted, except plays, which keep their order. */
         fun serialize(file: ProgressFile): String {
-            val lines = mutableListOf(HEADER)
+            val text = StringWriter()
+            writeTo(file, text)
+            return text.toString()
+        }
+
+        /** Writes the same records as UTF-8, without retaining the complete file. */
+        fun writeTo(file: ProgressFile, output: OutputStream) {
+            val writer = OutputStreamWriter(output, Charsets.UTF_8)
+            writeTo(file, writer)
+            writer.flush()
+        }
+
+        private fun writeTo(file: ProgressFile, writer: Writer) {
+            fun line(vararg parts: String) {
+                for ((index, part) in parts.withIndex()) {
+                    if (index > 0) writer.write("\t")
+                    writer.write(part)
+                }
+                writer.write("\n")
+            }
+
+            line(HEADER)
             for ((song, percent) in file.best.entries.sortedBy { it.key }) {
-                lines += listOf("best", song, percent.toString()).joinToString("\t")
+                line("best", song, percent.toString())
             }
             for ((song, round) in file.rounds.entries.sortedBy { it.key }) {
-                lines += listOf("round", song, round.round.toString(), round.speed?.toString() ?: "-")
-                    .joinToString("\t")
+                line("round", song, round.round.toString(), round.speed?.toString() ?: "-")
             }
-            for (id in file.opened.sorted()) lines += listOf("opened", id).joinToString("\t")
+            for (id in file.opened.sorted()) line("opened", id)
             for ((key, value) in file.settings.entries.sortedBy { it.key }) {
-                lines += listOf("setting", key, value.toString()).joinToString("\t")
+                line("setting", key, value.toString())
             }
-            for (play in file.plays) lines += "play\t${play.line()}"
-            lines += "end"
-            return lines.joinToString("\n", postfix = "\n")
+            for (play in file.plays) {
+                line(
+                    "play", play.at, play.song, play.speed.toString(), play.round.toString(),
+                    play.hits.toString(), play.total.toString(), play.ms.toString(), play.reason.name,
+                )
+            }
+            line("end")
         }
 
         /** Parses and checks the whole file. Null means that nothing may be restored from it. */

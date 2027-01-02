@@ -1,6 +1,7 @@
 package dev.roelstevens.musikeys
 
 import java.io.File
+import java.io.IOException
 import java.io.RandomAccessFile
 import java.util.Locale
 
@@ -54,8 +55,15 @@ class Plays(private val file: File) {
         file.appendText(plays.joinToString("", prefix = if (cutOff) "\n" else "") { it.line() + "\n" })
     }
 
-    fun read(): List<Play> =
-        if (file.exists()) file.useLines { lines -> lines.mapNotNull(Play::of).toList() } else emptyList()
+    /** Reads the plays, refusing a file over [maxBytes] before allocating its lines. */
+    fun read(maxBytes: Long = Long.MAX_VALUE): List<Play> {
+        if (file.length() > maxBytes) throw IOException("The plays file exceeds $maxBytes bytes")
+        return if (file.exists()) {
+            file.useLines { lines -> lines.mapNotNull(Play::of).toList() }
+        } else {
+            emptyList()
+        }
+    }
 
     companion object {
         const val NAME = "plays.txt"

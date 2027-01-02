@@ -12,6 +12,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -94,6 +95,70 @@ class MainActivityTest {
         assertFalse("An oversized save opens no output stream", opened)
         val refused = ProgressFile.serialize(overLimit).toByteArray(Charsets.UTF_8)
         assertNull(readProgressText(ByteArrayInputStream(refused)))
+    }
+
+    @Test
+    fun writeProgressFile_oversizedPlays_stopsBeforeReadingTheWholeHistory() {
+        val play = Play(
+            at = "2027-01-02T20:00:00+01:00",
+            song = "a".repeat(30_000),
+            speed = 100,
+            round = 1,
+            hits = 50,
+            total = 100,
+            ms = 1000,
+            reason = Reason.Missed,
+        )
+        val plays = object : AbstractList<Play>() {
+            override val size: Int = 800
+
+            override fun get(index: Int): Play {
+                if (index >= 750) throw AssertionError("The whole history was read")
+                return play
+            }
+        }
+        var opened = false
+
+        assertThrows(IOException::class.java) {
+            writeProgressFile(ProgressFile(plays = plays)) {
+                opened = true
+                ByteArrayOutputStream()
+            }
+        }
+
+        assertFalse("An oversized save opens no output stream", opened)
+    }
+
+    @Test
+    fun writeProgressFile_utf8SizeLimit_countsBytesBeforeOpening() {
+        val file = ProgressFile(best = mapOf("é".repeat(MAX_PROGRESS_FILE_BYTES / 2) to 100))
+        var opened = false
+
+        assertThrows(IOException::class.java) {
+            writeProgressFile(file) {
+                opened = true
+                ByteArrayOutputStream()
+            }
+        }
+
+        assertFalse("An oversized UTF-8 save opens no output stream", opened)
+    }
+
+    @Test
+    fun writeProgressFile_acceptedFile_streamsRecords() {
+        val file = ProgressFile(best = mapOf("a".repeat(9000) to 100))
+        val writes = mutableListOf<Int>()
+        val output = object : ByteArrayOutputStream() {
+            override fun write(b: ByteArray, off: Int, len: Int) {
+                writes += len
+                super.write(b, off, len)
+            }
+        }
+
+        writeProgressFile(file) { output }
+
+        assertTrue("The accepted file is not copied in one byte array", writes.size > 1)
+        assertEquals(ProgressFile.serialize(file), output.toString(Charsets.UTF_8.name()))
     }
 
     @Test
