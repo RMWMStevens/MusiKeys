@@ -3,7 +3,10 @@ package dev.roelstevens.musikeys
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -43,5 +46,17 @@ class MainActivityTest {
         about.performClick()
         assertEquals(View.VISIBLE, explanation.visibility)
         assertEquals(activity.getString(R.string.shown), about.stateDescription)
+    }
+
+    @Test
+    fun providerStream_providerRuntimeException_becomesIOExceptionWithTheCause() {
+        val failures = listOf(IllegalArgumentException("wt"), UnsupportedOperationException("wt"))
+
+        for (failure in failures) {
+            val error = assertThrows(IOException::class.java) {
+                providerStream<Any>("output") { throw failure }
+            }
+            assertSame(failure, error.cause)
+        }
     }
 }

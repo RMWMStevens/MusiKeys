@@ -56,6 +56,15 @@ import java.util.concurrent.Executors
 fun endsSound(focusChange: Int): Boolean =
     focusChange < 0 && focusChange != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
 
+/** Turns a file provider's runtime failure into an I/O failure, with the original as its cause. */
+internal fun <T> providerStream(kind: String, open: () -> T?): T {
+    try {
+        return open() ?: throw IOException("The file screen returned no $kind stream")
+    } catch (error: RuntimeException) {
+        throw IOException(error)
+    }
+}
+
 /**
  * The one activity: the song list, the songs to earn, the statistics, the settings, the game and the end screen.
  * The game itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down or
@@ -345,8 +354,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 val file = readProgressFile(results.all, opened.all, plays.read()).copy(
                     settings = fileSettings(settings, storedSettings.all.keys),
                 )
-                val stream = contentResolver.openOutputStream(uri, "wt")
-                    ?: throw IOException("The file screen returned no output stream")
+                val stream = providerStream("output") { contentResolver.openOutputStream(uri, "wt") }
                 stream.bufferedWriter(Charsets.UTF_8).use { it.write(ProgressFile.serialize(file)) }
                 runOnUiThread { say(R.string.progress_saved) }
             } catch (e: IOException) {
@@ -361,8 +369,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private fun restoreProgressFrom(uri: Uri) {
         playsWorker.execute {
             try {
-                val stream = contentResolver.openInputStream(uri)
-                    ?: throw IOException("The file screen returned no input stream")
+                val stream = providerStream("input") { contentResolver.openInputStream(uri) }
                 val text = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
                 val file = ProgressFile.parse(text)
                 if (file == null) {
