@@ -16,6 +16,9 @@ data class ProgressFile(
     companion object {
         const val HEADER = "MusiKeys progress 1"
 
+        /** Twice Normal speed is the fastest round the app can play. */
+        private const val MAX_FILE_SPEED = 200
+
         /** The file as text. Records stand sorted, except plays, which keep their order. */
         fun serialize(file: ProgressFile): String {
             val lines = mutableListOf(HEADER)
@@ -58,7 +61,7 @@ data class ProgressFile(
                         if (parts.size != 4 || parts[1].isEmpty() || parts[1] in rounds) return null
                         val round = parts[2].toIntOrNull()?.takeIf { it >= 1 } ?: return null
                         val speed = if (parts[3] == "-") null else {
-                            parts[3].toIntOrNull()?.takeIf { it in 1..200 } ?: return null
+                            parts[3].toIntOrNull()?.takeIf { it in 1..MAX_FILE_SPEED } ?: return null
                         }
                         rounds[parts[1]] = BestRound(round, speed)
                     }
@@ -73,7 +76,7 @@ data class ProgressFile(
                     "play" -> {
                         if (parts.size != 9) return null
                         val play = Play.of(parts.drop(1).joinToString("\t")) ?: return null
-                        if (play.speed !in 1..200 || !validTime(play.at)) return null
+                        if (play.speed !in 1..MAX_FILE_SPEED || !validTime(play.at)) return null
                         plays += play
                     }
                     else -> return null
