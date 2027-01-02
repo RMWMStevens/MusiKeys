@@ -87,7 +87,7 @@ data class ProgressFile(
                         opened += parts[1]
                     }
                     "setting" -> {
-                        if (parts.size != 3) return null
+                        if (parts.size != 3 || parts[1] in settings) return null
                         settings[parts[1]] = parseSetting(parts[1], parts[2]) ?: return null
                     }
                     "play" -> {

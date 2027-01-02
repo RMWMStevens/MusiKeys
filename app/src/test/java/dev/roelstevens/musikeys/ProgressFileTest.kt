@@ -148,6 +148,10 @@ class ProgressFileTest {
             "blank line" to valid.replace("opened\ta\n", "opened\ta\n\n"),
             "duplicate best" to valid.replace("end\n", "best\ta\t100\nend\n"),
             "duplicate round" to valid.replace("end\n", "round\ta\t2\t100\nend\n"),
+            "conflicting duplicate setting" to valid.replace(
+                "end\n",
+                "setting\tspeed\t80\nsetting\tspeed\t125\nend\n",
+            ),
             "percent" to valid.replace("best\ta\t100", "best\ta\t101"),
             "round" to valid.replace("round\ta\t2\t100", "round\ta\t0\t100"),
             "round speed" to valid.replace("round\ta\t2\t100", "round\ta\t2\t201"),
