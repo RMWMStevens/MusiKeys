@@ -130,7 +130,7 @@
     <string name="progress_restore_failed">Your progress could not be put back. Try again.</string>
     <string name="progress_invalid">This is not a valid MusiKeys progress file. Nothing changed.</string>
     <plurals name="progress_restored">
-        <item quantity="one">Put back. You have %1$d stars and %2$d song unlocked.</item>
+        <item quantity="one">Put back. You have %1$d star and %2$d songs unlocked.</item>
         <item quantity="other">Put back. You have %1$d stars and %2$d songs unlocked.</item>
     </plurals>
 

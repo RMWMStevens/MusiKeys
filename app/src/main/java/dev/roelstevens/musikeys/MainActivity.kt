@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
@@ -64,6 +65,9 @@ internal fun <T> providerStream(kind: String, open: () -> T?): T {
         throw IOException(error)
     }
 }
+
+internal fun progressRestoredMessage(resources: Resources, stars: Int, unlocked: Int): String =
+    resources.getQuantityString(R.plurals.progress_restored, stars, stars, unlocked)
 
 /**
  * The one activity: the song list, the songs to earn, the statistics, the settings, the game and the end screen.
@@ -386,9 +390,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 runOnUiThread {
                     refreshAfterRestore()
                     val unlocked = Song.all.count(progress::isOpen)
-                    val message = resources.getQuantityString(
-                        R.plurals.progress_restored, unlocked, progress.stars, unlocked,
-                    )
+                    val message = progressRestoredMessage(resources, progress.stars, unlocked)
                     say(message)
                 }
             } catch (e: IOException) {

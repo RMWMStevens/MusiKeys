@@ -1,5 +1,6 @@
 package dev.roelstevens.musikeys
 
+import android.app.Activity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
@@ -46,6 +47,20 @@ class MainActivityTest {
         about.performClick()
         assertEquals(View.VISIBLE, explanation.visibility)
         assertEquals(activity.getString(R.string.shown), about.stateDescription)
+    }
+
+    @Test
+    fun progressRestoredMessage_starCount_selectsThePlural() {
+        val activity = Robolectric.buildActivity(Activity::class.java).get()
+
+        assertEquals(
+            "Put back. You have 1 star and 9 songs unlocked.",
+            progressRestoredMessage(activity.resources, stars = 1, unlocked = 9),
+        )
+        assertEquals(
+            "Put back. You have 2 stars and 9 songs unlocked.",
+            progressRestoredMessage(activity.resources, stars = 2, unlocked = 9),
+        )
     }
 
     @Test
