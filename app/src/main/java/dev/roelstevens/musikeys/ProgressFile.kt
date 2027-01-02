@@ -1,9 +1,26 @@
 package dev.roelstevens.musikeys
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+
+internal const val MAX_PROGRESS_FILE_BYTES = 20 * 1024 * 1024
+
+/** Reads at most 20 MB; null means that the file is too large to be a progress file. */
+internal fun readProgressText(stream: InputStream): String? {
+    val bytes = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val count = stream.read(buffer)
+        if (count < 0) break
+        if (bytes.size() + count > MAX_PROGRESS_FILE_BYTES) return null
+        bytes.write(buffer, 0, count)
+    }
+    return bytes.toString(Charsets.UTF_8.name())
+}
 
 /** The contents of the plain-text progress file. */
 data class ProgressFile(

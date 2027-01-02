@@ -1,5 +1,7 @@
 package dev.roelstevens.musikeys
 
+import java.io.ByteArrayInputStream
+import java.io.InputStream
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,6 +64,25 @@ class ProgressFileTest {
         )
 
         assertEquals(file, ProgressFile.parse(ProgressFile.serialize(file)))
+    }
+
+    @Test
+    fun readProgressText_smallFile_returnsItsText() {
+        val text = "MusiKeys progress 1\n"
+        val stream = ByteArrayInputStream(text.toByteArray(Charsets.UTF_8))
+
+        assertEquals(text, readProgressText(stream))
+    }
+
+    @Test
+    fun readProgressText_aboveTheSizeLimit_returnsNull() {
+        val stream = object : InputStream() {
+            override fun read(): Int = 0
+
+            override fun read(b: ByteArray, off: Int, len: Int): Int = len
+        }
+
+        assertNull(readProgressText(stream))
     }
 
     @Test

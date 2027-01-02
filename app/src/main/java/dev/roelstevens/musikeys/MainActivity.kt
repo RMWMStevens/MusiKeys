@@ -370,8 +370,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         playsWorker.execute {
             try {
                 val stream = providerStream("input") { contentResolver.openInputStream(uri) }
-                val text = stream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-                val file = ProgressFile.parse(text)
+                val text = stream.use { readProgressText(it) }
+                val file = if (text == null) null else ProgressFile.parse(text)
                 if (file == null) {
                     runOnUiThread { say(R.string.progress_invalid) }
                     return@execute
