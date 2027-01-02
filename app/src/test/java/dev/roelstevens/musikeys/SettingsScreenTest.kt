@@ -22,12 +22,7 @@ class SettingsScreenTest {
         val activity = Robolectric.buildActivity(Activity::class.java).get()
         activity.setTheme(R.style.App)
         val root = LayoutInflater.from(activity).inflate(R.layout.settings, FrameLayout(activity))
-        val settings = Settings(
-            { key, default -> store[key] as? Boolean ?: default },
-            { key, value -> store[key] = value },
-            { key, default -> store[key] as? Int ?: default },
-            { key, value -> store[key] = value },
-        )
+        val settings = settings(store)
         val screen = SettingsScreen(
             root, settings, { 0 }, { false },
             Typeface.MONOSPACE, Typeface.SANS_SERIF, Typeface.DEFAULT_BOLD,

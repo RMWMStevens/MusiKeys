@@ -18,13 +18,6 @@ private fun filePlay(
     reason: Reason = Reason.Missed,
 ) = Play(at, song, speed, round, hits, total, ms, reason)
 
-private fun fileSettingsStore(store: MutableMap<String, Any>) = Settings(
-    { key, default -> store[key] as? Boolean ?: default },
-    { key, value -> store[key] = value },
-    { key, default -> store[key] as? Int ?: default },
-    { key, value -> store[key] = value },
-)
-
 class ProgressFileTest {
     private val known = setOf("a", "b")
 
@@ -206,7 +199,7 @@ class ProgressFileTest {
     @Test
     fun settings_roundTrip_restoresEveryChoice_andNotTheBuffer() {
         val sourceStore = mutableMapOf<String, Any>()
-        val source = fileSettingsStore(sourceStore)
+        val source = settings(sourceStore)
         source.songSort = SongSort.ZToA
         source.groupByDifficulty = true
         source.speedUp = true
@@ -219,14 +212,14 @@ class ProgressFileTest {
         source.bluetoothMode = false
         source.setLessMotion(true)
         source.bufferBursts = 7
-        val settings = ProgressFile.parse(
+        val file = ProgressFile.parse(
             ProgressFile.serialize(ProgressFile(settings = fileSettings(source, sourceStore.keys))),
         )!!.settings
-        assertFalse("buffer_bursts" in settings)
+        assertFalse("buffer_bursts" in file)
 
         val targetStore = mutableMapOf<String, Any>("buffer_bursts" to 4)
-        val target = fileSettingsStore(targetStore)
-        restoreFileSettings(target, settings, known)
+        val target = settings(targetStore)
+        restoreFileSettings(target, file, known)
 
         assertEquals(SongSort.ZToA, target.songSort)
         assertTrue(target.groupByDifficulty)
@@ -245,11 +238,11 @@ class ProgressFileTest {
     @Test
     fun restore_settingsNotInTheFile_stayAsTheyAre() {
         val sourceStore = mutableMapOf<String, Any>(Settings.SPEED to 125)
-        val settings = fileSettings(fileSettingsStore(sourceStore), sourceStore.keys)
+        val file = fileSettings(settings(sourceStore), sourceStore.keys)
         val targetStore = mutableMapOf<String, Any>(Settings.SPEED_UP to true, Settings.TIMING to 40)
-        val target = fileSettingsStore(targetStore)
+        val target = settings(targetStore)
 
-        restoreFileSettings(target, settings, known)
+        restoreFileSettings(target, file, known)
 
         assertEquals(SongSpeed.Fast, target.speed)
         assertTrue(target.speedUp)
@@ -261,7 +254,7 @@ class ProgressFileTest {
     fun fileSettings_legacySpeeds_becomeCanonicalChoices() {
         val store = mutableMapOf<String, Any>(Settings.SPEED to 90, "speed_a" to 150)
 
-        val settings = fileSettings(fileSettingsStore(store), store.keys)
+        val settings = fileSettings(settings(store), store.keys)
 
         assertEquals(100, settings[Settings.SPEED])
         assertEquals(125, settings["speed_a"])
@@ -270,7 +263,7 @@ class ProgressFileTest {
     @Test
     fun restore_perSongSpeedOfAnUnknownSong_isSkipped() {
         val store = mutableMapOf<String, Any>()
-        val settings = fileSettingsStore(store)
+        val settings = settings(store)
 
         restoreFileSettings(
             settings,
@@ -296,7 +289,7 @@ class ProgressFileTest {
             ),
         )
         val sourceStore = mutableMapOf<String, Any>()
-        val sourceSettings = fileSettingsStore(sourceStore)
+        val sourceSettings = settings(sourceStore)
         sourceSettings.speed = SongSpeed.Fast
         sourceSettings.setSpeedOf("ode_to_joy", SongSpeed.Slow)
         sourceSettings.lineHeight = LineHeight.High
@@ -312,7 +305,7 @@ class ProgressFileTest {
 
         val restoredState = mergeProgress(ProgressFile(), parsed, ids)
         val targetStore = mutableMapOf<String, Any>("buffer_bursts" to 4)
-        val targetSettings = fileSettingsStore(targetStore)
+        val targetSettings = settings(targetStore)
         restoreFileSettings(targetSettings, parsed.settings, ids)
 
         assertEquals(sourceState, restoredState)
