@@ -65,7 +65,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     private enum class Screen { Songs, Statistics, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
     private enum class FileAction { Save, Restore }
 
-    private var fileAction: FileAction? = null
     private val worker = Executors.newSingleThreadExecutor()
     // The plays' own thread: the other one reads the songs at the start, and the statistics must not wait for that
     private val playsWorker = Executors.newSingleThreadExecutor()
@@ -250,9 +249,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        fileAction = savedInstanceState?.getString(STATE_FILE_ACTION)?.let { saved ->
-            FileAction.entries.find { it.name == saved }
-        }
         // The whole screen from the first frame: a surface that changes size later means drawing every picture twice
         window.setDecorFitsSystemWindows(false)
         window.attributes = window.attributes.apply { fitInsetsTypes = 0 }
@@ -288,7 +284,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         // For the checks on a phone: the debug build sets results it is given, so the list shows them
         autoplayWaits = DebugHooks.apply(this, intent, settings) { pretendBluetooth = it }
         Native.keepBursts(settings.bufferBursts)  // before the sound opens, in `onResume`
-        if (fileAction == null) showSongs() else show(Screen.Settings)
+        showSongs()
         // And it plays by itself, the song it is told or the first
         if (autoplayWaits) {
             val wanted = intent.getStringExtra("song") ?: song.id
@@ -306,11 +302,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         }
     }
 
-    override fun onSaveInstanceState(outState: Bundle) {
-        outState.putString(STATE_FILE_ACTION, fileAction?.name)
-        super.onSaveInstanceState(outState)
-    }
-
     /** Opens Android's own file screen. No permission is needed for the uri the player returns. */
     @Suppress("DEPRECATION")
     private fun openProgressFile(action: FileAction) {
@@ -319,7 +310,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             .addCategory(Intent.CATEGORY_OPENABLE)
             .setType("text/plain")
         if (saving) intent.putExtra(Intent.EXTRA_TITLE, progressFileName(LocalDate.now()))
-        fileAction = action
         try {
             startActivityForResult(intent, if (saving) SAVE_FILE_REQUEST else OPEN_FILE_REQUEST)
         } catch (e: ActivityNotFoundException) {
@@ -330,7 +320,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun fileScreenFailed(action: FileAction, error: Exception) {
-        fileAction = null
         Log.e("MusiKeys", "The file screen could not be opened: ${error.javaClass.simpleName}")
         say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
     }
@@ -344,7 +333,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             OPEN_FILE_REQUEST -> FileAction.Restore
             else -> return
         }
-        fileAction = null
         if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         if (action == FileAction.Save) saveProgressTo(uri) else restoreProgressFrom(uri)
@@ -1651,7 +1639,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private companion object {
-        const val STATE_FILE_ACTION = "file_action"
         const val SAVE_FILE_REQUEST = 4101
         const val OPEN_FILE_REQUEST = 4102
 
