@@ -34,9 +34,9 @@ class ProgressFileTest {
             best = mapOf("b" to 65, "a" to 100),
             rounds = mapOf("b" to BestRound(2, null), "a" to BestRound(3, 125)),
             opened = setOf("b", "a"),
-            settings = listOf(
-                BooleanFileSetting(Settings.SPEED_UP, true),
-                IntFileSetting(Settings.SPEED, 125),
+            settings = mapOf(
+                Settings.SPEED_UP to true,
+                Settings.SPEED to 125,
             ),
             plays = listOf(filePlay()),
         )
@@ -64,7 +64,7 @@ class ProgressFileTest {
             best = mapOf("a" to 100),
             rounds = mapOf("a" to BestRound(3, 125)),
             opened = setOf("a"),
-            settings = listOf(BooleanFileSetting(Settings.LESS_MOTION, true)),
+            settings = mapOf(Settings.LESS_MOTION to true),
             plays = listOf(filePlay()),
         )
 
@@ -122,7 +122,7 @@ class ProgressFileTest {
                 best = mapOf("a" to 100),
                 rounds = mapOf("a" to BestRound(2, 100)),
                 opened = setOf("a"),
-                settings = listOf(IntFileSetting(Settings.TIMING, 0)),
+                settings = mapOf(Settings.TIMING to 0),
                 plays = listOf(filePlay()),
             ),
         )
@@ -170,7 +170,7 @@ class ProgressFileTest {
         val settings = ProgressFile.parse(
             ProgressFile.serialize(ProgressFile(settings = fileSettings(source, sourceStore.keys))),
         )!!.settings
-        assertFalse(settings.any { it.key == "buffer_bursts" })
+        assertFalse("buffer_bursts" in settings)
 
         val targetStore = mutableMapOf<String, Any>("buffer_bursts" to 4)
         val target = fileSettingsStore(targetStore)
@@ -209,10 +209,10 @@ class ProgressFileTest {
     fun fileSettings_legacySpeeds_becomeCanonicalChoices() {
         val store = mutableMapOf<String, Any>(Settings.SPEED to 90, "speed_a" to 150)
 
-        val settings = fileSettings(fileSettingsStore(store), store.keys).associate { it.key to it.text }
+        val settings = fileSettings(fileSettingsStore(store), store.keys)
 
-        assertEquals("100", settings[Settings.SPEED])
-        assertEquals("125", settings["speed_a"])
+        assertEquals(100, settings[Settings.SPEED])
+        assertEquals(125, settings["speed_a"])
     }
 
     @Test
@@ -222,7 +222,7 @@ class ProgressFileTest {
 
         restoreFileSettings(
             settings,
-            listOf(IntFileSetting("speed_future", 80), IntFileSetting("speed_a", 125)),
+            mapOf("speed_future" to 80, "speed_a" to 125),
             known,
         )
 

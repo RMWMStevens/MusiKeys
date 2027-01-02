@@ -82,12 +82,12 @@ class Settings(
     /** The timing for sound that is not Bluetooth, in ms, -500 to 500. */
     var timingMs: Int
         get() = readInt(TIMING, 0)
-        set(value) = writeInt(TIMING, value.coerceIn(-500, 500))
+        set(value) = writeInt(TIMING, value.coerceIn(TIMING_RANGE))
 
     /** The timing for Bluetooth sound, which comes late, in ms, -500 to 500. */
     var timingBluetoothMs: Int
         get() = readInt(TIMING_BLUETOOTH, 0)
-        set(value) = writeInt(TIMING_BLUETOOTH, value.coerceIn(-500, 500))
+        set(value) = writeInt(TIMING_BLUETOOTH, value.coerceIn(TIMING_RANGE))
 
     /**
      * The sound buffer's size in bursts, 4, and up to 8 once it grew after dropouts: the sound opens at that
@@ -129,6 +129,7 @@ class Settings(
         internal const val TIMING_BLUETOOTH = "timing_bluetooth"
         internal const val BLUETOOTH_MODE = "bluetooth_mode"
         internal const val LESS_MOTION = "less_motion"
+        internal val TIMING_RANGE = -500..500
         private const val BUFFER_BURSTS = "buffer_bursts"
     }
 }

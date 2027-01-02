@@ -5,27 +5,13 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 
-/** A setting in a progress file, with its type checked before anything is restored. */
-sealed interface FileSetting {
-    val key: String
-    val text: String
-}
-
-data class BooleanFileSetting(override val key: String, val value: Boolean) : FileSetting {
-    override val text get() = value.toString()
-}
-
-data class IntFileSetting(override val key: String, val value: Int) : FileSetting {
-    override val text get() = value.toString()
-}
-
 /** The contents of the plain-text progress file. */
 data class ProgressFile(
     val best: Map<String, Int> = emptyMap(),
     val rounds: Map<String, BestRound> = emptyMap(),
     val opened: Set<String> = emptySet(),
     val plays: List<Play> = emptyList(),
-    val settings: List<FileSetting> = emptyList(),
+    val settings: Map<String, Any> = emptyMap(),
 ) {
     companion object {
         const val HEADER = "MusiKeys progress 1"
@@ -41,8 +27,8 @@ data class ProgressFile(
                     .joinToString("\t")
             }
             for (id in file.opened.sorted()) lines += listOf("opened", id).joinToString("\t")
-            for (setting in file.settings.sortedBy { it.key }) {
-                lines += listOf("setting", setting.key, setting.text).joinToString("\t")
+            for ((key, value) in file.settings.entries.sortedBy { it.key }) {
+                lines += listOf("setting", key, value.toString()).joinToString("\t")
             }
             for (play in file.plays) lines += "play\t${play.line()}"
             lines += "end"
@@ -58,7 +44,7 @@ data class ProgressFile(
             val best = mutableMapOf<String, Int>()
             val rounds = mutableMapOf<String, BestRound>()
             val opened = mutableSetOf<String>()
-            val settings = mutableListOf<FileSetting>()
+            val settings = mutableMapOf<String, Any>()
             val plays = mutableListOf<Play>()
             for (line in lines.subList(1, lines.lastIndex)) {
                 val parts = line.split('\t')
@@ -82,7 +68,7 @@ data class ProgressFile(
                     }
                     "setting" -> {
                         if (parts.size != 3) return null
-                        settings += parseSetting(parts[1], parts[2]) ?: return null
+                        settings[parts[1]] = parseSetting(parts[1], parts[2]) ?: return null
                     }
                     "play" -> {
                         if (parts.size != 9) return null
@@ -109,22 +95,10 @@ data class ProgressFile(
             false
         }
 
-        private fun parseSetting(key: String, value: String): FileSetting? {
-            if (key in BOOLEAN_KEYS) {
-                if (value != "true" && value != "false") return null
-                return BooleanFileSetting(key, value.toBoolean())
-            }
-            val number = value.toIntOrNull() ?: return null
-            val valid = when {
-                key == Settings.SONG_SORT -> number in SongSort.entries.indices
-                key == Settings.LINE_HEIGHT -> number in LineHeight.entries.indices
-                key == Settings.SPEED -> SongSpeed.entries.any { it.percent == number }
-                key == Settings.TIMING || key == Settings.TIMING_BLUETOOTH -> number in -500..500
-                key.startsWith(SPEED_PREFIX) && key.length > SPEED_PREFIX.length ->
-                    SongSpeed.entries.any { it.percent == number }
-                else -> return null
-            }
-            return if (valid) IntFileSetting(key, number) else null
+        private fun parseSetting(key: String, value: String): Any? {
+            SETTING_RULES[key]?.let { return it.parse(value) }
+            if (SongSpeedRule.id(key) == null) return null
+            return SongSpeedRule.parse(value)
         }
     }
 }
@@ -170,74 +144,129 @@ fun mergeProgress(current: ProgressFile, file: ProgressFile, knownSongs: Set<Str
     )
 }
 
-private val BOOLEAN_KEYS = setOf(
-    Settings.GROUP_BY_DIFFICULTY,
-    Settings.SPEED_UP,
-    Settings.HOLD_LONG_NOTES,
-    Settings.BLUETOOTH_MODE,
-    Settings.LESS_MOTION,
+private data class SettingRule(
+    val parse: (String) -> Any?,
+    val export: (Settings) -> Any,
+    val restore: (Settings, Any) -> Unit,
+)
+
+private fun booleanRule(
+    export: (Settings) -> Boolean,
+    restore: (Settings, Boolean) -> Unit,
+) = SettingRule(
+    parse = String::toBooleanStrictOrNull,
+    export = export,
+    restore = { settings, value -> restore(settings, value as Boolean) },
+)
+
+private fun intRule(
+    parse: (String) -> Int?,
+    export: (Settings) -> Int,
+    restore: (Settings, Int) -> Unit,
+) = SettingRule(
+    parse = parse,
+    export = export,
+    restore = { settings, value -> restore(settings, value as Int) },
+)
+
+private fun parseSpeed(value: String) = value.toIntOrNull()?.takeIf { number ->
+    SongSpeed.entries.any { it.percent == number }
+}
+
+private fun speedOfValue(value: Int) = SongSpeed.entries.first { it.percent == value }
+
+private fun parseTiming(value: String) = value.toIntOrNull()?.takeIf { it in Settings.TIMING_RANGE }
+
+private val SETTING_RULES = mapOf(
+    Settings.SONG_SORT to intRule(
+        parse = { it.toIntOrNull()?.takeIf { value -> value in SongSort.entries.indices } },
+        export = { it.songSort.ordinal },
+        restore = { settings, value -> settings.songSort = SongSort.entries[value] },
+    ),
+    Settings.GROUP_BY_DIFFICULTY to booleanRule(
+        export = { it.groupByDifficulty },
+        restore = { settings, value -> settings.groupByDifficulty = value },
+    ),
+    Settings.SPEED_UP to booleanRule(
+        export = { it.speedUp },
+        restore = { settings, value -> settings.speedUp = value },
+    ),
+    Settings.HOLD_LONG_NOTES to booleanRule(
+        export = { it.holdLongNotes },
+        restore = { settings, value -> settings.holdLongNotes = value },
+    ),
+    Settings.SPEED to intRule(
+        parse = ::parseSpeed,
+        export = { it.speed.percent },
+        restore = { settings, value -> settings.speed = speedOfValue(value) },
+    ),
+    Settings.LINE_HEIGHT to intRule(
+        parse = { it.toIntOrNull()?.takeIf { value -> value in LineHeight.entries.indices } },
+        export = { it.lineHeight.ordinal },
+        restore = { settings, value -> settings.lineHeight = LineHeight.entries[value] },
+    ),
+    Settings.TIMING to intRule(
+        parse = ::parseTiming,
+        export = { it.timingMs },
+        restore = { settings, value -> settings.timingMs = value },
+    ),
+    Settings.TIMING_BLUETOOTH to intRule(
+        parse = ::parseTiming,
+        export = { it.timingBluetoothMs },
+        restore = { settings, value -> settings.timingBluetoothMs = value },
+    ),
+    Settings.BLUETOOTH_MODE to booleanRule(
+        export = { it.bluetoothMode },
+        restore = { settings, value -> settings.bluetoothMode = value },
+    ),
+    Settings.LESS_MOTION to booleanRule(
+        export = { it.lessMotion(false) },
+        restore = { settings, value -> settings.setLessMotion(value) },
+    ),
 )
 
 private const val SPEED_PREFIX = "speed_"
 
+/** The one rule for speed_{id}: a canonical choice, read and written for that song. */
+private object SongSpeedRule {
+    fun id(key: String): String? {
+        // speed_up is a global key, not the speed of a song called "up"
+        if (key == Settings.SPEED_UP || !key.startsWith(SPEED_PREFIX)) return null
+        return key.substring(SPEED_PREFIX.length).takeIf { it.isNotEmpty() }
+    }
+
+    fun parse(value: String) = parseSpeed(value)
+
+    fun export(settings: Settings, id: String) = settings.speedOf(id).percent
+
+    fun restore(settings: Settings, id: String, value: Any) {
+        settings.setSpeedOf(id, speedOfValue(value as Int))
+    }
+}
+
 /** The settings the player chose, as canonical file values. [keys] is the preference store's key set. */
-fun fileSettings(settings: Settings, keys: Set<String>): List<FileSetting> {
-    val file = mutableListOf<FileSetting>()
-    if (Settings.SONG_SORT in keys) file += IntFileSetting(Settings.SONG_SORT, settings.songSort.ordinal)
-    if (Settings.GROUP_BY_DIFFICULTY in keys) {
-        file += BooleanFileSetting(Settings.GROUP_BY_DIFFICULTY, settings.groupByDifficulty)
-    }
-    if (Settings.SPEED_UP in keys) file += BooleanFileSetting(Settings.SPEED_UP, settings.speedUp)
-    if (Settings.HOLD_LONG_NOTES in keys) {
-        file += BooleanFileSetting(Settings.HOLD_LONG_NOTES, settings.holdLongNotes)
-    }
-    if (Settings.SPEED in keys) file += IntFileSetting(Settings.SPEED, settings.speed.percent)
-    if (Settings.LINE_HEIGHT in keys) file += IntFileSetting(Settings.LINE_HEIGHT, settings.lineHeight.ordinal)
-    if (Settings.TIMING in keys) file += IntFileSetting(Settings.TIMING, settings.timingMs)
-    if (Settings.TIMING_BLUETOOTH in keys) {
-        file += IntFileSetting(Settings.TIMING_BLUETOOTH, settings.timingBluetoothMs)
-    }
-    if (Settings.BLUETOOTH_MODE in keys) {
-        file += BooleanFileSetting(Settings.BLUETOOTH_MODE, settings.bluetoothMode)
-    }
-    if (Settings.LESS_MOTION in keys) {
-        file += BooleanFileSetting(Settings.LESS_MOTION, settings.lessMotion(false))
+fun fileSettings(settings: Settings, keys: Set<String>): Map<String, Any> {
+    val file = mutableMapOf<String, Any>()
+    for ((key, rule) in SETTING_RULES) {
+        if (key in keys) file[key] = rule.export(settings)
     }
     for (key in keys) {
-        // speed_up is a global key, not the speed of a song called "up"
-        if (key == Settings.SPEED_UP || !key.startsWith(SPEED_PREFIX) || key.length == SPEED_PREFIX.length) continue
-        val id = key.substring(SPEED_PREFIX.length)
-        file += IntFileSetting(key, settings.speedOf(id).percent)
+        val id = SongSpeedRule.id(key) ?: continue
+        file[key] = SongSpeedRule.export(settings, id)
     }
     return file
 }
 
 /** Replaces only the settings present in the file. Unknown songs keep their records in the source file. */
-fun restoreFileSettings(settings: Settings, file: List<FileSetting>, knownSongs: Set<String>) {
-    for (setting in file) {
-        when (setting) {
-            is BooleanFileSetting -> when (setting.key) {
-                Settings.GROUP_BY_DIFFICULTY -> settings.groupByDifficulty = setting.value
-                Settings.SPEED_UP -> settings.speedUp = setting.value
-                Settings.HOLD_LONG_NOTES -> settings.holdLongNotes = setting.value
-                Settings.BLUETOOTH_MODE -> settings.bluetoothMode = setting.value
-                Settings.LESS_MOTION -> settings.setLessMotion(setting.value)
-            }
-            is IntFileSetting -> when (setting.key) {
-                Settings.SONG_SORT -> settings.songSort = SongSort.entries[setting.value]
-                Settings.LINE_HEIGHT -> settings.lineHeight = LineHeight.entries[setting.value]
-                Settings.SPEED -> settings.speed = SongSpeed.entries.first { it.percent == setting.value }
-                Settings.TIMING -> settings.timingMs = setting.value
-                Settings.TIMING_BLUETOOTH -> settings.timingBluetoothMs = setting.value
-                else -> {
-                    if (!setting.key.startsWith(SPEED_PREFIX)) continue
-                    val id = setting.key.substring(SPEED_PREFIX.length)
-                    if (id in knownSongs) {
-                        settings.setSpeedOf(id, SongSpeed.entries.first { it.percent == setting.value })
-                    }
-                }
-            }
+fun restoreFileSettings(settings: Settings, file: Map<String, Any>, knownSongs: Set<String>) {
+    for ((key, value) in file) {
+        val rule = SETTING_RULES[key]
+        if (rule != null) {
+            rule.restore(settings, value)
+            continue
         }
+        val id = SongSpeedRule.id(key) ?: continue
+        if (id in knownSongs) SongSpeedRule.restore(settings, id, value)
     }
 }
 
