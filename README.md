@@ -12,7 +12,7 @@ The button with three bars in the song list opens your statistics: your best rou
 
 Best results, unlocked songs and those lines go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
 
-Settings → **Your progress** also saves to a text file and puts one back through Android's own file screens, without a new permission. The file holds your best results, unlocked songs, every round and the settings you chose; it is plain text and not protected. Putting it back keeps the better result of the phone and the file, unions the unlocked songs, adds rounds the phone does not have, and replaces only the settings in the file. They apply at once. A file that is not MusiKeys', is damaged or has a newer format changes nothing; closing the file screen without a choice says nothing. The sound buffer size stays local to each phone.
+Settings → **Your progress** saves your progress and settings to a text file, and puts such a file back through Android's own file screens. It needs no permission. The file holds your best results, unlocked songs, every round and the settings you chose. It is plain text and not protected. Putting it back keeps the better result of each song, keeps the songs unlocked in either, and adds the rounds your phone does not have. It replaces only the settings in the file, and they apply at once. A file that is not from MusiKeys, is damaged or has a newer format changes nothing. Closing the file screen without a choice says nothing. The sound buffer size stays local to each phone.
 
 ## Install and update
 
