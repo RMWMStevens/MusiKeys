@@ -144,6 +144,43 @@ fun mergeProgress(current: ProgressFile, file: ProgressFile, knownSongs: Set<Str
     )
 }
 
+/** Reads the preference keys into one progress snapshot. */
+fun readProgressFile(results: Map<String, *>, opened: Map<String, *>, plays: List<Play>): ProgressFile {
+    val best = mutableMapOf<String, Int>()
+    val numbers = mutableMapOf<String, Int>()
+    val speeds = mutableMapOf<String, Int>()
+    for ((key, value) in results) {
+        when {
+            key.startsWith("round_speed_") -> speeds[key.removePrefix("round_speed_")] = value as Int
+            key.startsWith("round_") -> numbers[key.removePrefix("round_")] = value as Int
+            else -> best[key] = value as Int
+        }
+    }
+    val rounds = (numbers.keys + speeds.keys).associateWith { id ->
+        BestRound(numbers[id] ?: 1, speeds[id]?.takeIf { it > 0 })
+    }
+    return ProgressFile(
+        best = best,
+        rounds = rounds,
+        opened = opened.filterValues { it == true }.keys,
+        plays = plays,
+    )
+}
+
+/** The stored result values that changed; a null speed removes its old key. */
+fun changedResultValues(before: ProgressFile, after: ProgressFile): Map<String, Int?> {
+    val changes = mutableMapOf<String, Int?>()
+    for ((id, percent) in after.best) {
+        if (before.best[id] != percent) changes[id] = percent
+    }
+    for ((id, round) in after.rounds) {
+        val stored = before.rounds[id]
+        if (stored?.round != round.round) changes["round_$id"] = round.round
+        if (stored?.speed != round.speed) changes["round_speed_$id"] = round.speed
+    }
+    return changes
+}
+
 private data class SettingRule(
     val parse: (String) -> Any?,
     val export: (Settings) -> Any,

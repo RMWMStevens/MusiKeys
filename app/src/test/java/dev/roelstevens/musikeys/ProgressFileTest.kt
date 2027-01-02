@@ -152,6 +152,58 @@ class ProgressFileTest {
     }
 
     @Test
+    fun readProgressFile_roundsWithAndWithoutSpeeds_mapsStoredKeys() {
+        val results = mapOf<String, Any>(
+            "a" to 80,
+            "round_a" to 3,
+            "round_speed_a" to 125,
+            "round_b" to 2,
+        )
+        val opened = mapOf<String, Any>("a" to true, "b" to false)
+        val play = filePlay()
+
+        val progress = readProgressFile(results, opened, listOf(play))
+
+        assertEquals(mapOf("a" to 80), progress.best)
+        assertEquals(
+            mapOf("a" to BestRound(3, 125), "b" to BestRound(2, null)),
+            progress.rounds,
+        )
+        assertEquals(setOf("a"), progress.opened)
+        assertEquals(listOf(play), progress.plays)
+    }
+
+    @Test
+    fun changedResultValues_unchangedValues_areNotWritten() {
+        val before = ProgressFile(
+            best = mapOf("a" to 80, "b" to 40),
+            rounds = mapOf(
+                "a" to BestRound(2, 100),
+                "b" to BestRound(3, 125),
+                "c" to BestRound(4, 100),
+            ),
+        )
+        val after = before.copy(
+            best = mapOf("a" to 80, "b" to 90),
+            rounds = mapOf(
+                "a" to BestRound(3, null),
+                "b" to BestRound(3, 80),
+                "c" to BestRound(4, 100),
+            ),
+        )
+
+        assertEquals(
+            mapOf<String, Int?>(
+                "b" to 90,
+                "round_a" to 3,
+                "round_speed_a" to null,
+                "round_speed_b" to 80,
+            ),
+            changedResultValues(before, after),
+        )
+    }
+
+    @Test
     fun settings_roundTrip_restoresEveryChoice_andNotTheBuffer() {
         val sourceStore = mutableMapOf<String, Any>()
         val source = fileSettingsStore(sourceStore)
