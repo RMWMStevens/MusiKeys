@@ -44,6 +44,7 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -64,6 +65,15 @@ internal fun <T> providerStream(kind: String, open: () -> T?): T {
     } catch (error: RuntimeException) {
         throw IOException(error)
     }
+}
+
+/** Writes the UTF-8 file; the size check comes first, so restore never refuses a file reported as saved. */
+internal fun writeProgressFile(file: ProgressFile, open: () -> OutputStream?) {
+    val bytes = ProgressFile.serialize(file).toByteArray(Charsets.UTF_8)
+    if (bytes.size > MAX_PROGRESS_FILE_BYTES) {
+        throw IOException("The progress file exceeds $MAX_PROGRESS_FILE_BYTES bytes")
+    }
+    providerStream("output", open).use { it.write(bytes) }
 }
 
 internal fun progressRestoredMessage(resources: Resources, stars: Int, unlocked: Int): String =
@@ -358,8 +368,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
                 val file = readProgressFile(results.all, opened.all, plays.read()).copy(
                     settings = fileSettings(settings, storedSettings.all.keys),
                 )
-                val stream = providerStream("output") { contentResolver.openOutputStream(uri, "wt") }
-                stream.bufferedWriter(Charsets.UTF_8).use { it.write(ProgressFile.serialize(file)) }
+                writeProgressFile(file) { contentResolver.openOutputStream(uri, "wt") }
                 runOnUiThread { say(R.string.progress_saved) }
             } catch (e: IOException) {
                 fileWorkFailed(FileAction.Save, e)

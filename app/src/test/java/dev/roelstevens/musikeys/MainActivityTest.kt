@@ -4,8 +4,12 @@ import android.app.Activity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -13,6 +17,12 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+
+private fun progressFileOfSize(size: Int): ProgressFile {
+    val overhead = ProgressFile.serialize(ProgressFile(best = mapOf("" to 100)))
+        .toByteArray(Charsets.UTF_8).size
+    return ProgressFile(best = mapOf("a".repeat(size - overhead) to 100))
+}
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -61,6 +71,29 @@ class MainActivityTest {
             "Put back. You have 2 stars and 9 songs unlocked.",
             progressRestoredMessage(activity.resources, stars = 2, unlocked = 9),
         )
+    }
+
+    @Test
+    fun writeProgressFile_sizeLimit_rejectsOnlyWhatRestoreRejects() {
+        val atLimit = progressFileOfSize(MAX_PROGRESS_FILE_BYTES)
+        val output = ByteArrayOutputStream()
+        writeProgressFile(atLimit) { output }
+        val saved = output.toByteArray()
+        assertEquals(MAX_PROGRESS_FILE_BYTES, saved.size)
+        val restored = readProgressText(ByteArrayInputStream(saved))?.let(ProgressFile::parse)
+        assertEquals(atLimit, restored)
+
+        val overLimit = progressFileOfSize(MAX_PROGRESS_FILE_BYTES + 1)
+        var opened = false
+        assertThrows(IOException::class.java) {
+            writeProgressFile(overLimit) {
+                opened = true
+                ByteArrayOutputStream()
+            }
+        }
+        assertFalse("An oversized save opens no output stream", opened)
+        val refused = ProgressFile.serialize(overLimit).toByteArray(Charsets.UTF_8)
+        assertNull(readProgressText(ByteArrayInputStream(refused)))
     }
 
     @Test
