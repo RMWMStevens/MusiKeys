@@ -21,6 +21,8 @@ class SettingsScreen(
     openTiming: () -> Unit,
     openLine: () -> Unit,
     motionChanged: () -> Unit,
+    saveProgress: () -> Unit,
+    putBack: () -> Unit,
 ) {
     private val context = root.context
 
@@ -30,13 +32,13 @@ class SettingsScreen(
                 serif to listOf(R.id.settings_title),
                 plain to listOf(
                     R.id.speed_about_text, R.id.bluetooth_about_text, R.id.less_motion_about_text,
-                    R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text,
+                    R.id.speed_up_about_text, R.id.hold_about_text, R.id.licences_text, R.id.progress_about_text,
                 ),
                 bold to listOf(
                     R.id.speed_up_label, R.id.hold_label, R.id.speed_label, R.id.speed_slow,
                     R.id.speed_normal, R.id.speed_fast, R.id.timing_label, R.id.timing_value,
                     R.id.line_label, R.id.line_value, R.id.bluetooth_label, R.id.less_motion_label,
-                    R.id.licences_label,
+                    R.id.licences_label, R.id.progress_label, R.id.save_progress, R.id.put_back,
                 ),
             ),
         )
@@ -53,16 +55,18 @@ class SettingsScreen(
         root.setUpAbout(R.id.speed_about, R.id.speed_about_text)
 
         root.findViewById<Switch>(R.id.speed_up).setOnCheckedChangeListener { _, checked ->
-            settings.speedUp = checked
+            if (checked != settings.speedUp) settings.speedUp = checked
         }
         root.setUpAbout(R.id.speed_up_about, R.id.speed_up_about_text)
         root.findViewById<Switch>(R.id.hold_notes).setOnCheckedChangeListener { _, checked ->
-            settings.holdLongNotes = checked
+            if (checked != settings.holdLongNotes) settings.holdLongNotes = checked
         }
         root.setUpAbout(R.id.hold_about, R.id.hold_about_text)
 
         val bluetooth = root.findViewById<Switch>(R.id.bluetooth_mode)
-        bluetooth.setOnCheckedChangeListener { _, checked -> settings.bluetoothMode = checked }
+        bluetooth.setOnCheckedChangeListener { _, checked ->
+            if (checked != settings.bluetoothMode) settings.bluetoothMode = checked
+        }
         root.setUpAbout(R.id.bluetooth_about, R.id.bluetooth_about_text)
 
         val lessMotionSwitch = root.findViewById<Switch>(R.id.less_motion)
@@ -76,6 +80,10 @@ class SettingsScreen(
             }
         }
         root.setUpAbout(R.id.less_motion_about, R.id.less_motion_about_text)
+
+        root.setUpAbout(R.id.progress_about, R.id.progress_about_text)
+        root.findViewById<View>(R.id.save_progress).setOnClickListener { saveProgress() }
+        root.findViewById<View>(R.id.put_back).setOnClickListener { putBack() }
 
         // Music and licences: a row that opens its text, like the (i) buttons
         val licencesRow = root.findViewById<View>(R.id.licences_row)

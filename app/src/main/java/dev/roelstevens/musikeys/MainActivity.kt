@@ -3,12 +3,16 @@ package dev.roelstevens.musikeys
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.res.Resources
 import android.graphics.Typeface
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -40,6 +44,8 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import java.io.File
 import java.io.IOException
+import java.io.OutputStream
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -52,6 +58,41 @@ import java.util.concurrent.Executors
 fun endsSound(focusChange: Int): Boolean =
     focusChange < 0 && focusChange != AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK
 
+/** Turns a file provider's runtime failure into an I/O failure, with the original as its cause. */
+internal fun <T> providerStream(kind: String, open: () -> T?): T {
+    try {
+        return open() ?: throw IOException("The file screen returned no $kind stream")
+    } catch (error: RuntimeException) {
+        throw IOException(error)
+    }
+}
+
+/** Counts UTF-8 bytes without retaining them, and stops before the limit is passed. */
+private class ProgressFileSizeCounter : OutputStream() {
+    private var count = 0
+
+    override fun write(b: Int) {
+        if (count == MAX_PROGRESS_FILE_BYTES) throw progressFileTooLarge()
+        count += 1
+    }
+
+    override fun write(b: ByteArray, off: Int, len: Int) {
+        if (len > MAX_PROGRESS_FILE_BYTES - count) throw progressFileTooLarge()
+        count += len
+    }
+}
+
+private fun progressFileTooLarge() = IOException("The progress file exceeds $MAX_PROGRESS_FILE_BYTES bytes")
+
+/** Checks UTF-8 size before opening, so restore never refuses an accepted save for exceeding the byte limit. */
+internal fun writeProgressFile(file: ProgressFile, open: () -> OutputStream?) {
+    ProgressFile.writeTo(file, ProgressFileSizeCounter())
+    providerStream("output", open).use { output -> ProgressFile.writeTo(file, output) }
+}
+
+internal fun progressRestoredMessage(resources: Resources, stars: Int, unlocked: Int): String =
+    resources.getQuantityString(R.plurals.progress_restored, stars, stars, unlocked)
+
 /**
  * The one activity: the song list, the songs to earn, the statistics, the settings, the game and the end screen.
  * The game itself is drawn and judged in C++; this class shows the menus, passes on each finger that goes down or
@@ -59,6 +100,7 @@ fun endsSound(focusChange: Int): Boolean =
  */
 class MainActivity : Activity(), SurfaceHolder.Callback {
     private enum class Screen { Songs, Statistics, Settings, Timing, Line, Ask, Playing, Stopping, Great, End }
+    private enum class FileAction { Save, Restore }
 
     private val worker = Executors.newSingleThreadExecutor()
     // The plays' own thread: the other one reads the songs at the start, and the statistics must not wait for that
@@ -76,13 +118,13 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             save = ::saveOpened,
         )
     }
+    private val storedSettings by lazy { getSharedPreferences("settings", MODE_PRIVATE) }
     private val settings by lazy {
-        val stored = getSharedPreferences("settings", MODE_PRIVATE)
         Settings(
-            stored::getBoolean,
-            { key, value -> stored.edit().putBoolean(key, value).apply() },
-            stored::getInt,
-            { key, value -> stored.edit().putInt(key, value).apply() },
+            storedSettings::getBoolean,
+            { key, value -> storedSettings.edit().putBoolean(key, value).apply() },
+            storedSettings::getInt,
+            { key, value -> storedSettings.edit().putInt(key, value).apply() },
         )
     }
 
@@ -295,6 +337,129 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
             // Said at once too: a tap on a locked song plays nothing, and that screen has no text for it
             if (!loaded) runOnUiThread { askText.setText(R.string.broken); say(R.string.broken) }
         }
+    }
+
+    /** Opens Android's own file screen. No permission is needed for the uri the player returns. */
+    @Suppress("DEPRECATION")
+    private fun openProgressFile(action: FileAction) {
+        val saving = action == FileAction.Save
+        val intent = Intent(if (saving) Intent.ACTION_CREATE_DOCUMENT else Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("text/plain")
+        if (saving) intent.putExtra(Intent.EXTRA_TITLE, progressFileName(LocalDate.now()))
+        try {
+            startActivityForResult(intent, if (saving) SAVE_FILE_REQUEST else OPEN_FILE_REQUEST)
+        } catch (e: ActivityNotFoundException) {
+            fileScreenFailed(action, e)
+        } catch (e: SecurityException) {
+            fileScreenFailed(action, e)
+        }
+    }
+
+    private fun fileScreenFailed(action: FileAction, error: Exception) {
+        Log.e("MusiKeys", "The file screen could not be opened: $action", error)
+        say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
+    }
+
+    /** A canceled file screen is silent. Android delivers an outstanding result to the recreated activity. */
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val action = when (requestCode) {
+            SAVE_FILE_REQUEST -> FileAction.Save
+            OPEN_FILE_REQUEST -> FileAction.Restore
+            else -> return
+        }
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        if (action == FileAction.Save) saveProgressTo(uri) else restoreProgressFrom(uri)
+    }
+
+    /** Saves after the rounds still queued on this worker, so a round that just ended is in the file. */
+    private fun saveProgressTo(uri: Uri) {
+        playsWorker.execute {
+            try {
+                val file = readProgressFile(
+                    results.all,
+                    opened.all,
+                    plays.read(MAX_PROGRESS_FILE_BYTES.toLong()),
+                ).copy(settings = fileSettings(settings, storedSettings.all.keys))
+                writeProgressFile(file) { contentResolver.openOutputStream(uri, "wt") }
+                runOnUiThread { say(R.string.progress_saved) }
+            } catch (e: IOException) {
+                fileWorkFailed(FileAction.Save, e)
+            } catch (e: SecurityException) {
+                fileWorkFailed(FileAction.Save, e)
+            }
+        }
+    }
+
+    /** Checks the whole file before the first write, then keeps the better of the phone and the file. */
+    private fun restoreProgressFrom(uri: Uri) {
+        playsWorker.execute {
+            try {
+                val stream = providerStream("input") { contentResolver.openInputStream(uri) }
+                val text = stream.use { readProgressText(it) }
+                val file = if (text == null) null else ProgressFile.parse(text)
+                if (file == null) {
+                    runOnUiThread { say(R.string.progress_invalid) }
+                    return@execute
+                }
+                val current = readProgressFile(results.all, opened.all, plays.read())
+                val knownSongs = Song.all.mapTo(mutableSetOf()) { it.id }
+                val merged = mergeProgress(current, file, knownSongs)
+                writeProgressChanges(current, merged)
+                restoreFileSettings(settings, file.settings, knownSongs)
+                val added = merged.plays.drop(current.plays.size)
+                if (added.isNotEmpty()) plays.add(*added.toTypedArray())
+                runOnUiThread {
+                    refreshAfterRestore()
+                    val unlocked = Song.all.count(progress::isOpen)
+                    val message = progressRestoredMessage(resources, progress.stars, unlocked)
+                    say(message)
+                }
+            } catch (e: IOException) {
+                fileWorkFailed(FileAction.Restore, e)
+            } catch (e: SecurityException) {
+                fileWorkFailed(FileAction.Restore, e)
+            }
+        }
+    }
+
+    private fun fileWorkFailed(action: FileAction, error: Exception) {
+        Log.e("MusiKeys", "The progress file could not be used: $action", error)
+        runOnUiThread {
+            say(if (action == FileAction.Save) R.string.progress_save_failed else R.string.progress_restore_failed)
+        }
+    }
+
+    /** Writes only values that changed. A false commit is an error, not a successful restore. */
+    private fun writeProgressChanges(before: ProgressFile, after: ProgressFile) {
+        val keptResults = results.edit()
+        val changes = changedResultValues(before, after)
+        for ((key, value) in changes) {
+            if (value == null) keptResults.remove(key) else keptResults.putInt(key, value)
+        }
+        if (changes.isNotEmpty() && !keptResults.commit()) throw IOException("The results could not be kept")
+
+        val newOpened = after.opened - before.opened
+        if (newOpened.isEmpty()) return
+        val keptOpened = opened.edit()
+        for (id in newOpened) keptOpened.putBoolean(id, true)
+        if (!keptOpened.commit()) throw IOException("The opened songs could not be kept")
+    }
+
+    /** Settings getters read the store at once; these calls refresh the views and native drawing that cache values. */
+    private fun refreshAfterRestore() {
+        settingsScreen?.refresh()
+        lineScreen?.refresh()
+        showLine()
+        placeAgain()
+        artMayHaveChanged()
+        val moves = !lessMotionNow()
+        window.decorView.giveOnPress(moves)
+        songsHeader.giveOnPress(moves)
+        fillSongs()
     }
 
     // Written before the next line runs, so an opened song stays open when the app is killed at once
@@ -630,6 +795,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         settingsScreen = SettingsScreen(
             root, settings, ::timingNow, ::lessMotionNow, serif, plain, bold, ::openTiming, ::openLine,
             ::artMayHaveChanged,
+            { openProgressFile(FileAction.Save) },
+            { openProgressFile(FileAction.Restore) },
         ).apply { allowPictures(art != null) }  // as the Play button: off until the songs are loaded
         findViewById<View>(R.id.settings_back).setOnClickListener { showSongs() }
     }
@@ -1338,7 +1505,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
         audioManager.abandonAudioFocusRequest(focus)
     }
 
-    private fun say(text: Int): Boolean {
+    private fun say(text: Int): Boolean = say(getString(text))
+
+    private fun say(text: CharSequence): Boolean {
         Toast.makeText(this, text, Toast.LENGTH_LONG).show()
         return false
     }
@@ -1504,6 +1673,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private companion object {
+        const val SAVE_FILE_REQUEST = 4101
+        const val OPEN_FILE_REQUEST = 4102
+
         /** How long the great-job screen ignores presses: the last taps of the song must not press it. */
         const val GREAT_WAIT_MS = 500L
 

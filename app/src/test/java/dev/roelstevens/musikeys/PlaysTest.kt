@@ -1,8 +1,10 @@
 package dev.roelstevens.musikeys
 
 import java.io.File
+import java.io.IOException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -66,6 +68,15 @@ class PlaysTest {
 
         assertEquals(before + "\n" + play("c").line() + "\n", file.readText())
         assertEquals(listOf("a", "c"), plays.read().map { it.song })
+    }
+
+    @Test
+    fun read_overTheByteLimit_throwsIOException() {
+        val plays = Plays(file)
+        plays.add(play("a"))
+
+        assertThrows(IOException::class.java) { plays.read(file.length() - 1) }
+        assertEquals(listOf("a"), plays.read().map { it.song })
     }
 
     @Test

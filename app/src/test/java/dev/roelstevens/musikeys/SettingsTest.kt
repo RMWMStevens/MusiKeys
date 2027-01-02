@@ -5,15 +5,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+internal fun settings(store: MutableMap<String, Any>) = Settings(
+    { key, default -> store[key] as? Boolean ?: default },
+    { key, value -> store[key] = value },
+    { key, default -> store[key] as? Int ?: default },
+    { key, value -> store[key] = value },
+)
+
 class SettingsTest {
     private fun store() = mutableMapOf<String, Any>()
-
-    private fun settings(store: MutableMap<String, Any>) = Settings(
-        { key, default -> store[key] as? Boolean ?: default },
-        { key, value -> store[key] = value },
-        { key, default -> store[key] as? Int ?: default },
-        { key, value -> store[key] = value },
-    )
 
     @Test
     fun settings_freshInstall_haveTheirDefaults() {

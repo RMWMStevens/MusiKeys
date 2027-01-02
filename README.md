@@ -8,9 +8,11 @@ Nine songs are unlocked from the start, and the app keeps your best result of ea
 
 Each song shows how hard it is, as 1 to 3 filled rectangles: Easy asks at most 20 taps in its busiest 10 seconds, Medium at most 30, Hard more. The magnifier left of the order button finds unlocked and locked songs by the start of words in the title or composer, ignoring capitals, accents and punctuation. Nothing you type is saved. The button at the top right of the song list sets the order: most or fewest stars first, A to Z or Z to A, and grouped by level.
 
-The button with three bars in the song list opens your statistics: your best rounds, time played, most played and hardest songs, and your stars. For that the app keeps one line for each round in which you hit a tile: the date and time, the song and its speed, the round, the tiles hit and how many the song has, why it stopped and how long you played. It stays on your phone and in the backup.
+The button with three bars in the song list opens your statistics: your best rounds, time played, most played and hardest songs, and your stars. For that the app keeps one line for each round in which you hit a tile: the date and time, the song and its speed, the round, the tiles hit and how many the song has, why it stopped and how long you played. It stays on your phone, in the backup and in a file you save yourself.
 
 Best results, unlocked songs and those lines go into Google's backup, but only from a phone that can encrypt it. The settings are not in that backup. Setting up a new phone from the old one takes everything along.
+
+Settings → **Your progress** saves your progress and settings to a text file, and puts such a file back through Android's own file screens. It needs no permission. The file holds your best results, unlocked songs, every round and the settings you chose. It can be at most 20,971,520 bytes; larger files are not saved or put back. It is plain text and not protected. Putting it back keeps the better result of each song, keeps the songs unlocked in either, and adds the rounds your phone does not have. It replaces only the settings in the file, and they apply at once. A file that is not from MusiKeys, is damaged or has a newer format changes nothing. Closing the file screen without a choice says nothing. The sound buffer size stays local to each phone.
 
 ## Install and update
 
